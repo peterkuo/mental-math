@@ -1,28 +1,44 @@
 # webMentalMath
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+[Play offline](offline.html) by downloading the file and opening it in your browser.
+
+A two-minute mental math game for iPhone, iPad, Android phones and tablets, and desktop browsers. Each question has four answers. Tap one to start the clock, or use keys **1–4** from left to right across the top row, then the bottom row.
+
+Wrong answers are crossed out. Keep trying until you solve the problem. Each solved problem earns one point. Each wrong choice costs one point, so your score can be negative. The timer runs even if you open Help, lock the screen or switch apps. Returning to the page brings the display up to date. Changing the device clock can affect timing. Reloading ends the session.
+
+## Choose your range
+
+Open Settings to change either limit. Both start at 100 and accept whole numbers from 2 through 9999. Changes made during play apply to your next round.
+
+- **a** caps the sum in addition and the starting number in subtraction.
+- **b** caps the product in multiplication and the dividend in division.
+
+All operands and answers are positive integers. Division is exact. The default gives you mostly familiar multiplication facts with some wider pairs.
 
 ## Manual updates and offline use
 
-Once cached, the website and Home Screen app keep the installed version. Choose **? → Check for updates and install** to check for and install a newer version. If the counter is in use, the update takes effect on the next launch. Clearing browser data or losing the cache can load the newest release.
+Once cached, the website and Home Screen app keep the installed version. Choose **? → Check for updates and install** to check for and install a newer version. If a round has started, the update takes effect on the next launch. Clearing browser data or losing the cache can load the newest release.
 
 To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
 
 With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
 
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
+For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app. Website caching requires a secure context such as HTTPS or localhost. Use the standalone file for offline play when testing over local network HTTP.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally. Analytics are disabled until configured.
+Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Use a language URL such as `?lang=ja` to override the selection for one visit. Only your language and number limits are saved locally, when storage is available. The game has no analytics or third-party requests.
 
 ## Development
 
 Use Node.js 22.15+ or 24+ and Git. Run from the project root.
 
 ```sh
+node tools/icons.mjs
 node tools/offline.mjs
 node --test tools/verify.mjs
 node tools/preview.mjs
 ```
+
+Regenerate icons when their design changes. Rebuild and commit `offline.html` whenever the game, translations, styles, license or version change.
 
 Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
 
