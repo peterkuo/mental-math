@@ -6,8 +6,8 @@
   --green:#34765c;
   --quiet:#586e64;
   --line:#dce3d9;
-  --insets:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));
-  --gap:clamp(12px,2.2dvh,22px);
+  --gap:clamp(7px,1.45svh,18px);
+  -webkit-text-size-adjust:100%;
   font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
   color:var(--ink);
   background:var(--paper);
@@ -16,11 +16,11 @@
 body { margin:0 }
 main {
   box-sizing:border-box;
-  min-height:100vh;
-  min-height:100dvh;
+  height:100vh;
+  height:100svh;
   display:flex;
   flex-direction:column;
-  padding:calc(env(safe-area-inset-top) + clamp(18px,3.6dvh,42px))
+  padding:calc(env(safe-area-inset-top) + clamp(48px,7svh,80px))
     calc(env(safe-area-inset-right) + clamp(14px,5vw,42px))
     calc(env(safe-area-inset-bottom) + 10px)
     calc(env(safe-area-inset-left) + clamp(14px,5vw,42px));
@@ -31,7 +31,7 @@ button { appearance:none; padding:0; background:none; border:0; user-select:none
 button:focus-visible,.icon:has(:focus-visible),input:focus-visible,a:focus-visible {
   outline:3px solid #548f79; outline-offset:3px
 }
-svg:not(.scene svg) {
+svg {
   width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.8;
   stroke-linecap:round; stroke-linejoin:round; flex-shrink:0
 }
@@ -46,13 +46,13 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
 #language { position:absolute; inset:0; opacity:0; height:100%; width:100%; font-size:16px }
 .icon:active { background:#e1ede4 }
 .game {
-  margin:auto;
   width:min(100%,620px);
+  flex:1;
+  max-height:990px;
+  margin:0 auto;
+  padding-top:clamp(12px,2.6svh,34px);
   display:grid;
-  --room:calc(100dvh - var(--insets) - 178px - 4 * var(--gap) - clamp(18px,3.6dvh,42px) - clamp(16px,4dvh,56px));
-  grid-template-rows:auto 6px clamp(112px,min(29dvh, var(--room) * .48),278px)
-    clamp(148px,min(30dvh, var(--room) * .52),308px) auto;
-  padding-top:clamp(16px,4dvh,56px);
+  grid-template-rows:auto 5px minmax(72px,.28fr) minmax(122px,.5fr) 48px minmax(44px,.22fr);
   row-gap:var(--gap);
   container-type:inline-size;
 }
@@ -69,27 +69,25 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
 #bar { background:#5f9977; height:100%; border-radius:inherit; transform-origin:left }
 .playing #bar { transition:transform .1s linear }
 .scene {
-  position:relative; display:grid; place-items:center; overflow:hidden;
-  background:linear-gradient(168deg,#e1efe4,#e9f2df);
-  border-radius:clamp(20px,4.5cqw,30px);
-  box-shadow:inset 0 0 0 1px #3968420b;
-  container-type:size;
+  display:grid; place-items:center; container-type:size;
 }
-.scene svg { position:absolute; bottom:0 }
-.land { width:100%; height:94%; left:0 }
-.west,.east { width:min(29%,54cqh); max-height:58% }
-.west { left:0 }
-.east { right:0 }
 #prompt {
-  position:relative; white-space:nowrap; margin-bottom:12cqh;
-  font:600 min(14.5cqw,35cqh)/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:-.035em;
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 1.18em minmax(0,1fr);
+  align-items:center;
+  /* Reserve both sides for the longest operand before the first tap. */
+  font:600 min(132px,84cqh,100cqw / (1.2 + 1.24 * var(--digits,3)))/1.1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
   color:#203f33;
 }
-#prompt.long { font-size:min(10cqw,27cqh); margin-bottom:20cqh }
-.unknown { color:var(--green) }
+#left { text-align:right }
+#operator { text-align:center; color:var(--green) }
+#right { text-align:left }
 .controls { min-width:0; display:grid; place-items:center; padding-bottom:5px }
 #answers {
   display:grid; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(2,1fr);
+  container-type:size;
   width:100%; height:100%; gap:clamp(12px,2.6cqw,18px); row-gap:clamp(14px,2.3dvh,24px)
 }
 #answers button {
@@ -98,7 +96,7 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
   border-radius:clamp(16px,3.5cqw,23px);
   background:#fffefa;
   box-shadow:0 4px 0 #dbe0d5,0 6px 10px #243b2c08;
-  font-size:clamp(34px,9.6cqw,54px);
+  font-size:min(56px,11.5cqw,30cqh); line-height:1.1;
   font-weight:600; letter-spacing:-.025em;
   transition:background-color .1s,box-shadow .1s;
 }
@@ -112,7 +110,17 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
   background:#f6e8de; color:#96523c; box-shadow:none; border-color:#e4cfc2; cursor:default;
   text-decoration:line-through; text-decoration-thickness:2px; opacity:1;
 }
-.note { height:3.5em; justify-content:center; gap:8px; text-align:center; color:var(--quiet); font-size:16px; min-height:3em; padding-bottom:.5em }
+.note { justify-content:center; gap:8px; text-align:center; color:var(--quiet); font-size:16px; line-height:1.25 }
+#restart {
+  place-self:start center;
+  display:flex;
+  align-items:center; justify-content:center; gap:8px;
+  background:#e7eee5; color:#305f4d; font-size:16px; font-weight:600;
+  min-height:44px; padding:8px 18px; border-radius:14px;
+}
+#restart svg { width:20px; height:20px }
+#restart:active { background:#d3e4d7 }
+.done #restart { visibility:hidden }
 .note svg:first-child { width:21px; height:21px }
 body:not(.ready) .note svg { display:none }
 .done .note { visibility:hidden }
@@ -171,33 +179,38 @@ input[aria-invalid] { outline:2px solid #aa4329 }
   header .icon { width:clamp(38px,11vw,44px) }
   header .icon svg { width:22px; height:22px }
 }
-@media (orientation:portrait) and (min-height:700px) {
-  .game { grid-template-rows:auto 6px min(29dvh,310px,var(--room) * .46) min(34dvh,390px,var(--room) * .54) auto }
+@media (max-height:620px) {
+  .game { padding-top:8px; row-gap:6px }
+  main { padding-bottom:calc(env(safe-area-inset-bottom) + 4px) }
+  .note { font-size:13px }
 }
-@media (max-height:680px) {
-  :root { --gap:12px }
-  main { padding-top:calc(env(safe-area-inset-top) + 12px); padding-bottom:calc(env(safe-area-inset-bottom) + 4px) }
-  .game { padding-top:12px; --room:calc(100dvh - var(--insets) - 242px) }
-}
-@media (orientation:landscape) and (max-height:600px), (min-aspect-ratio: 17/10) and (max-height:760px) {
-  main { padding-inline:calc(env(safe-area-inset-left) + 3vw) calc(env(safe-area-inset-right) + 3vw) }
-  .game { width:min(100%,1020px); grid-template-columns:1.05fr 1fr;
-    grid-template-rows:auto 5px clamp(132px,48dvh,350px) auto; column-gap:3vw; row-gap:clamp(7px,2dvh,16px);
-    padding-top:clamp(4px,1.6dvh,12px) }
-  header { width:min(100%,1020px) }
-  .stats,.track,.note { grid-column:1/-1 }
-  .scene { grid-column:1; grid-row:3 }
-  .controls { grid-column:2; grid-row:3 }
-  .clock { font-size:clamp(22px,6dvh,32px) }
-  #answers { gap:clamp(10px,2dvh,18px) }
-  #answers button { font-size:clamp(24px,7dvh,48px); border-radius:16px }
-  .note { font-size:14px; min-height:2.5em; height:2.5em; padding:0 }
-}
-@media (orientation:landscape) and (max-height:380px) {
-  .game { grid-template-rows:auto 4px clamp(110px,100dvh - var(--insets) - 166px,42dvh) auto }
-  .stat b { font-size:20px }
+/* Short landscape screens keep one answer column under each thumb. */
+@media (orientation:landscape) and (max-height:600px), (min-aspect-ratio:17/10) and (max-height:760px) {
+  main {
+    padding-top:calc(env(safe-area-inset-top) + clamp(30px,9svh,60px));
+    padding-inline:calc(env(safe-area-inset-left) + 3vw) calc(env(safe-area-inset-right) + 3vw);
+  }
+  header,.game { width:min(100%,1080px) }
+  .game {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto 4px minmax(108px,1fr) 44px;
+    padding-top:clamp(4px,1.5svh,14px);
+    row-gap:clamp(5px,1.7svh,14px);
+  }
+  .stats,.track,.scene,.controls { grid-column:1/-1 }
+  .scene,.controls { grid-row:3 }
+  .scene { width:50%; justify-self:center }
+  #answers { grid-template-columns:23% 1fr 23%; gap:12px 0 }
+  #answers button:nth-child(even) { grid-column:3 }
+  #answers button { font-size:min(5.6cqw,30cqh,52px); border-radius:16px }
+  .clock { font-size:clamp(22px,6svh,32px) }
+  .stat b { font-size:21px }
   .stat { font-size:14px }
-  .note { min-height:2em; font-size:13px }
+  .note { font-size:14px; padding-inline:6px }
+  #restart { font-size:14px; padding:5px 10px }
+  .done .scene { justify-self:start; width:48% }
+  .done .controls { justify-self:end; width:48% }
+  #again { font-size:18px; padding:12px }
 }
 @media (prefers-reduced-motion:reduce) {
   #answers button,.playing #bar { transition:none }

@@ -59,26 +59,8 @@
       </div>
       <div class="track"><div id="bar"></div></div>
       <div class="scene">
-        <svg class="land" viewBox="0 0 600 210" preserveAspectRatio="none" aria-hidden="true">
-          <path fill="#d2e5cd" d="M0 157Q53 124 144 160T320 169T481 148Q546 118 600 131V210H0Z"/>
-          <path fill="#b6d5ba" d="M600 135C515 124 424 198 298 196S77 129 0 144V210H600Z"/>
-          <path fill="#91bd9e" d="M0 168C99 145 166 208 282 205S496 147 600 166V210H0Z"/>
-          <path fill="#78a98b" d="M600 175Q533 165 440 210H600ZM0 188Q80 168 170 210H0Z"/>
-        </svg>
-        <svg class="west" viewBox="0 0 160 118" aria-hidden="true">
-          <circle cx="62" cy="52" r="23" fill="#f7ce79"/>
-          <path fill="#fffdf3" d="M15 65a9 9 0 0 1 10-10 14 14 0 0 1 28-1 11 11 0 0 1 15 11Z"/>
-          <path d="M98 32q6 0 9 5 2-6 8-7m9-10q4 0 6 4 2-4 6-5" fill="none" stroke="#709280" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
-        <svg class="east" viewBox="0 0 160 118" aria-hidden="true">
-          <path fill="#fffdf3" d="M54 28a10 10 0 0 1 12-9 14 14 0 0 1 27 2 9 9 0 0 1 11 7z"/>
-          <path fill="#649879" d="M16 99q16-70 32-1zM105 89q19-88 38-1z"/>
-          <path fill="#437c61" d="M69 90q23-111 45-4zM42 95q14-72 31-3z"/>
-          <path d="M91 68v26m-34-13v17m67-24v17" stroke="#416c53" stroke-width="4" stroke-linecap="round"/>
-          <g fill="#fdf5cc"><circle cx="29" cy="109" r="2.5"/><circle cx="43" cy="106" r="2"/><circle cx="53" cy="112" r="2"/><circle cx="131" cy="104" r="2.5"/><circle cx="139" cy="99" r="2"/></g>
-        </svg>
         <div id="prompt" dir="ltr" aria-live="polite" aria-atomic="true">
-          <span id="expression"></span><span class="unknown">?</span>
+          <span id="left"></span> <span id="operator"></span> <span id="right"></span>
         </div>
         <div id="result" hidden role="status">
           <span data-text="score">Final score</span>
@@ -96,6 +78,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a5 5 0 1 1 8-4M9 13V7a1.6 1.6 0 0 1 3.2 0v4l1-1a1.8 1.8 0 0 1 2.3 1.3q2-1 3 1.5 2.7-.6 2.5 2.4l-1.2 5.2Q19.5 22 18 22h-7q-1.3 0-2.8-1.9L4 15a1.7 1.7 0 0 1 2.5-2.3L9 15z"/></svg>
         <span id="hint" data-text="start">Tap an answer to start the timer</span>
       </div>
+      <button id="restart" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4v6h6M3.5 10a8.5 8.5 0 1 1 1.4 7"/></svg>
+        <span data-text="restart">Restart round</span>
+      </button>
     </div>
   </main>
   <dialog id="guideDialog" aria-labelledby="guide">

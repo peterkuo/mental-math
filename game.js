@@ -59,9 +59,10 @@ function question({a, b}, previous) {
 }
 
 class Round {
-  constructor(limits) {
+  constructor(limits, previous) {
     this.limits = {...limits};
-    this.current = question(this.limits);
+    this.digits = String(Math.max(limits.a, limits.b)).length;
+    this.current = question(this.limits, previous);
     this.correct = 0;
     this.errors = 0;
     this.missed = new Set();

@@ -4,7 +4,9 @@
 
 A two-minute mental math game for iPhone, iPad, Android phones and tablets, and desktop browsers. Each question has four answers. Tap one to start the clock, or use keys **1–4** from left to right across the top row, then the bottom row.
 
-Wrong answers are crossed out. Keep trying until you solve the problem. Each solved problem earns one point. Each wrong choice costs one point, so your score can be negative. The timer runs even if you open Help, lock the screen or switch apps. Returning to the page brings the display up to date. Changing the device clock can affect timing. Reloading ends the session.
+Wrong answers are crossed out. Keep trying until you solve the problem. Each solved problem earns one point. Each wrong choice costs one point, so your score can be negative. The timer runs even if you open Help, lock the screen or switch apps. Returning to the page brings the display up to date. Changing the device clock can affect timing. Choose **Restart round** to clear both counters and return to 2:00 with a new problem. Timing starts again on your first answer. Reloading ends the session.
+
+The operator stays in the center. The question text is sized for the longest number in your range and stays the same size as you play. In landscape on phones, the choices sit on either side of the problem so you can play with both thumbs.
 
 ## Choose your range
 

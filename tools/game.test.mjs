@@ -9,6 +9,27 @@ test('limits and initial settings', () => {
   for (const n of [2, 100, 9999]) assert.equal(validLimit(n), true);
 });
 
+test('restart discards progress and reserves digits for both limits throughout the round', () => {
+  for (const [a,b,digits] of [[100,100,3],[9,2,1],[2,10,2],[999,99,3],[1000,8,4],[2,9999,4]]) {
+    const old = new Round(defaults);
+    const {answer, options} = old.current;
+    old.choose(options.find(n => n !== answer), 0);
+    old.choose(answer, 1000);
+    const round = new Round({a,b}, old.current);
+    assert.equal(round.remaining(60000),120000);
+    assert.equal(round.end,null);
+    assert.equal(round.correct,0);
+    assert.equal(round.errors,0);
+    assert.equal(round.missed.size,0);
+    assert.deepEqual(round.limits,{a,b});
+    for (let i=0;i<25;i++) {
+      assert.equal(round.digits,digits);
+      assert.ok(String(round.current.left).length <= digits && String(round.current.right).length <= digits);
+      round.choose(round.current.answer,1000+i);
+    }
+  }
+});
+
 test('four distinct choices, one exact answer, independent limits including tiny and large values', () => {
   for (const [a,b] of [[2,2],[3,5],[4,9],[20,81],[100,100],[9999,2],[2,9999],[9999,9999]]) {
     const ops = new Set();

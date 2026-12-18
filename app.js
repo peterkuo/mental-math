@@ -50,8 +50,9 @@ const preferences = el('preferences');
 let round, ticker, lastAdvance;
 function showQuestion() {
   const q = round.current;
-  el('expression').textContent = q.left + ' ' + q.op + ' ' + q.right + ' = ';
-  el('prompt').classList.toggle('long', String(q.left).length + String(q.right).length > 4);
+  el('left').textContent = q.left;
+  el('operator').textContent = q.op;
+  el('right').textContent = q.right;
   keys.forEach((button, i) => {
     button.textContent = q.options[i];
     button.disabled = false;
@@ -84,7 +85,9 @@ function tick() {
 }
 
 function ready() {
-  round = new Round(limits);
+  clearInterval(ticker);
+  round = new Round(limits, round?.current);
+  el('prompt').style.setProperty('--digits', round.digits);
   lastAdvance = -Infinity;
   document.body.className = 'ready';
   el('hint').dataset.text = 'start';
@@ -122,7 +125,7 @@ function answer(button) {
   tick();
 }
 keys.forEach(button => button.onclick = () => answer(button));
-el('again').onclick = () => {
+el('restart').onclick = el('again').onclick = () => {
   ready();
   keys[0].focus({preventScroll:true});
 };

@@ -17,8 +17,8 @@
   --green:#34765c;
   --quiet:#586e64;
   --line:#dce3d9;
-  --insets:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));
-  --gap:clamp(12px,2.2dvh,22px);
+  --gap:clamp(7px,1.45svh,18px);
+  -webkit-text-size-adjust:100%;
   font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
   color:var(--ink);
   background:var(--paper);
@@ -27,11 +27,11 @@
 body { margin:0 }
 main {
   box-sizing:border-box;
-  min-height:100vh;
-  min-height:100dvh;
+  height:100vh;
+  height:100svh;
   display:flex;
   flex-direction:column;
-  padding:calc(env(safe-area-inset-top) + clamp(18px,3.6dvh,42px))
+  padding:calc(env(safe-area-inset-top) + clamp(48px,7svh,80px))
     calc(env(safe-area-inset-right) + clamp(14px,5vw,42px))
     calc(env(safe-area-inset-bottom) + 10px)
     calc(env(safe-area-inset-left) + clamp(14px,5vw,42px));
@@ -42,7 +42,7 @@ button { appearance:none; padding:0; background:none; border:0; user-select:none
 button:focus-visible,.icon:has(:focus-visible),input:focus-visible,a:focus-visible {
   outline:3px solid #548f79; outline-offset:3px
 }
-svg:not(.scene svg) {
+svg {
   width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.8;
   stroke-linecap:round; stroke-linejoin:round; flex-shrink:0
 }
@@ -57,13 +57,13 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
 #language { position:absolute; inset:0; opacity:0; height:100%; width:100%; font-size:16px }
 .icon:active { background:#e1ede4 }
 .game {
-  margin:auto;
   width:min(100%,620px);
+  flex:1;
+  max-height:990px;
+  margin:0 auto;
+  padding-top:clamp(12px,2.6svh,34px);
   display:grid;
-  --room:calc(100dvh - var(--insets) - 178px - 4 * var(--gap) - clamp(18px,3.6dvh,42px) - clamp(16px,4dvh,56px));
-  grid-template-rows:auto 6px clamp(112px,min(29dvh, var(--room) * .48),278px)
-    clamp(148px,min(30dvh, var(--room) * .52),308px) auto;
-  padding-top:clamp(16px,4dvh,56px);
+  grid-template-rows:auto 5px minmax(72px,.28fr) minmax(122px,.5fr) 48px minmax(44px,.22fr);
   row-gap:var(--gap);
   container-type:inline-size;
 }
@@ -80,27 +80,25 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
 #bar { background:#5f9977; height:100%; border-radius:inherit; transform-origin:left }
 .playing #bar { transition:transform .1s linear }
 .scene {
-  position:relative; display:grid; place-items:center; overflow:hidden;
-  background:linear-gradient(168deg,#e1efe4,#e9f2df);
-  border-radius:clamp(20px,4.5cqw,30px);
-  box-shadow:inset 0 0 0 1px #3968420b;
-  container-type:size;
+  display:grid; place-items:center; container-type:size;
 }
-.scene svg { position:absolute; bottom:0 }
-.land { width:100%; height:94%; left:0 }
-.west,.east { width:min(29%,54cqh); max-height:58% }
-.west { left:0 }
-.east { right:0 }
 #prompt {
-  position:relative; white-space:nowrap; margin-bottom:12cqh;
-  font:600 min(14.5cqw,35cqh)/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:-.035em;
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 1.18em minmax(0,1fr);
+  align-items:center;
+  /* Reserve both sides for the longest operand before the first tap. */
+  font:600 min(132px,84cqh,100cqw / (1.2 + 1.24 * var(--digits,3)))/1.1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
   color:#203f33;
 }
-#prompt.long { font-size:min(10cqw,27cqh); margin-bottom:20cqh }
-.unknown { color:var(--green) }
+#left { text-align:right }
+#operator { text-align:center; color:var(--green) }
+#right { text-align:left }
 .controls { min-width:0; display:grid; place-items:center; padding-bottom:5px }
 #answers {
   display:grid; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(2,1fr);
+  container-type:size;
   width:100%; height:100%; gap:clamp(12px,2.6cqw,18px); row-gap:clamp(14px,2.3dvh,24px)
 }
 #answers button {
@@ -109,7 +107,7 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
   border-radius:clamp(16px,3.5cqw,23px);
   background:#fffefa;
   box-shadow:0 4px 0 #dbe0d5,0 6px 10px #243b2c08;
-  font-size:clamp(34px,9.6cqw,54px);
+  font-size:min(56px,11.5cqw,30cqh); line-height:1.1;
   font-weight:600; letter-spacing:-.025em;
   transition:background-color .1s,box-shadow .1s;
 }
@@ -123,7 +121,17 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
   background:#f6e8de; color:#96523c; box-shadow:none; border-color:#e4cfc2; cursor:default;
   text-decoration:line-through; text-decoration-thickness:2px; opacity:1;
 }
-.note { height:3.5em; justify-content:center; gap:8px; text-align:center; color:var(--quiet); font-size:16px; min-height:3em; padding-bottom:.5em }
+.note { justify-content:center; gap:8px; text-align:center; color:var(--quiet); font-size:16px; line-height:1.25 }
+#restart {
+  place-self:start center;
+  display:flex;
+  align-items:center; justify-content:center; gap:8px;
+  background:#e7eee5; color:#305f4d; font-size:16px; font-weight:600;
+  min-height:44px; padding:8px 18px; border-radius:14px;
+}
+#restart svg { width:20px; height:20px }
+#restart:active { background:#d3e4d7 }
+.done #restart { visibility:hidden }
 .note svg:first-child { width:21px; height:21px }
 body:not(.ready) .note svg { display:none }
 .done .note { visibility:hidden }
@@ -182,33 +190,38 @@ input[aria-invalid] { outline:2px solid #aa4329 }
   header .icon { width:clamp(38px,11vw,44px) }
   header .icon svg { width:22px; height:22px }
 }
-@media (orientation:portrait) and (min-height:700px) {
-  .game { grid-template-rows:auto 6px min(29dvh,310px,var(--room) * .46) min(34dvh,390px,var(--room) * .54) auto }
+@media (max-height:620px) {
+  .game { padding-top:8px; row-gap:6px }
+  main { padding-bottom:calc(env(safe-area-inset-bottom) + 4px) }
+  .note { font-size:13px }
 }
-@media (max-height:680px) {
-  :root { --gap:12px }
-  main { padding-top:calc(env(safe-area-inset-top) + 12px); padding-bottom:calc(env(safe-area-inset-bottom) + 4px) }
-  .game { padding-top:12px; --room:calc(100dvh - var(--insets) - 242px) }
-}
-@media (orientation:landscape) and (max-height:600px), (min-aspect-ratio: 17/10) and (max-height:760px) {
-  main { padding-inline:calc(env(safe-area-inset-left) + 3vw) calc(env(safe-area-inset-right) + 3vw) }
-  .game { width:min(100%,1020px); grid-template-columns:1.05fr 1fr;
-    grid-template-rows:auto 5px clamp(132px,48dvh,350px) auto; column-gap:3vw; row-gap:clamp(7px,2dvh,16px);
-    padding-top:clamp(4px,1.6dvh,12px) }
-  header { width:min(100%,1020px) }
-  .stats,.track,.note { grid-column:1/-1 }
-  .scene { grid-column:1; grid-row:3 }
-  .controls { grid-column:2; grid-row:3 }
-  .clock { font-size:clamp(22px,6dvh,32px) }
-  #answers { gap:clamp(10px,2dvh,18px) }
-  #answers button { font-size:clamp(24px,7dvh,48px); border-radius:16px }
-  .note { font-size:14px; min-height:2.5em; height:2.5em; padding:0 }
-}
-@media (orientation:landscape) and (max-height:380px) {
-  .game { grid-template-rows:auto 4px clamp(110px,100dvh - var(--insets) - 166px,42dvh) auto }
-  .stat b { font-size:20px }
+/* Short landscape screens keep one answer column under each thumb. */
+@media (orientation:landscape) and (max-height:600px), (min-aspect-ratio:17/10) and (max-height:760px) {
+  main {
+    padding-top:calc(env(safe-area-inset-top) + clamp(30px,9svh,60px));
+    padding-inline:calc(env(safe-area-inset-left) + 3vw) calc(env(safe-area-inset-right) + 3vw);
+  }
+  header,.game { width:min(100%,1080px) }
+  .game {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto 4px minmax(108px,1fr) 44px;
+    padding-top:clamp(4px,1.5svh,14px);
+    row-gap:clamp(5px,1.7svh,14px);
+  }
+  .stats,.track,.scene,.controls { grid-column:1/-1 }
+  .scene,.controls { grid-row:3 }
+  .scene { width:50%; justify-self:center }
+  #answers { grid-template-columns:23% 1fr 23%; gap:12px 0 }
+  #answers button:nth-child(even) { grid-column:3 }
+  #answers button { font-size:min(5.6cqw,30cqh,52px); border-radius:16px }
+  .clock { font-size:clamp(22px,6svh,32px) }
+  .stat b { font-size:21px }
   .stat { font-size:14px }
-  .note { min-height:2em; font-size:13px }
+  .note { font-size:14px; padding-inline:6px }
+  #restart { font-size:14px; padding:5px 10px }
+  .done .scene { justify-self:start; width:48% }
+  .done .controls { justify-self:end; width:48% }
+  #again { font-size:18px; padding:12px }
 }
 @media (prefers-reduced-motion:reduce) {
   #answers button,.playing #bar { transition:none }
@@ -255,26 +268,8 @@ input[aria-invalid] { outline:2px solid #aa4329 }
       </div>
       <div class="track"><div id="bar"></div></div>
       <div class="scene">
-        <svg class="land" viewBox="0 0 600 210" preserveAspectRatio="none" aria-hidden="true">
-          <path fill="#d2e5cd" d="M0 157Q53 124 144 160T320 169T481 148Q546 118 600 131V210H0Z"/>
-          <path fill="#b6d5ba" d="M600 135C515 124 424 198 298 196S77 129 0 144V210H600Z"/>
-          <path fill="#91bd9e" d="M0 168C99 145 166 208 282 205S496 147 600 166V210H0Z"/>
-          <path fill="#78a98b" d="M600 175Q533 165 440 210H600ZM0 188Q80 168 170 210H0Z"/>
-        </svg>
-        <svg class="west" viewBox="0 0 160 118" aria-hidden="true">
-          <circle cx="62" cy="52" r="23" fill="#f7ce79"/>
-          <path fill="#fffdf3" d="M15 65a9 9 0 0 1 10-10 14 14 0 0 1 28-1 11 11 0 0 1 15 11Z"/>
-          <path d="M98 32q6 0 9 5 2-6 8-7m9-10q4 0 6 4 2-4 6-5" fill="none" stroke="#709280" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
-        <svg class="east" viewBox="0 0 160 118" aria-hidden="true">
-          <path fill="#fffdf3" d="M54 28a10 10 0 0 1 12-9 14 14 0 0 1 27 2 9 9 0 0 1 11 7z"/>
-          <path fill="#649879" d="M16 99q16-70 32-1zM105 89q19-88 38-1z"/>
-          <path fill="#437c61" d="M69 90q23-111 45-4zM42 95q14-72 31-3z"/>
-          <path d="M91 68v26m-34-13v17m67-24v17" stroke="#416c53" stroke-width="4" stroke-linecap="round"/>
-          <g fill="#fdf5cc"><circle cx="29" cy="109" r="2.5"/><circle cx="43" cy="106" r="2"/><circle cx="53" cy="112" r="2"/><circle cx="131" cy="104" r="2.5"/><circle cx="139" cy="99" r="2"/></g>
-        </svg>
         <div id="prompt" dir="ltr" aria-live="polite" aria-atomic="true">
-          <span id="expression"></span><span class="unknown">?</span>
+          <span id="left"></span> <span id="operator"></span> <span id="right"></span>
         </div>
         <div id="result" hidden role="status">
           <span data-text="score">Final score</span>
@@ -292,6 +287,10 @@ input[aria-invalid] { outline:2px solid #aa4329 }
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a5 5 0 1 1 8-4M9 13V7a1.6 1.6 0 0 1 3.2 0v4l1-1a1.8 1.8 0 0 1 2.3 1.3q2-1 3 1.5 2.7-.6 2.5 2.4l-1.2 5.2Q19.5 22 18 22h-7q-1.3 0-2.8-1.9L4 15a1.7 1.7 0 0 1 2.5-2.3L9 15z"/></svg>
         <span id="hint" data-text="start">Tap an answer to start the timer</span>
       </div>
+      <button id="restart" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4v6h6M3.5 10a8.5 8.5 0 1 1 1.4 7"/></svg>
+        <span data-text="restart">Restart round</span>
+      </button>
     </div>
   </main>
   <dialog id="guideDialog" aria-labelledby="guide">
@@ -377,6 +376,7 @@ const messages = {
     "running": "Time keeps running even if you lock the screen or switch apps.",
     "score": "Final score",
     "again": "Play again",
+    "restart": "Restart round",
     "settings": "Settings",
     "sum": "Largest sum or starting number for subtraction",
     "product": "Largest product or dividend",
@@ -408,6 +408,7 @@ const messages = {
     "running": "鎖定螢幕或切換 App 時，倒數仍會繼續。",
     "score": "最後得分",
     "again": "再玩一次",
+    "restart": "整局重來",
     "settings": "設定",
     "sum": "加法的最大和、減法的最大被減數",
     "product": "乘法的最大積、除法的最大被除數",
@@ -439,6 +440,7 @@ const messages = {
     "running": "锁屏或切换应用时，倒计时仍会继续。",
     "score": "最终得分",
     "again": "再玩一次",
+    "restart": "整局重来",
     "settings": "设置",
     "sum": "加法的最大和、减法的最大被减数",
     "product": "乘法的最大积、除法的最大被除数",
@@ -470,6 +472,7 @@ const messages = {
     "running": "画面をロックしてもアプリを切り替えても時間は進みます。",
     "score": "最終得点",
     "again": "もう一度",
+    "restart": "最初から",
     "settings": "設定",
     "sum": "和と引かれる数の上限",
     "product": "積と割られる数の上限",
@@ -501,6 +504,7 @@ const messages = {
     "running": "화면을 잠그거나 앱을 전환해도 시간은 계속 흘러요.",
     "score": "최종 점수",
     "again": "다시 하기",
+    "restart": "처음부터",
     "settings": "설정",
     "sum": "합과 빼기 전 수의 최댓값",
     "product": "곱과 나눠지는 수의 최댓값",
@@ -532,6 +536,7 @@ const messages = {
     "running": "El tiempo sigue al bloquear la pantalla o cambiar de app.",
     "score": "Puntuación final",
     "again": "Jugar de nuevo",
+    "restart": "Reiniciar partida",
     "settings": "Ajustes",
     "sum": "Suma o minuendo máximo",
     "product": "Producto o dividendo máximo",
@@ -563,6 +568,7 @@ const messages = {
     "running": "O tempo continua se bloquear a tela ou mudar de app.",
     "score": "Pontuação final",
     "again": "Jogar de novo",
+    "restart": "Reiniciar partida",
     "settings": "Configurações",
     "sum": "Soma ou minuendo máximo",
     "product": "Produto ou dividendo máximo",
@@ -594,6 +600,7 @@ const messages = {
     "running": "Le temps passe même si vous verrouillez l’écran ou changez d’appli.",
     "score": "Score final",
     "again": "Rejouer",
+    "restart": "Recommencer",
     "settings": "Réglages",
     "sum": "Somme ou nombre initial maximal pour la soustraction",
     "product": "Produit ou dividende maximal",
@@ -625,6 +632,7 @@ const messages = {
     "running": "Die Zeit läuft bei gesperrtem Bildschirm und beim App-Wechsel weiter.",
     "score": "Endstand",
     "again": "Noch einmal",
+    "restart": "Neu starten",
     "settings": "Einstellungen",
     "sum": "Größte Summe oder Ausgangszahl beim Abziehen",
     "product": "Größtes Produkt oder größter Dividend",
@@ -656,6 +664,7 @@ const messages = {
     "running": "Il tempo scorre anche se blocchi lo schermo o cambi app.",
     "score": "Punteggio finale",
     "again": "Gioca ancora",
+    "restart": "Ricomincia",
     "settings": "Impostazioni",
     "sum": "Somma o minuendo massimo",
     "product": "Prodotto o dividendo massimo",
@@ -687,6 +696,7 @@ const messages = {
     "running": "При блокировке экрана или смене приложения время идёт.",
     "score": "Итоговый счёт",
     "again": "Ещё раз",
+    "restart": "Начать заново",
     "settings": "Настройки",
     "sum": "Наибольшая сумма или уменьшаемое",
     "product": "Наибольшее произведение или делимое",
@@ -718,6 +728,7 @@ const messages = {
     "running": "Ekranı kilitlesen veya uygulama değiştirsen de süre işler.",
     "score": "Son puan",
     "again": "Tekrar oyna",
+    "restart": "Baştan başla",
     "settings": "Ayarlar",
     "sum": "En büyük toplam veya eksilen",
     "product": "En büyük çarpım veya bölünen",
@@ -749,6 +760,7 @@ const messages = {
     "running": "يستمر الوقت عند قفل الشاشة أو تبديل التطبيقات.",
     "score": "النتيجة النهائية",
     "again": "العب مجددًا",
+    "restart": "إعادة الجولة",
     "settings": "الإعدادات",
     "sum": "أكبر مجموع أو مطروح منه",
     "product": "أكبر حاصل ضرب أو مقسوم",
@@ -780,6 +792,7 @@ const messages = {
     "running": "स्क्रीन लॉक करने या ऐप बदलने पर भी समय चलता रहेगा।",
     "score": "अंतिम अंक",
     "again": "फिर खेलें",
+    "restart": "फिर से शुरू करें",
     "settings": "सेटिंग",
     "sum": "अधिकतम योग या वह संख्या जिसमें से घटाना है",
     "product": "अधिकतम गुणनफल या भाज्य",
@@ -811,6 +824,7 @@ const messages = {
     "running": "স্ক্রিন লক করলে বা অ্যাপ বদলালেও সময় চলবে।",
     "score": "মোট স্কোর",
     "again": "আবার খেলুন",
+    "restart": "আবার শুরু করুন",
     "settings": "সেটিংস",
     "sum": "সর্বোচ্চ যোগফল বা বিয়োজ্য",
     "product": "সর্বোচ্চ গুণফল বা ভাজ্য",
@@ -842,6 +856,7 @@ const messages = {
     "running": "Waktu tetap berjalan saat layar dikunci atau aplikasi diganti.",
     "score": "Skor akhir",
     "again": "Main lagi",
+    "restart": "Mulai ulang",
     "settings": "Pengaturan",
     "sum": "Jumlah atau bilangan yang dikurangi terbesar",
     "product": "Hasil kali atau bilangan yang dibagi terbesar",
@@ -873,6 +888,7 @@ const messages = {
     "running": "Thời gian vẫn chạy khi khóa màn hình hoặc chuyển ứng dụng.",
     "score": "Điểm cuối cùng",
     "again": "Chơi lại",
+    "restart": "Chơi từ đầu",
     "settings": "Cài đặt",
     "sum": "Tổng hoặc số bị trừ lớn nhất",
     "product": "Tích hoặc số bị chia lớn nhất",
@@ -904,6 +920,7 @@ const messages = {
     "running": "เวลายังเดินต่อเมื่อล็อกหน้าจอหรือสลับแอป",
     "score": "คะแนนรวม",
     "again": "เล่นอีกครั้ง",
+    "restart": "เริ่มรอบใหม่",
     "settings": "การตั้งค่า",
     "sum": "ผลบวกหรือตัวตั้งของการลบสูงสุด",
     "product": "ผลคูณหรือตัวตั้งของการหารสูงสุด",
@@ -994,9 +1011,10 @@ function question({a, b}, previous) {
 }
 
 class Round {
-  constructor(limits) {
+  constructor(limits, previous) {
     this.limits = {...limits};
-    this.current = question(this.limits);
+    this.digits = String(Math.max(limits.a, limits.b)).length;
+    this.current = question(this.limits, previous);
     this.correct = 0;
     this.errors = 0;
     this.missed = new Set();
@@ -1076,8 +1094,9 @@ const preferences = el('preferences');
 let round, ticker, lastAdvance;
 function showQuestion() {
   const q = round.current;
-  el('expression').textContent = q.left + ' ' + q.op + ' ' + q.right + ' = ';
-  el('prompt').classList.toggle('long', String(q.left).length + String(q.right).length > 4);
+  el('left').textContent = q.left;
+  el('operator').textContent = q.op;
+  el('right').textContent = q.right;
   keys.forEach((button, i) => {
     button.textContent = q.options[i];
     button.disabled = false;
@@ -1110,7 +1129,9 @@ function tick() {
 }
 
 function ready() {
-  round = new Round(limits);
+  clearInterval(ticker);
+  round = new Round(limits, round?.current);
+  el('prompt').style.setProperty('--digits', round.digits);
   lastAdvance = -Infinity;
   document.body.className = 'ready';
   el('hint').dataset.text = 'start';
@@ -1148,7 +1169,7 @@ function answer(button) {
   tick();
 }
 keys.forEach(button => button.onclick = () => answer(button));
-el('again').onclick = () => {
+el('restart').onclick = el('again').onclick = () => {
   ready();
   keys[0].focus({preventScroll:true});
 };
