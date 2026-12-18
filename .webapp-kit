@@ -1,0 +1,29 @@
+{
+  "name": "webMentalMath",
+  "year": 2026,
+  "baseline": {
+    ".gitattributes": "23302dd90b8bb74b44d365fafef8df20f809b61cb347023951ecf60a88a29651",
+    ".gitignore": "77b7151cf9d32ebd2722be2cf4ea982087619fe87dd849d557becb2e950ea4d4",
+    ".nojekyll": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "AGENTS.md": "89fb2256f1e31338a784d8a9304064b8689459900ca8986c760ab7f05850f22a",
+    "app.js": "80493f9bb32b3426588989c10329998b5b279c26a36fcc203fb7353a7fdefa0a",
+    "docs/HANDOFF.md": "46807b9df0ba8191f84a2ce948001e694a7d2aaf7d409b6c6a9b7f398a8815f8",
+    "docs/RIGHTS.md": "de41e207d2f7634e8d8a975e42762126b88b89b7ccda86855eabcda19b223425",
+    "download.js": "ae60ee93bd92a5dd7a72c00281a7d1e4d62f8b3cf6eac93b6eb97104d1539439",
+    "index.html": "026ec11581d6b0af6fcdcbfc16b1943287b848a93109b6fb908e90e5eb75f45a",
+    "LICENSE": "e73d073e797e72013a32ccd990bf617d0a238fd5f7c4b97777744f83b7acbc2d",
+    "locales.js": "e25c15fd8346df549b4c178902888f80e52334bc4f726b8c5836fcef4f863411",
+    "manifest.webmanifest": "b6c16cc321d76d7d137075f50082ce1ddf5a1a4f21670c34af1f5c0b895cda4b",
+    "README.md": "99f1c0a117eb6c5d44c8519739757ba3da335fb47ee85a2068d4a9eff42e5647",
+    "site.js": "1f271c0cdc5e4a70615c33e0636528490b5ae2e34d0e2bc0e0e1b311522d92cc",
+    "style.css": "1049cc10135fe69785a7e27eeab634b732d100b148f71c6acceb91d510634a0a",
+    "sw.js": "fda1e02a850658b8ffdd8ff5a8002f6248193d2ebc663d91152eb5a8155788ab",
+    "tools/icons.mjs": "960c020e76786eb55957233db22b528f3bc14ac87a7a4b2fded06df309feaaaa",
+    "tools/offline.mjs": "d0184d597af417711e6fa0f2c084437641a89c77f0c84393e2f637d1615b221c",
+    "tools/preview.mjs": "78c96a098f9b45e9dfe4e95e9b2a7913680a396938252f85b9739d0354adc4e6",
+    "tools/publish.mjs": "19ed0e2d02d461a8b612ef3c80c0ffccfc354ec11f51c6986e9dc7e67585a7e6",
+    "tools/verify.mjs": "80497cd4c65bce1457dc778497757311f2b38086e762cd6d4479fcf01d749c3c",
+    "version.js": "446473e722f98b55c33294a870b76b4ed9219352a9824fb9dbbcbede90c6bbe7",
+    "docs/WEBAPP-RULES.md": "0ac3171f8094e13940381725e76be331aeba84b2ee5820eea482b6816ef7e6fc"
+  }
+}
