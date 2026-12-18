@@ -4,61 +4,303 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webMentalMath — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f8f8f2">
+  <meta name="description" content="webMentalMath — Practice addition, subtraction, multiplication and division in a two-minute mental math game. Tap one of four answers to play offline.">
   <title>webMentalMath</title>
   <meta name="robots" content="noindex">
   <style>
-:root { font: 100%/1.5 system-ui,sans-serif; background:#f5f3ec; color:#2c382f }
 * { box-sizing:border-box }
-body { margin:0; padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
-
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+[hidden] { display:none !important }
+:root {
+  --paper:#f8f8f2;
+  --ink:#243f35;
+  --green:#34765c;
+  --quiet:#586e64;
+  --line:#dce3d9;
+  --insets:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  --gap:clamp(12px,2.2dvh,22px);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:var(--paper);
+  font-variant-numeric:tabular-nums;
+}
+body { margin:0 }
+main {
+  box-sizing:border-box;
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + clamp(18px,3.6dvh,42px))
+    calc(env(safe-area-inset-right) + clamp(14px,5vw,42px))
+    calc(env(safe-area-inset-bottom) + 10px)
+    calc(env(safe-area-inset-left) + clamp(14px,5vw,42px));
+}
+button,select,input { font:inherit; color:inherit }
+button,select { cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+button { appearance:none; padding:0; background:none; border:0; user-select:none }
+button:focus-visible,.icon:has(:focus-visible),input:focus-visible,a:focus-visible {
+  outline:3px solid #548f79; outline-offset:3px
+}
+svg:not(.scene svg) {
+  width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round; flex-shrink:0
+}
+header,.brand,.icon,.stat,.clock,.note,.actions,form[method=dialog] {
+  display:flex; align-items:center
+}
+header { width:min(100%,820px); margin:0 auto; gap:4px }
+.brand { margin-inline-end:auto; gap:10px; font-size:21px; font-weight:700; letter-spacing:-.75px }
+.brand svg:first-child { width:36px; height:36px }
+#version { align-self:center; letter-spacing:0; font-size:13px; color:var(--quiet); font-weight:500 }
+.icon { position:relative; justify-content:center; width:44px; height:44px; border-radius:50%; color:#465e54; font-size:30px }
+#language { position:absolute; inset:0; opacity:0; height:100%; width:100%; font-size:16px }
+.icon:active { background:#e1ede4 }
+.game {
+  margin:auto;
+  width:min(100%,620px);
+  display:grid;
+  --room:calc(100dvh - var(--insets) - 178px - 4 * var(--gap) - clamp(18px,3.6dvh,42px) - clamp(16px,4dvh,56px));
+  grid-template-rows:auto 6px clamp(112px,min(29dvh, var(--room) * .48),278px)
+    clamp(148px,min(30dvh, var(--room) * .52),308px) auto;
+  padding-top:clamp(16px,4dvh,56px);
+  row-gap:var(--gap);
+  container-type:inline-size;
+}
+.stats { display:grid; align-items:center; grid-template-columns:1fr auto 1fr; gap:5px }
+.stat { gap:9px; font-size:17px; font-weight:500; color:var(--quiet); line-height:1.2 }
+.stat:last-child { justify-self:end }
+.stat b { font-size:26px; color:var(--ink); font-weight:650 }
+.stat svg:first-child { border-radius:50%; color:white; stroke-width:2.6 }
+.tick { background:#4d906d }
+.cross { background:#cd775d }
+.clock { gap:9px; font-weight:650; font-size:clamp(27px,7.4cqw,38px); line-height:1.2; letter-spacing:-1px }
+.clock svg:first-child { width:.81em; height:.81em; color:var(--green) }
+.track { background:#dfe8de; border-radius:12px; overflow:hidden }
+#bar { background:#5f9977; height:100%; border-radius:inherit; transform-origin:left }
+.playing #bar { transition:transform .1s linear }
+.scene {
+  position:relative; display:grid; place-items:center; overflow:hidden;
+  background:linear-gradient(168deg,#e1efe4,#e9f2df);
+  border-radius:clamp(20px,4.5cqw,30px);
+  box-shadow:inset 0 0 0 1px #3968420b;
+  container-type:size;
+}
+.scene svg { position:absolute; bottom:0 }
+.land { width:100%; height:94%; left:0 }
+.west,.east { width:min(29%,54cqh); max-height:58% }
+.west { left:0 }
+.east { right:0 }
+#prompt {
+  position:relative; white-space:nowrap; margin-bottom:12cqh;
+  font:600 min(14.5cqw,35cqh)/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:-.035em;
+  color:#203f33;
+}
+#prompt.long { font-size:min(10cqw,27cqh); margin-bottom:20cqh }
+.unknown { color:var(--green) }
+.controls { min-width:0; display:grid; place-items:center; padding-bottom:5px }
+#answers {
+  display:grid; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(2,1fr);
+  width:100%; height:100%; gap:clamp(12px,2.6cqw,18px); row-gap:clamp(14px,2.3dvh,24px)
+}
+#answers button {
+  position:relative;
+  border:1px solid #d9ded4;
+  border-radius:clamp(16px,3.5cqw,23px);
+  background:#fffefa;
+  box-shadow:0 4px 0 #dbe0d5,0 6px 10px #243b2c08;
+  font-size:clamp(34px,9.6cqw,54px);
+  font-weight:600; letter-spacing:-.025em;
+  transition:background-color .1s,box-shadow .1s;
+}
+@media (hover:hover) {
+  #answers button:enabled:hover { border-color:#85af97; background:#f4faf2 }
+  .icon:hover,#reset:hover { background:#e6ede4 }
+  .primary:hover { background:#276148 }
+}
+#answers button:enabled:active { box-shadow:inset 0 2px 3px #28332e15; background:#dfeee1; transform:translateY(3px) }
+#answers button:disabled {
+  background:#f6e8de; color:#96523c; box-shadow:none; border-color:#e4cfc2; cursor:default;
+  text-decoration:line-through; text-decoration-thickness:2px; opacity:1;
+}
+.note { height:3.5em; justify-content:center; gap:8px; text-align:center; color:var(--quiet); font-size:16px; min-height:3em; padding-bottom:.5em }
+.note svg:first-child { width:21px; height:21px }
+body:not(.ready) .note svg { display:none }
+.done .note { visibility:hidden }
+.playing .note { animation:fade 1s ease-out 6s forwards }
+@keyframes fade { to { opacity:0 } }
+#result { position:relative; text-align:center; line-height:1.2; font-size:min(5cqw,9cqh) }
+#score { display:block; font-size:min(18cqw,40cqh); font-weight:650 }
+#calculation { color:#416452; font-size:.85em }
+.primary,#reset,#update,#offline {
+  display:block; border-radius:15px; padding:14px 20px; font-weight:600;
+  text-align:center; min-height:48px; overflow-wrap:anywhere
+}
+.primary { color:white; background:var(--green) }
+#again { width:min(100%,340px); font-size:21px; padding:20px; box-shadow:0 4px #23563f }
+.primary:active { transform:translateY(2px) }
+dialog {
+  width:min(440px,92vw); max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border:none; color:inherit; padding:clamp(16px,5vw,28px); border-radius:24px; background:#fffef9;
+  box-shadow:0 14px 60px #243f3521; overflow-wrap:anywhere; overscroll-behavior:contain
+}
+dialog::backdrop { background:#23392e55 }
+form[method=dialog] { justify-content:space-between; margin-bottom:10px }
+h2,h3 { margin:0; font-weight:650 }
+h3 { margin-top:1em; font-size:1em }
+p,pre { margin:.4em 0 1em; white-space:pre-wrap; line-height:1.6 }
+a,summary { color:var(--green) }
+footer { font-size:.9em; color:var(--quiet); border-top:1px solid var(--line); padding-top:1em }
+#offline,#update,#reset { background:#e8f1e8; color:#265a42; width:100%; margin:.6em 0; text-decoration:none }
+#offline small { display:block }
+#updateStatus { color:var(--green) }
+#limits label { display:grid; align-items:center; grid-template-columns:1fr 6em; gap:1em; padding:14px 0; border-top:1px solid var(--line) }
+#limits b { display:block; font-size:1.2em; color:var(--green); margin-bottom:4px }
+input { width:100%; border:1px solid #b2bfb7; border-radius:12px; padding:10px 6px; font-size:22px; text-align:center; background:white }
+#range { text-align:end; color:var(--quiet); margin-top:0 }
+input[aria-invalid] { outline:2px solid #aa4329 }
+#limits:has([aria-invalid]) #range { color:#aa4329; font-weight:bold }
+.actions { gap:12px; align-items:stretch }
+.actions button { flex:1; padding:12px 6px }
+#reset { margin:0 }
+@container (max-width:460px) {
+  .stat { gap:5px; font-size:14px }
+  .stat b { font-size:21px }
+  .stat svg:first-child { width:20px; height:20px }
+  .clock { gap:5px }
+  .note { font-size:14px }
+}
+@container (max-width:440px) {
+  .stat span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .stat { gap:8px }
+}
+@media (max-width:520px) {
+  .brand { font-size:clamp(14px,4.3vw,20px); gap:6px; letter-spacing:-.5px }
+  .brand svg:first-child { width:clamp(24px,7.5vw,32px); height:auto }
+  #version { font-size:11px }
+  header { gap:0 }
+  header .icon { width:clamp(38px,11vw,44px) }
+  header .icon svg { width:22px; height:22px }
+}
+@media (orientation:portrait) and (min-height:700px) {
+  .game { grid-template-rows:auto 6px min(29dvh,310px,var(--room) * .46) min(34dvh,390px,var(--room) * .54) auto }
+}
+@media (max-height:680px) {
+  :root { --gap:12px }
+  main { padding-top:calc(env(safe-area-inset-top) + 12px); padding-bottom:calc(env(safe-area-inset-bottom) + 4px) }
+  .game { padding-top:12px; --room:calc(100dvh - var(--insets) - 242px) }
+}
+@media (orientation:landscape) and (max-height:600px), (min-aspect-ratio: 17/10) and (max-height:760px) {
+  main { padding-inline:calc(env(safe-area-inset-left) + 3vw) calc(env(safe-area-inset-right) + 3vw) }
+  .game { width:min(100%,1020px); grid-template-columns:1.05fr 1fr;
+    grid-template-rows:auto 5px clamp(132px,48dvh,350px) auto; column-gap:3vw; row-gap:clamp(7px,2dvh,16px);
+    padding-top:clamp(4px,1.6dvh,12px) }
+  header { width:min(100%,1020px) }
+  .stats,.track,.note { grid-column:1/-1 }
+  .scene { grid-column:1; grid-row:3 }
+  .controls { grid-column:2; grid-row:3 }
+  .clock { font-size:clamp(22px,6dvh,32px) }
+  #answers { gap:clamp(10px,2dvh,18px) }
+  #answers button { font-size:clamp(24px,7dvh,48px); border-radius:16px }
+  .note { font-size:14px; min-height:2.5em; height:2.5em; padding:0 }
+}
+@media (orientation:landscape) and (max-height:380px) {
+  .game { grid-template-rows:auto 4px clamp(110px,100dvh - var(--insets) - 166px,42dvh) auto }
+  .stat b { font-size:20px }
+  .stat { font-size:14px }
+  .note { min-height:2em; font-size:13px }
+}
+@media (prefers-reduced-motion:reduce) {
+  #answers button,.playing #bar { transition:none }
+  .playing .note { animation:none }
+}
 </style>
 </head>
 <body>
   <main>
     <header>
-      <strong dir="ltr">webMentalMath</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="brand" dir="ltr">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#34765c" stroke="none"/>
+          <path d="M7 12h10m-5-5v10m11-5h10M8.5 24.5l7 7m-7 0 7-7M23 28h10" stroke="#fffdf5" stroke-width="2.6"/>
+          <path d="M28 23.5h.01M28 32.5h.01" stroke="#fffdf5" stroke-width="3.1"/>
+        </svg>
+        webMentalMath <small id="version"></small>
+      </div>
+      <label class="icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="settings" class="icon" aria-label="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M10 2h4l.7 2.6 2.4 1.4 2.6-.7 2 3.4-1.9 1.9v2.8l1.9 1.9-2 3.4-2.6-.7-2.4 1.4L14 22h-4l-.7-2.6L6.9 18l-2.6.7-2-3.4 1.9-1.9v-2.8L2.3 8.7l2-3.4 2.6.7 2.4-1.4z"/></svg>
+      </button>
+      <button id="help" class="icon" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.5Q12 12.4 12 14m0 3h.01"/></svg>
+      </button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+    <div class="game">
+      <div class="stats">
+        <div class="stat">
+          <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 12.4l4.1 4.1 8.3-9"/></svg>
+          <span data-text="correct">Correct</span><b id="correct">0</b>
+        </div>
+        <div class="clock" dir="ltr">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M12 2v3M9 2h6m3 5.5 2-2M12 9v5l3 1.5"/></svg>
+          <span id="time" role="timer">2:00</span>
+        </div>
+        <div class="stat">
+          <svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+          <span data-text="errors">Wrong</span><b id="errors">0</b>
+        </div>
+      </div>
+      <div class="track"><div id="bar"></div></div>
+      <div class="scene">
+        <svg class="land" viewBox="0 0 600 210" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#d2e5cd" d="M0 157Q53 124 144 160T320 169T481 148Q546 118 600 131V210H0Z"/>
+          <path fill="#b6d5ba" d="M600 135C515 124 424 198 298 196S77 129 0 144V210H600Z"/>
+          <path fill="#91bd9e" d="M0 168C99 145 166 208 282 205S496 147 600 166V210H0Z"/>
+          <path fill="#78a98b" d="M600 175Q533 165 440 210H600ZM0 188Q80 168 170 210H0Z"/>
+        </svg>
+        <svg class="west" viewBox="0 0 160 118" aria-hidden="true">
+          <circle cx="62" cy="52" r="23" fill="#f7ce79"/>
+          <path fill="#fffdf3" d="M15 65a9 9 0 0 1 10-10 14 14 0 0 1 28-1 11 11 0 0 1 15 11Z"/>
+          <path d="M98 32q6 0 9 5 2-6 8-7m9-10q4 0 6 4 2-4 6-5" fill="none" stroke="#709280" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <svg class="east" viewBox="0 0 160 118" aria-hidden="true">
+          <path fill="#fffdf3" d="M54 28a10 10 0 0 1 12-9 14 14 0 0 1 27 2 9 9 0 0 1 11 7z"/>
+          <path fill="#649879" d="M16 99q16-70 32-1zM105 89q19-88 38-1z"/>
+          <path fill="#437c61" d="M69 90q23-111 45-4zM42 95q14-72 31-3z"/>
+          <path d="M91 68v26m-34-13v17m67-24v17" stroke="#416c53" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#fdf5cc"><circle cx="29" cy="109" r="2.5"/><circle cx="43" cy="106" r="2"/><circle cx="53" cy="112" r="2"/><circle cx="131" cy="104" r="2.5"/><circle cx="139" cy="99" r="2"/></g>
+        </svg>
+        <div id="prompt" dir="ltr" aria-live="polite" aria-atomic="true">
+          <span id="expression"></span><span class="unknown">?</span>
+        </div>
+        <div id="result" hidden role="status">
+          <span data-text="score">Final score</span>
+          <strong id="score" dir="ltr"></strong>
+          <span id="calculation" dir="ltr"></span>
+        </div>
+      </div>
+      <div class="controls">
+        <div id="answers" dir="ltr">
+          <button></button><button></button><button></button><button></button>
+        </div>
+        <button id="again" class="primary" data-text="again" hidden>Play again</button>
+      </div>
+      <div class="note" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a5 5 0 1 1 8-4M9 13V7a1.6 1.6 0 0 1 3.2 0v4l1-1a1.8 1.8 0 0 1 2.3 1.3q2-1 3 1.5 2.7-.6 2.5 2.4l-1.2 5.2Q19.5 22 18 22h-7q-1.3 0-2.8-1.9L4 15a1.7 1.7 0 0 1 2.5-2.3L9 15z"/></svg>
+        <span id="hint" data-text="start">Tap an answer to start the timer</span>
+      </div>
+    </div>
   </main>
-  <dialog aria-labelledby="guide">
+  <dialog id="guideDialog" aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <button class="icon" id="close" aria-label="Close">×</button>
     </form>
+    <p data-text="rules"></p>
+    <p data-text="running"></p>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
@@ -85,6 +327,26 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
     </footer>
   </dialog>
+  <dialog id="preferences" aria-labelledby="title">
+    <form method="dialog">
+      <h2 id="title" data-text="settings">Settings</h2>
+      <button class="icon" id="cancel" aria-label="Close">×</button>
+    </form>
+    <form id="limits" novalidate>
+      <label><span><b dir="ltr">a · + −</b><span data-text="sum"></span></span>
+        <input id="a" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+      </label>
+      <label><span><b dir="ltr">b · × ÷</b><span data-text="product"></span></span>
+        <input id="b" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+      </label>
+      <p id="range" dir="ltr">2 – 9999</p>
+      <p id="next" data-text="next" hidden></p>
+      <div class="actions">
+        <button id="reset" type="button" data-text="defaults">Defaults</button>
+        <button class="primary" data-text="save">Save</button>
+      </div>
+    </form>
+  </dialog>
 <script>
 const RELEASE = 'v001';
 </script>
@@ -104,12 +366,24 @@ const messages = {
     "updates": "The website and Home Screen app update only when you choose. Download the offline HTML first to keep this version.",
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
-    "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "correct": "Correct",
+    "errors": "Wrong",
+    "start": "Tap an answer to start the timer",
+    "running": "Time keeps running even if you lock the screen or switch apps.",
+    "score": "Final score",
+    "again": "Play again",
+    "settings": "Settings",
+    "sum": "Largest sum or starting number for subtraction",
+    "product": "Largest product or dividend",
+    "defaults": "Defaults",
+    "save": "Save",
+    "next": "Changes apply next round.",
+    "rules": "You have two minutes. Tap an answer or press 1–4, left to right from the top row. Try again until you’re right. Each solved problem earns one point and each wrong choice costs one."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -123,12 +397,24 @@ const messages = {
     "updates": "網站和主畫面版都由你手動更新。想保留這一版，請在更新前下載離線 HTML。",
     "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
     "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "clear": "清除",
     "checkUpdate": "檢查更新並安裝",
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "correct": "答對",
+    "errors": "答錯",
+    "start": "點選答案，開始計時",
+    "running": "鎖定螢幕或切換 App 時，倒數仍會繼續。",
+    "score": "最後得分",
+    "again": "再玩一次",
+    "settings": "設定",
+    "sum": "加法的最大和、減法的最大被減數",
+    "product": "乘法的最大積、除法的最大被除數",
+    "defaults": "恢復預設",
+    "save": "儲存",
+    "next": "新設定從下一局生效。",
+    "rules": "每局兩分鐘。點選答案，或按 1～4（從左到右，先上排再下排）。答錯可以繼續試，答對才換題。每答對一題得 1 分，每選錯一次扣 1 分。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -142,12 +428,24 @@ const messages = {
     "updates": "网站和主屏幕版都由你手动更新。想保留此版本，请在更新前下载离线 HTML。",
     "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
     "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "clear": "清除",
     "checkUpdate": "检查更新并安装",
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "correct": "答对",
+    "errors": "答错",
+    "start": "点击答案，开始计时",
+    "running": "锁屏或切换应用时，倒计时仍会继续。",
+    "score": "最终得分",
+    "again": "再玩一次",
+    "settings": "设置",
+    "sum": "加法的最大和、减法的最大被减数",
+    "product": "乘法的最大积、除法的最大被除数",
+    "defaults": "恢复默认",
+    "save": "保存",
+    "next": "新设置从下一局生效。",
+    "rules": "每局两分钟。点击答案，或按 1～4（从左到右，先上排再下排）。答错可以继续试，答对才换题。每答对一题得 1 分，每选错一次扣 1 分。"
   },
   "ja": {
     "name": "日本語",
@@ -161,12 +459,24 @@ const messages = {
     "updates": "ウェブ版とホーム画面のアプリは手動で更新します。今のバージョンを残すには、更新前にオフライン用の HTML をダウンロードしてください。",
     "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "clear": "クリア",
     "checkUpdate": "更新を確認してインストール",
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "correct": "正解",
+    "errors": "ミス",
+    "start": "答えをタップしてスタート",
+    "running": "画面をロックしてもアプリを切り替えても時間は進みます。",
+    "score": "最終得点",
+    "again": "もう一度",
+    "settings": "設定",
+    "sum": "和と引かれる数の上限",
+    "product": "積と割られる数の上限",
+    "defaults": "初期値に戻す",
+    "save": "保存",
+    "next": "次のゲームから適用されます。",
+    "rules": "制限時間は2分です。答えをタップするか、上段左から順に1〜4のキーで選びます。正解するまで同じ問題に挑戦できます。正解で1点加算、間違えるたびに1点減点です。"
   },
   "ko": {
     "name": "한국어",
@@ -180,12 +490,24 @@ const messages = {
     "updates": "웹사이트와 홈 화면 앱은 직접 업데이트합니다. 현재 버전을 보관하려면 업데이트 전에 오프라인 HTML을 다운로드하세요.",
     "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
     "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "clear": "초기화",
     "checkUpdate": "업데이트 확인 및 설치",
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "correct": "정답",
+    "errors": "오답",
+    "start": "답을 누르면 시간이 시작돼요",
+    "running": "화면을 잠그거나 앱을 전환해도 시간은 계속 흘러요.",
+    "score": "최종 점수",
+    "again": "다시 하기",
+    "settings": "설정",
+    "sum": "합과 빼기 전 수의 최댓값",
+    "product": "곱과 나눠지는 수의 최댓값",
+    "defaults": "기본값",
+    "save": "저장",
+    "next": "다음 게임부터 적용돼요.",
+    "rules": "제한 시간은 2분이에요. 답을 누르거나 위쪽 왼쪽부터 순서대로 1~4 키를 누르세요. 맞힐 때까지 다시 풀 수 있어요. 정답은 1점 추가, 오답은 매번 1점 감점이에요."
   },
   "es": {
     "name": "Español",
@@ -199,12 +521,24 @@ const messages = {
     "updates": "La web y la aplicación de la pantalla de inicio se actualizan manualmente. Para conservar esta versión, descarga el HTML sin conexión antes de actualizar.",
     "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
     "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "clear": "Borrar",
     "checkUpdate": "Buscar e instalar actualizaciones",
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "correct": "Aciertos",
+    "errors": "Errores",
+    "start": "Toca una respuesta para iniciar el tiempo",
+    "running": "El tiempo sigue al bloquear la pantalla o cambiar de app.",
+    "score": "Puntuación final",
+    "again": "Jugar de nuevo",
+    "settings": "Ajustes",
+    "sum": "Suma o minuendo máximo",
+    "product": "Producto o dividendo máximo",
+    "defaults": "Restablecer",
+    "save": "Guardar",
+    "next": "Los cambios se aplicarán en la próxima partida.",
+    "rules": "Tienes dos minutos. Toca una respuesta o pulsa 1–4 de izquierda a derecha, empezando arriba. Sigue hasta acertar. Cada acierto suma un punto y cada error resta uno."
   },
   "pt": {
     "name": "Português",
@@ -218,12 +552,24 @@ const messages = {
     "updates": "O site e o app na tela inicial são atualizados manualmente. Para guardar esta versão, baixe o HTML offline antes de atualizar.",
     "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
     "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "clear": "Limpar",
     "checkUpdate": "Verificar e instalar atualizações",
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "correct": "Acertos",
+    "errors": "Erros",
+    "start": "Toque numa resposta para começar",
+    "running": "O tempo continua se bloquear a tela ou mudar de app.",
+    "score": "Pontuação final",
+    "again": "Jogar de novo",
+    "settings": "Configurações",
+    "sum": "Soma ou minuendo máximo",
+    "product": "Produto ou dividendo máximo",
+    "defaults": "Restaurar",
+    "save": "Salvar",
+    "next": "As mudanças valem na próxima partida.",
+    "rules": "Você tem dois minutos. Toque na resposta ou pressione 1–4 da esquerda para a direita, começando em cima. Tente até acertar. Cada acerto soma um ponto e cada erro tira um."
   },
   "fr": {
     "name": "Français",
@@ -237,12 +583,24 @@ const messages = {
     "updates": "Le site et l’application sur l’écran d’accueil se mettent à jour manuellement. Pour conserver cette version, téléchargez le fichier HTML hors ligne avant la mise à jour.",
     "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
     "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "clear": "Effacer",
     "checkUpdate": "Rechercher et installer les mises à jour",
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "correct": "Réussites",
+    "errors": "Erreurs",
+    "start": "Touchez une réponse pour démarrer",
+    "running": "Le temps passe même si vous verrouillez l’écran ou changez d’appli.",
+    "score": "Score final",
+    "again": "Rejouer",
+    "settings": "Réglages",
+    "sum": "Somme ou nombre initial maximal pour la soustraction",
+    "product": "Produit ou dividende maximal",
+    "defaults": "Par défaut",
+    "save": "Enregistrer",
+    "next": "Les réglages s’appliqueront à la prochaine partie.",
+    "rules": "Vous avez deux minutes. Touchez une réponse ou appuyez sur 1 à 4, de gauche à droite en commençant en haut. Réessayez jusqu’à réussir. Chaque réussite rapporte un point et chaque erreur en enlève un."
   },
   "de": {
     "name": "Deutsch",
@@ -256,12 +614,24 @@ const messages = {
     "updates": "Website und Startbildschirm-App werden manuell aktualisiert. Lade vor dem Update die Offline-HTML-Datei herunter, um diese Version zu behalten.",
     "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "clear": "Löschen",
     "checkUpdate": "Updates suchen und installieren",
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "correct": "Richtig",
+    "errors": "Falsch",
+    "start": "Tippe zum Starten auf eine Antwort",
+    "running": "Die Zeit läuft bei gesperrtem Bildschirm und beim App-Wechsel weiter.",
+    "score": "Endstand",
+    "again": "Noch einmal",
+    "settings": "Einstellungen",
+    "sum": "Größte Summe oder Ausgangszahl beim Abziehen",
+    "product": "Größtes Produkt oder größter Dividend",
+    "defaults": "Standardwerte",
+    "save": "Speichern",
+    "next": "Änderungen gelten ab der nächsten Runde.",
+    "rules": "Du hast zwei Minuten. Tippe auf eine Antwort oder drücke 1–4, von links nach rechts, oben zuerst. Versuche es bis zur richtigen Lösung. Jede gelöste Aufgabe bringt einen Punkt, jeder Fehler kostet einen."
   },
   "it": {
     "name": "Italiano",
@@ -275,12 +645,24 @@ const messages = {
     "updates": "Il sito e l’app sulla schermata Home si aggiornano manualmente. Per conservare questa versione, scarica il file HTML offline prima di aggiornare.",
     "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
     "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "clear": "Azzera",
     "checkUpdate": "Cerca e installa aggiornamenti",
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "correct": "Esatte",
+    "errors": "Errori",
+    "start": "Tocca una risposta per iniziare",
+    "running": "Il tempo scorre anche se blocchi lo schermo o cambi app.",
+    "score": "Punteggio finale",
+    "again": "Gioca ancora",
+    "settings": "Impostazioni",
+    "sum": "Somma o minuendo massimo",
+    "product": "Prodotto o dividendo massimo",
+    "defaults": "Predefiniti",
+    "save": "Salva",
+    "next": "Le modifiche varranno dalla prossima partita.",
+    "rules": "Hai due minuti. Tocca una risposta o premi 1–4 da sinistra a destra, iniziando in alto. Riprova finché non indovini. Ogni risposta esatta vale un punto e ogni errore ne toglie uno."
   },
   "ru": {
     "name": "Русский",
@@ -294,12 +676,24 @@ const messages = {
     "updates": "Сайт и приложение на главном экране обновляются вручную. Чтобы сохранить эту версию, скачайте автономный HTML-файл до обновления.",
     "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
     "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "clear": "Сброс",
     "checkUpdate": "Проверить и установить обновления",
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "correct": "Верно",
+    "errors": "Ошибки",
+    "start": "Выберите ответ, чтобы начать отсчёт",
+    "running": "При блокировке экрана или смене приложения время идёт.",
+    "score": "Итоговый счёт",
+    "again": "Ещё раз",
+    "settings": "Настройки",
+    "sum": "Наибольшая сумма или уменьшаемое",
+    "product": "Наибольшее произведение или делимое",
+    "defaults": "Сбросить",
+    "save": "Сохранить",
+    "next": "Изменения вступят в силу в следующем раунде.",
+    "rules": "У вас две минуты. Коснитесь ответа или нажмите 1–4 слева направо, начиная с верхнего ряда. Пробуйте, пока не решите пример. Верный ответ приносит одно очко, каждая ошибка отнимает одно."
   },
   "tr": {
     "name": "Türkçe",
@@ -313,12 +707,24 @@ const messages = {
     "updates": "Web sitesi ve ana ekrandaki uygulama elle güncellenir. Bu sürümü saklamak için güncellemeden önce çevrimdışı HTML dosyasını indirin.",
     "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
     "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "clear": "Sıfırla",
     "checkUpdate": "Güncellemeleri denetle ve yükle",
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "correct": "Doğru",
+    "errors": "Yanlış",
+    "start": "Başlamak için bir yanıta dokun",
+    "running": "Ekranı kilitlesen veya uygulama değiştirsen de süre işler.",
+    "score": "Son puan",
+    "again": "Tekrar oyna",
+    "settings": "Ayarlar",
+    "sum": "En büyük toplam veya eksilen",
+    "product": "En büyük çarpım veya bölünen",
+    "defaults": "Varsayılanlar",
+    "save": "Kaydet",
+    "next": "Değişiklikler sonraki turda geçerli olur.",
+    "rules": "İki dakikan var. Yanıta dokun veya üst sıradan başlayıp soldan sağa 1–4 tuşlarını kullan. Doğru yanıtı bulana kadar dene. Her doğru bir puan kazandırır, her yanlış bir puan götürür."
   },
   "ar": {
     "name": "العربية",
@@ -332,12 +738,24 @@ const messages = {
     "updates": "يُحدَّث الموقع وتطبيق الشاشة الرئيسية يدويًا. للاحتفاظ بهذا الإصدار، نزّل ملف HTML للاستخدام دون اتصال قبل التحديث.",
     "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "clear": "مسح",
     "checkUpdate": "التحقق من التحديثات وتثبيتها",
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "correct": "صحيح",
+    "errors": "خطأ",
+    "start": "اضغط على إجابة لبدء الوقت",
+    "running": "يستمر الوقت عند قفل الشاشة أو تبديل التطبيقات.",
+    "score": "النتيجة النهائية",
+    "again": "العب مجددًا",
+    "settings": "الإعدادات",
+    "sum": "أكبر مجموع أو مطروح منه",
+    "product": "أكبر حاصل ضرب أو مقسوم",
+    "defaults": "الافتراضي",
+    "save": "حفظ",
+    "next": "تسري التغييرات في الجولة التالية.",
+    "rules": "لديك دقيقتان. اضغط على إجابة أو استخدم المفاتيح من 1 إلى 4 من اليسار إلى اليمين بدءًا من الصف العلوي. حاول حتى تصيب. تربح نقطة لكل مسألة تحلها وتخسر نقطة لكل إجابة خاطئة."
   },
   "hi": {
     "name": "हिन्दी",
@@ -351,12 +769,24 @@ const messages = {
     "updates": "वेबसाइट और होम स्क्रीन ऐप को आप खुद अपडेट करते हैं। यह संस्करण रखने के लिए अपडेट से पहले ऑफ़लाइन HTML डाउनलोड करें।",
     "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
     "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "clear": "रीसेट",
     "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "correct": "सही",
+    "errors": "गलत",
+    "start": "समय शुरू करने के लिए उत्तर चुनें",
+    "running": "स्क्रीन लॉक करने या ऐप बदलने पर भी समय चलता रहेगा।",
+    "score": "अंतिम अंक",
+    "again": "फिर खेलें",
+    "settings": "सेटिंग",
+    "sum": "अधिकतम योग या वह संख्या जिसमें से घटाना है",
+    "product": "अधिकतम गुणनफल या भाज्य",
+    "defaults": "डिफ़ॉल्ट",
+    "save": "सहेजें",
+    "next": "बदलाव अगले दौर से लागू होंगे।",
+    "rules": "आपके पास दो मिनट हैं। उत्तर छुएँ या ऊपर की पंक्ति से शुरू करके बाएँ से दाएँ 1–4 दबाएँ। सही उत्तर मिलने तक कोशिश करें। हर सही जवाब पर एक अंक मिलेगा और हर गलती पर एक अंक कटेगा।"
   },
   "bn": {
     "name": "বাংলা",
@@ -370,12 +800,24 @@ const messages = {
     "updates": "ওয়েবসাইট ও হোম স্ক্রিনের অ্যাপ নিজে আপডেট করুন। এই সংস্করণটি রাখতে আপডেটের আগে অফলাইন HTML ডাউনলোড করুন।",
     "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
     "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "clear": "মুছুন",
     "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "correct": "সঠিক",
+    "errors": "ভুল",
+    "start": "সময় শুরু করতে উত্তরে চাপুন",
+    "running": "স্ক্রিন লক করলে বা অ্যাপ বদলালেও সময় চলবে।",
+    "score": "মোট স্কোর",
+    "again": "আবার খেলুন",
+    "settings": "সেটিংস",
+    "sum": "সর্বোচ্চ যোগফল বা বিয়োজ্য",
+    "product": "সর্বোচ্চ গুণফল বা ভাজ্য",
+    "defaults": "ডিফল্ট",
+    "save": "সংরক্ষণ",
+    "next": "পরের পর্ব থেকে পরিবর্তন কার্যকর হবে।",
+    "rules": "সময় দুই মিনিট। উত্তরে চাপুন বা ওপরের সারি থেকে বাম থেকে ডানে 1–4 চাপুন। সঠিক উত্তর না পাওয়া পর্যন্ত চেষ্টা করুন। প্রতি সঠিক উত্তরে এক পয়েন্ট পাবেন এবং প্রতি ভুলে এক পয়েন্ট হারাবেন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -389,12 +831,24 @@ const messages = {
     "updates": "Situs dan aplikasi di layar utama diperbarui secara manual. Untuk menyimpan versi ini, unduh HTML offline sebelum memperbarui.",
     "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
     "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "clear": "Hapus",
     "checkUpdate": "Periksa dan instal pembaruan",
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "correct": "Benar",
+    "errors": "Salah",
+    "start": "Ketuk jawaban untuk memulai waktu",
+    "running": "Waktu tetap berjalan saat layar dikunci atau aplikasi diganti.",
+    "score": "Skor akhir",
+    "again": "Main lagi",
+    "settings": "Pengaturan",
+    "sum": "Jumlah atau bilangan yang dikurangi terbesar",
+    "product": "Hasil kali atau bilangan yang dibagi terbesar",
+    "defaults": "Bawaan",
+    "save": "Simpan",
+    "next": "Perubahan berlaku pada ronde berikutnya.",
+    "rules": "Waktumu dua menit. Ketuk jawaban atau tekan 1–4 dari kiri ke kanan mulai dari baris atas. Coba hingga benar. Setiap soal yang terjawab benar menambah satu poin dan setiap kesalahan mengurangi satu poin."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -408,12 +862,24 @@ const messages = {
     "updates": "Bạn tự cập nhật trang web và ứng dụng trên màn hình chính. Để giữ phiên bản này, hãy tải tệp HTML ngoại tuyến trước khi cập nhật.",
     "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
     "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "clear": "Xóa",
     "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "correct": "Đúng",
+    "errors": "Sai",
+    "start": "Chạm vào đáp án để bắt đầu tính giờ",
+    "running": "Thời gian vẫn chạy khi khóa màn hình hoặc chuyển ứng dụng.",
+    "score": "Điểm cuối cùng",
+    "again": "Chơi lại",
+    "settings": "Cài đặt",
+    "sum": "Tổng hoặc số bị trừ lớn nhất",
+    "product": "Tích hoặc số bị chia lớn nhất",
+    "defaults": "Mặc định",
+    "save": "Lưu",
+    "next": "Thay đổi áp dụng từ lượt chơi sau.",
+    "rules": "Bạn có hai phút. Chạm vào đáp án hoặc nhấn 1–4 từ trái sang phải, bắt đầu từ hàng trên. Thử lại đến khi đúng. Mỗi câu đúng được một điểm, mỗi lần chọn sai mất một điểm."
   },
   "th": {
     "name": "ไทย",
@@ -427,12 +893,24 @@ const messages = {
     "updates": "เว็บไซต์และแอปบนหน้าจอโฮมต้องอัปเดตด้วยตนเอง หากต้องการเก็บเวอร์ชันนี้ไว้ ให้ดาวน์โหลดไฟล์ HTML แบบออฟไลน์ก่อนอัปเดต",
     "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
     "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "clear": "ล้าง",
     "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "correct": "ถูก",
+    "errors": "ผิด",
+    "start": "แตะคำตอบเพื่อเริ่มจับเวลา",
+    "running": "เวลายังเดินต่อเมื่อล็อกหน้าจอหรือสลับแอป",
+    "score": "คะแนนรวม",
+    "again": "เล่นอีกครั้ง",
+    "settings": "การตั้งค่า",
+    "sum": "ผลบวกหรือตัวตั้งของการลบสูงสุด",
+    "product": "ผลคูณหรือตัวตั้งของการหารสูงสุด",
+    "defaults": "ค่าเริ่มต้น",
+    "save": "บันทึก",
+    "next": "การเปลี่ยนแปลงจะมีผลในรอบถัดไป",
+    "rules": "คุณมีเวลาสองนาที แตะคำตอบหรือกด 1–4 จากซ้ายไปขวาเริ่มที่แถวบน ลองต่อจนตอบถูก แต่ละข้อที่ตอบถูกจะได้หนึ่งคะแนน แต่ละครั้งที่เลือกผิดจะเสียหนึ่งคะแนน"
   }
 };
 
@@ -457,6 +935,97 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+const defaults = { a: 100, b: 100 };
+const duration = 120000;
+const validLimit = n => Number.isInteger(n) && n >= 2 && n <= 9999;
+const integer = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+function shuffle(values) {
+  for (let i = values.length - 1; i > 0; i--) {
+    const j = integer(0, i);
+    [values[i], values[j]] = [values[j], values[i]];
+  }
+  return values;
+}
+
+function factors(limit) {
+  // Mostly stay near a familiar square table, with some wider factor pairs.
+  if (limit < 4 || integer(1, 25) === 1) return [1, integer(2, limit)];
+  const side = Math.floor(Math.sqrt(limit));
+  const x = integer(2, side);
+  const high = side < 4 || integer(1, 5) === 1 ? Math.floor(limit / x) : side;
+  return [x, integer(2, high)];
+}
+
+function question({a, b}, previous) {
+  let op = ['+', '−', '×', '÷'][integer(0, 3)];
+  const additive = op === '+' || op === '−';
+  const cap = additive ? a : b;
+  let left, right, answer;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    let x, y;
+    if (additive) {
+      const sum = integer(2, a);
+      x = integer(1, sum - 1);
+      y = sum - x;
+    } else {
+      [x, y] = shuffle(factors(b));
+    }
+    const result = additive ? x + y : x * y;
+    [left, right, answer] = op === '+' || op === '×' ? [x, y, result] : [result, x, y];
+    if (op !== previous?.op || left !== previous.left || right !== previous.right) break;
+    // With tiny limits, even a whole operation can have only one equation.
+    if (attempt === 5) {
+      op = {'+':'−', '−':'+', '×':'÷', '÷':'×'}[op];
+      [left, answer] = [answer, left];
+    }
+  }
+  // Include nearby values, place-value mistakes and adjacent multiples.
+  const high = Math.max(4, cap);
+  const answers = new Set([answer]);
+  const steps = [1, 2, 3, 5, 10, op === '×' ? right : 1];
+  const offsets = shuffle(steps.flatMap(n => [n, -n]));
+  for (const delta of offsets) {
+    const value = answer + delta;
+    if (value >= 1 && value <= high) answers.add(value);
+    if (answers.size === 4) break;
+  }
+  return { left, op, right, answer, options: shuffle([...answers]) };
+}
+
+class Round {
+  constructor(limits) {
+    this.limits = {...limits};
+    this.current = question(this.limits);
+    this.correct = 0;
+    this.errors = 0;
+    this.missed = new Set();
+    this.end = null;
+  }
+  remaining(now) {
+    return this.end === null ? duration : Math.max(0, Math.min(duration, this.end - now));
+  }
+  get score() { return this.correct - this.errors; }
+  choose(value, now) {
+    if (!this.remaining(now) || this.missed.has(value) || !this.current.options.includes(value)) return;
+    this.end ??= now + duration;
+    if (value !== this.current.answer) {
+      this.missed.add(value);
+      this.errors++;
+      return 'wrong';
+    }
+    this.correct++;
+    this.current = question(this.limits, this.current);
+    this.missed.clear();
+    return 'correct';
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = { Round, question, defaults, validLimit };
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
 const storageKey = 'webMentalMath.language';
 const language = el('language');
@@ -474,7 +1043,8 @@ function translate() {
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  for (const id of ['language','help','settings','close']) el(id).setAttribute('aria-label',t[id]);
+  el('cancel').setAttribute('aria-label', t.close);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
 }
 language.onchange = () => {
@@ -494,12 +1064,142 @@ window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
 translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+const limitKey = 'webMentalMath.limits';
+let limits = defaults;
+try {
+  const saved = JSON.parse(localStorage.getItem(limitKey));
+  if (validLimit(saved?.a) && validLimit(saved?.b)) limits = saved;
+} catch {}
+
+const keys = [...el('answers').children];
+const preferences = el('preferences');
+let round, ticker, lastAdvance;
+function showQuestion() {
+  const q = round.current;
+  el('expression').textContent = q.left + ' ' + q.op + ' ' + q.right + ' = ';
+  el('prompt').classList.toggle('long', String(q.left).length + String(q.right).length > 4);
+  keys.forEach((button, i) => {
+    button.textContent = q.options[i];
+    button.disabled = false;
+  });
+}
+
+function stats() {
+  el('correct').textContent = round.correct;
+  el('errors').textContent = round.errors;
+}
+
+function displayTime(ms) {
+  const s = Math.ceil(ms / 1000);
+  const label = Math.floor(s / 60) + ':' + String(s % 60).padStart(2,'0');
+  if (el('time').textContent !== label) el('time').textContent = label;
+  el('bar').style.transform = 'scaleX(' + ms / duration + ')';
+}
+
+function tick() {
+  const ms = round.remaining(Date.now());
+  displayTime(ms);
+  if (ms > 0 || !el('result').hidden) return;
+  clearInterval(ticker);
+  document.body.className = 'done';
+  el('answers').hidden = el('prompt').hidden = true;
+  el('again').hidden = el('result').hidden = false;
+  el('score').textContent = round.score;
+  el('calculation').textContent = round.correct + ' − ' + round.errors + ' = ' + round.score;
+  if (!dialog.open && !preferences.open) el('again').focus({preventScroll:true});
+}
+
+function ready() {
+  round = new Round(limits);
+  lastAdvance = -Infinity;
+  document.body.className = 'ready';
+  el('hint').dataset.text = 'start';
+  el('hint').textContent = messages[document.documentElement.lang].start;
+  el('answers').hidden = el('prompt').hidden = false;
+  el('again').hidden = el('result').hidden = true;
+  displayTime(duration);
+  stats();
+  showQuestion();
+}
+
+function answer(button) {
+  // Ignore the second tap of a double tap just after the choices change.
+  if (performance.now() - lastAdvance < 180 || preferences.open || dialog.open) return;
+  const first = round.end === null;
+  const outcome = round.choose(Number(button.textContent), Date.now());
+  if (!outcome) return tick();
+  if (first) {
+    document.body.className = 'playing';
+    el('hint').dataset.text = 'running';
+    el('hint').textContent = messages[document.documentElement.lang].running;
+    ticker = setInterval(tick, 100);
+  }
+  stats();
+  if (outcome === 'wrong') {
+    const keyboard = button.matches(':focus-visible');
+    button.disabled = true;
+    if (keyboard) keys.find(k => !k.disabled).focus();
+  } else {
+    lastAdvance = performance.now();
+    showQuestion();
+    if (el('correct').animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      el('correct').animate([{color:'#219752'}, {color:'inherit'}], 350);
+  }
+  tick();
+}
+keys.forEach(button => button.onclick = () => answer(button));
+el('again').onclick = () => {
+  ready();
+  keys[0].focus({preventScroll:true});
+};
+document.addEventListener('visibilitychange', tick);
+window.addEventListener('pageshow',tick);
+document.addEventListener('keydown', event => {
+  if (dialog.open || preferences.open || event.ctrlKey || event.metaKey || event.altKey ||
+      event.target === language || el('answers').hidden) return;
+  if (event.repeat && ['Enter',' '].includes(event.key)) event.preventDefault();
+  if (!event.repeat && /^[1-4]$/.test(event.key)) keys[Number(event.key)-1].click();
+});
+
+const fields = [el('a'), el('b')];
+function fill(values) {
+  for (const field of fields) {
+    field.value = values[field.id];
+    field.removeAttribute('aria-invalid');
+    field.setAttribute('aria-describedby','range');
+  }
+}
+el('settings').onclick = () => {
+  fill(limits);
+  el('next').hidden = round.end === null || !round.remaining(Date.now());
+  preferences.showModal();
+};
+el('reset').onclick = () => fill(defaults);
+el('limits').onsubmit = event => {
+  event.preventDefault();
+  for (const field of fields) {
+    const value = field.value.trim().normalize('NFKC')
+      .replace(/[٠-٩۰-۹०-९০-৯๐-๙]/g, c => {
+        const zero = [...'٠۰०০๐'].find(z => c >= z && c.charCodeAt(0) - z.charCodeAt(0) <= 9);
+        return String(c.charCodeAt(0) - zero.charCodeAt(0));
+      });
+    if (!/^[0-9]{1,4}$/.test(value) || !validLimit(Number(value))) {
+      field.setAttribute('aria-invalid','true');
+      field.select();
+      field.focus();
+      return;
+    }
+    field.removeAttribute('aria-invalid');
+    field.value = value;
+  }
+  const a = Number(el('a').value), b = Number(el('b').value);
+  preferences.close();
+  if (limits.a === a && limits.b === b) return;
+  limits = {a, b};
+  try { localStorage.setItem(limitKey, JSON.stringify(limits)); } catch {}
+  if (round.end === null) ready();
+};
+ready();
 </script>
 </body>
 </html>

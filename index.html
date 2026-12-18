@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webMentalMath — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f8f8f2">
+  <meta name="description" content="webMentalMath — Practice addition, subtraction, multiplication and division in a two-minute mental math game. Tap one of four answers to play offline.">
   <title>webMentalMath</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./game.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -22,23 +23,88 @@
 <body>
   <main>
     <header>
-      <strong dir="ltr">webMentalMath</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="brand" dir="ltr">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#34765c" stroke="none"/>
+          <path d="M7 12h10m-5-5v10m11-5h10M8.5 24.5l7 7m-7 0 7-7M23 28h10" stroke="#fffdf5" stroke-width="2.6"/>
+          <path d="M28 23.5h.01M28 32.5h.01" stroke="#fffdf5" stroke-width="3.1"/>
+        </svg>
+        webMentalMath <small id="version"></small>
+      </div>
+      <label class="icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="settings" class="icon" aria-label="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M10 2h4l.7 2.6 2.4 1.4 2.6-.7 2 3.4-1.9 1.9v2.8l1.9 1.9-2 3.4-2.6-.7-2.4 1.4L14 22h-4l-.7-2.6L6.9 18l-2.6.7-2-3.4 1.9-1.9v-2.8L2.3 8.7l2-3.4 2.6.7 2.4-1.4z"/></svg>
+      </button>
+      <button id="help" class="icon" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.5Q12 12.4 12 14m0 3h.01"/></svg>
+      </button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+    <div class="game">
+      <div class="stats">
+        <div class="stat">
+          <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 12.4l4.1 4.1 8.3-9"/></svg>
+          <span data-text="correct">Correct</span><b id="correct">0</b>
+        </div>
+        <div class="clock" dir="ltr">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M12 2v3M9 2h6m3 5.5 2-2M12 9v5l3 1.5"/></svg>
+          <span id="time" role="timer">2:00</span>
+        </div>
+        <div class="stat">
+          <svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+          <span data-text="errors">Wrong</span><b id="errors">0</b>
+        </div>
+      </div>
+      <div class="track"><div id="bar"></div></div>
+      <div class="scene">
+        <svg class="land" viewBox="0 0 600 210" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#d2e5cd" d="M0 157Q53 124 144 160T320 169T481 148Q546 118 600 131V210H0Z"/>
+          <path fill="#b6d5ba" d="M600 135C515 124 424 198 298 196S77 129 0 144V210H600Z"/>
+          <path fill="#91bd9e" d="M0 168C99 145 166 208 282 205S496 147 600 166V210H0Z"/>
+          <path fill="#78a98b" d="M600 175Q533 165 440 210H600ZM0 188Q80 168 170 210H0Z"/>
+        </svg>
+        <svg class="west" viewBox="0 0 160 118" aria-hidden="true">
+          <circle cx="62" cy="52" r="23" fill="#f7ce79"/>
+          <path fill="#fffdf3" d="M15 65a9 9 0 0 1 10-10 14 14 0 0 1 28-1 11 11 0 0 1 15 11Z"/>
+          <path d="M98 32q6 0 9 5 2-6 8-7m9-10q4 0 6 4 2-4 6-5" fill="none" stroke="#709280" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <svg class="east" viewBox="0 0 160 118" aria-hidden="true">
+          <path fill="#fffdf3" d="M54 28a10 10 0 0 1 12-9 14 14 0 0 1 27 2 9 9 0 0 1 11 7z"/>
+          <path fill="#649879" d="M16 99q16-70 32-1zM105 89q19-88 38-1z"/>
+          <path fill="#437c61" d="M69 90q23-111 45-4zM42 95q14-72 31-3z"/>
+          <path d="M91 68v26m-34-13v17m67-24v17" stroke="#416c53" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#fdf5cc"><circle cx="29" cy="109" r="2.5"/><circle cx="43" cy="106" r="2"/><circle cx="53" cy="112" r="2"/><circle cx="131" cy="104" r="2.5"/><circle cx="139" cy="99" r="2"/></g>
+        </svg>
+        <div id="prompt" dir="ltr" aria-live="polite" aria-atomic="true">
+          <span id="expression"></span><span class="unknown">?</span>
+        </div>
+        <div id="result" hidden role="status">
+          <span data-text="score">Final score</span>
+          <strong id="score" dir="ltr"></strong>
+          <span id="calculation" dir="ltr"></span>
+        </div>
+      </div>
+      <div class="controls">
+        <div id="answers" dir="ltr">
+          <button></button><button></button><button></button><button></button>
+        </div>
+        <button id="again" class="primary" data-text="again" hidden>Play again</button>
+      </div>
+      <div class="note" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a5 5 0 1 1 8-4M9 13V7a1.6 1.6 0 0 1 3.2 0v4l1-1a1.8 1.8 0 0 1 2.3 1.3q2-1 3 1.5 2.7-.6 2.5 2.4l-1.2 5.2Q19.5 22 18 22h-7q-1.3 0-2.8-1.9L4 15a1.7 1.7 0 0 1 2.5-2.3L9 15z"/></svg>
+        <span id="hint" data-text="start">Tap an answer to start the timer</span>
+      </div>
+    </div>
   </main>
-  <dialog aria-labelledby="guide">
+  <dialog id="guideDialog" aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <button class="icon" id="close" aria-label="Close">×</button>
     </form>
+    <p data-text="rules"></p>
+    <p data-text="running"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <span id="updateStatus" role="status"></span>
@@ -55,6 +121,26 @@
       <p data-text="author"></p>
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
     </footer>
+  </dialog>
+  <dialog id="preferences" aria-labelledby="title">
+    <form method="dialog">
+      <h2 id="title" data-text="settings">Settings</h2>
+      <button class="icon" id="cancel" aria-label="Close">×</button>
+    </form>
+    <form id="limits" novalidate>
+      <label><span><b dir="ltr">a · + −</b><span data-text="sum"></span></span>
+        <input id="a" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+      </label>
+      <label><span><b dir="ltr">b · × ÷</b><span data-text="product"></span></span>
+        <input id="b" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+      </label>
+      <p id="range" dir="ltr">2 – 9999</p>
+      <p id="next" data-text="next" hidden></p>
+      <div class="actions">
+        <button id="reset" type="button" data-text="defaults">Defaults</button>
+        <button class="primary" data-text="save">Save</button>
+      </div>
+    </form>
   </dialog>
 </body>
 </html>

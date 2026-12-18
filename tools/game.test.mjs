@@ -1,0 +1,69 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const { Round, defaults, validLimit, question } = createRequire(import.meta.url)('../game.js');
+
+test('limits and initial settings', () => {
+  assert.deepEqual(defaults, {a:100,b:100});
+  for (const n of [1, 0, -5, null, '12', NaN, 2.5, 10000]) assert.equal(validLimit(n), false);
+  for (const n of [2, 100, 9999]) assert.equal(validLimit(n), true);
+});
+
+test('four distinct choices, one exact answer, independent limits including tiny and large values', () => {
+  for (const [a,b] of [[2,2],[3,5],[4,9],[20,81],[100,100],[9999,2],[2,9999],[9999,9999]]) {
+    const ops = new Set();
+    let previous;
+    for (let i=0;i<3000;i++) {
+      const q = question({a,b},previous);
+      if (previous) assert.notDeepEqual([q.op,q.left,q.right],[previous.op,previous.left,previous.right]);
+      previous = q;
+      const {left:x, right:y, op, answer, options} = q;
+      ops.add(op);
+      assert.equal(options.length,4);
+      assert.equal(new Set(options).size,4);
+      assert.ok(options.includes(answer));
+      assert.ok([x,y,answer,...options].every(n => Number.isInteger(n) && n >= 1 && n <= 9999));
+      assert.equal(answer, {'+':x+y, '−':x-y, '×':x*y, '÷':x/y}[op]);
+      assert.ok(Math.max(x,y,answer) <= ('+−'.includes(op) ? a : b));
+    }
+    assert.equal(ops.size,4);
+  }
+});
+
+test('first wrong choice starts timer, repeat is ignored, each remaining mistake costs one', () => {
+  const round = new Round(defaults);
+  const q = round.current;
+  assert.equal(round.remaining(999999),120000);
+  assert.equal(round.choose(-1,1),undefined);
+  assert.equal(round.end,null);
+  for (const wrong of q.options.filter(x=>x!==q.answer)) {
+    assert.equal(round.choose(wrong,1000),'wrong');
+    assert.equal(round.choose(wrong,1001),undefined);
+    assert.equal(round.current,q);
+  }
+  assert.equal(round.score,-3);
+  assert.equal(round.remaining(120999),1);
+  assert.equal(round.choose(q.answer,120999),'correct');
+  assert.equal(round.correct,1);
+  assert.equal(round.errors,3);
+  assert.equal(round.score,-2);
+  assert.notEqual(round.current,q);
+  assert.equal(round.missed.size,0);
+  assert.equal(round.choose(round.current.answer,121000),undefined);
+  assert.equal(round.remaining(150000),0);
+  assert.equal(round.score,-2);
+});
+
+test('first correct choice counts, deadlines and active settings survive more answers', () => {
+  const limits = {a:50, b:25};
+  const round = new Round(limits);
+  limits.a = 20;
+  for(let i=0;i<120;i++) {
+    assert.equal(round.choose(round.current.answer,1000*i),'correct');
+    assert.equal(round.limits.a,50);
+    assert.equal(round.end,120000);
+  }
+  assert.equal(round.score,120);
+  assert.equal(round.choose(round.current.answer,190000),undefined);
+  assert.equal(round.score,120);
+});
