@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f8f8f2">
-  <meta name="description" content="webMentalMath — Practice addition, subtraction, multiplication and division in a two-minute mental math game. Tap one of four answers to play offline.">
+  <meta name="description" content="webMentalMath — Practice addition, subtraction, multiplication and division in a timed mental math game. Tap one of four answers to play offline.">
   <title>webMentalMath</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -114,13 +114,16 @@
       <button class="icon" id="cancel" aria-label="Close">×</button>
     </form>
     <form id="limits" novalidate>
+      <label><span><b data-text="seconds">Seconds per round</b><span class="range" dir="ltr">10 – 600</span></span>
+        <input id="seconds" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+      </label>
       <label><span><b dir="ltr">a · + −</b><span data-text="sum"></span></span>
-        <input id="a" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+        <input id="a" aria-describedby="range" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
       <label><span><b dir="ltr">b · × ÷</b><span data-text="product"></span></span>
-        <input id="b" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+        <input id="b" aria-describedby="range" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
-      <p id="range" dir="ltr">2 – 9999</p>
+      <p id="range" class="range" dir="ltr">2 – 9999</p>
       <p id="next" data-text="next" hidden></p>
       <div class="actions">
         <button id="reset" type="button" data-text="defaults">Defaults</button>

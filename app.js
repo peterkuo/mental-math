@@ -42,7 +42,10 @@ const limitKey = 'webMentalMath.limits';
 let limits = defaults;
 try {
   const saved = JSON.parse(localStorage.getItem(limitKey));
-  if (validLimit(saved?.a) && validLimit(saved?.b)) limits = saved;
+  if (validLimit(saved?.a) && validLimit(saved?.b)) {
+    // Earlier versions only saved the two arithmetic limits.
+    limits = {a:saved.a, b:saved.b, seconds:validSeconds(saved.seconds) ? saved.seconds : defaults.seconds};
+  }
 } catch {}
 
 const keys = [...el('answers').children];
@@ -68,7 +71,7 @@ function displayTime(ms) {
   const s = Math.ceil(ms / 1000);
   const label = Math.floor(s / 60) + ':' + String(s % 60).padStart(2,'0');
   if (el('time').textContent !== label) el('time').textContent = label;
-  el('bar').style.transform = 'scaleX(' + ms / duration + ')';
+  el('bar').style.transform = 'scaleX(' + ms / round.duration + ')';
 }
 
 function tick() {
@@ -94,7 +97,8 @@ function ready() {
   el('hint').textContent = messages[document.documentElement.lang].start;
   el('answers').hidden = el('prompt').hidden = false;
   el('again').hidden = el('result').hidden = true;
-  displayTime(duration);
+  el('time').classList.toggle('ten-minutes', round.duration >= 600000);
+  displayTime(round.duration);
   stats();
   showQuestion();
 }
@@ -138,12 +142,11 @@ document.addEventListener('keydown', event => {
   if (!event.repeat && /^[1-4]$/.test(event.key)) keys[Number(event.key)-1].click();
 });
 
-const fields = [el('a'), el('b')];
+const fields = [el('seconds'), el('a'), el('b')];
 function fill(values) {
   for (const field of fields) {
     field.value = values[field.id];
     field.removeAttribute('aria-invalid');
-    field.setAttribute('aria-describedby','range');
   }
 }
 el('settings').onclick = () => {
@@ -160,7 +163,8 @@ el('limits').onsubmit = event => {
         const zero = [...'٠۰०০๐'].find(z => c >= z && c.charCodeAt(0) - z.charCodeAt(0) <= 9);
         return String(c.charCodeAt(0) - zero.charCodeAt(0));
       });
-    if (!/^[0-9]{1,4}$/.test(value) || !validLimit(Number(value))) {
+    const valid = field.id === 'seconds' ? validSeconds : validLimit;
+    if (!/^[0-9]{1,4}$/.test(value) || !valid(Number(value))) {
       field.setAttribute('aria-invalid','true');
       field.select();
       field.focus();
@@ -169,10 +173,10 @@ el('limits').onsubmit = event => {
     field.removeAttribute('aria-invalid');
     field.value = value;
   }
-  const a = Number(el('a').value), b = Number(el('b').value);
   preferences.close();
-  if (limits.a === a && limits.b === b) return;
-  limits = {a, b};
+  const updated = Object.fromEntries(fields.map(field => [field.id, Number(field.value)]));
+  if (fields.every(field => updated[field.id] === limits[field.id])) return;
+  limits = updated;
   try { localStorage.setItem(limitKey, JSON.stringify(limits)); } catch {}
   if (round.end === null) ready();
 };

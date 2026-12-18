@@ -31,7 +31,8 @@ const messages = {
     "defaults": "Defaults",
     "save": "Save",
     "next": "Changes apply next round.",
-    "rules": "You have two minutes. Tap an answer or press 1–4, left to right from the top row. Try again until you’re right. Each solved problem earns one point and each wrong choice costs one."
+    "seconds": "Seconds per round",
+    "rules": "Choose 10–600 seconds per round in Settings. Tap an answer or press 1–4, left to right from the top row. Try again until you’re right. Each solved problem earns one point and each wrong choice costs one."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -63,7 +64,8 @@ const messages = {
     "defaults": "恢復預設",
     "save": "儲存",
     "next": "新設定從下一局生效。",
-    "rules": "每局兩分鐘。點選答案，或按 1～4（從左到右，先上排再下排）。答錯可以繼續試，答對才換題。每答對一題得 1 分，每選錯一次扣 1 分。"
+    "seconds": "每局秒數",
+    "rules": "可在設定中將每局時間設為 10～600 秒。點選答案，或按 1～4（從左到右，先上排再下排）。答錯可以繼續試，答對才換題。每答對一題得 1 分，每選錯一次扣 1 分。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -95,7 +97,8 @@ const messages = {
     "defaults": "恢复默认",
     "save": "保存",
     "next": "新设置从下一局生效。",
-    "rules": "每局两分钟。点击答案，或按 1～4（从左到右，先上排再下排）。答错可以继续试，答对才换题。每答对一题得 1 分，每选错一次扣 1 分。"
+    "seconds": "每局秒数",
+    "rules": "可在设置中将每局时间设为 10～600 秒。点击答案，或按 1～4（从左到右，先上排再下排）。答错可以继续试，答对才换题。每答对一题得 1 分，每选错一次扣 1 分。"
   },
   "ja": {
     "name": "日本語",
@@ -127,7 +130,8 @@ const messages = {
     "defaults": "初期値に戻す",
     "save": "保存",
     "next": "次のゲームから適用されます。",
-    "rules": "制限時間は2分です。答えをタップするか、上段左から順に1〜4のキーで選びます。正解するまで同じ問題に挑戦できます。正解で1点加算、間違えるたびに1点減点です。"
+    "seconds": "制限時間（秒）",
+    "rules": "設定で制限時間を10〜600秒に変更できます。答えをタップするか、上段左から順に1〜4のキーで選びます。正解するまで同じ問題に挑戦できます。正解で1点加算、間違えるたびに1点減点です。"
   },
   "ko": {
     "name": "한국어",
@@ -159,7 +163,8 @@ const messages = {
     "defaults": "기본값",
     "save": "저장",
     "next": "다음 게임부터 적용돼요.",
-    "rules": "제한 시간은 2분이에요. 답을 누르거나 위쪽 왼쪽부터 순서대로 1~4 키를 누르세요. 맞힐 때까지 다시 풀 수 있어요. 정답은 1점 추가, 오답은 매번 1점 감점이에요."
+    "seconds": "게임 시간(초)",
+    "rules": "설정에서 게임 시간을 10~600초로 정할 수 있어요. 답을 누르거나 위쪽 왼쪽부터 순서대로 1~4 키를 누르세요. 맞힐 때까지 다시 풀 수 있어요. 정답은 1점 추가, 오답은 매번 1점 감점이에요."
   },
   "es": {
     "name": "Español",
@@ -191,7 +196,8 @@ const messages = {
     "defaults": "Restablecer",
     "save": "Guardar",
     "next": "Los cambios se aplicarán en la próxima partida.",
-    "rules": "Tienes dos minutos. Toca una respuesta o pulsa 1–4 de izquierda a derecha, empezando arriba. Sigue hasta acertar. Cada acierto suma un punto y cada error resta uno."
+    "seconds": "Segundos por partida",
+    "rules": "En Ajustes puedes elegir entre 10 y 600 segundos por partida. Toca una respuesta o pulsa 1–4 de izquierda a derecha, empezando arriba. Sigue hasta acertar. Cada acierto suma un punto y cada error resta uno."
   },
   "pt": {
     "name": "Português",
@@ -223,7 +229,8 @@ const messages = {
     "defaults": "Restaurar",
     "save": "Salvar",
     "next": "As mudanças valem na próxima partida.",
-    "rules": "Você tem dois minutos. Toque na resposta ou pressione 1–4 da esquerda para a direita, começando em cima. Tente até acertar. Cada acerto soma um ponto e cada erro tira um."
+    "seconds": "Segundos por partida",
+    "rules": "Em Configurações, escolha de 10 a 600 segundos por partida. Toque na resposta ou pressione 1–4 da esquerda para a direita, começando em cima. Tente até acertar. Cada acerto soma um ponto e cada erro tira um."
   },
   "fr": {
     "name": "Français",
@@ -255,7 +262,8 @@ const messages = {
     "defaults": "Par défaut",
     "save": "Enregistrer",
     "next": "Les réglages s’appliqueront à la prochaine partie.",
-    "rules": "Vous avez deux minutes. Touchez une réponse ou appuyez sur 1 à 4, de gauche à droite en commençant en haut. Réessayez jusqu’à réussir. Chaque réussite rapporte un point et chaque erreur en enlève un."
+    "seconds": "Secondes par partie",
+    "rules": "Dans les réglages, choisissez entre 10 et 600 secondes par partie. Touchez une réponse ou appuyez sur 1 à 4, de gauche à droite en commençant en haut. Réessayez jusqu’à réussir. Chaque réussite rapporte un point et chaque erreur en enlève un."
   },
   "de": {
     "name": "Deutsch",
@@ -287,7 +295,8 @@ const messages = {
     "defaults": "Standardwerte",
     "save": "Speichern",
     "next": "Änderungen gelten ab der nächsten Runde.",
-    "rules": "Du hast zwei Minuten. Tippe auf eine Antwort oder drücke 1–4, von links nach rechts, oben zuerst. Versuche es bis zur richtigen Lösung. Jede gelöste Aufgabe bringt einen Punkt, jeder Fehler kostet einen."
+    "seconds": "Sekunden pro Runde",
+    "rules": "In den Einstellungen kannst du 10 bis 600 Sekunden pro Runde wählen. Tippe auf eine Antwort oder drücke 1–4, von links nach rechts, oben zuerst. Versuche es bis zur richtigen Lösung. Jede gelöste Aufgabe bringt einen Punkt, jeder Fehler kostet einen."
   },
   "it": {
     "name": "Italiano",
@@ -319,7 +328,8 @@ const messages = {
     "defaults": "Predefiniti",
     "save": "Salva",
     "next": "Le modifiche varranno dalla prossima partita.",
-    "rules": "Hai due minuti. Tocca una risposta o premi 1–4 da sinistra a destra, iniziando in alto. Riprova finché non indovini. Ogni risposta esatta vale un punto e ogni errore ne toglie uno."
+    "seconds": "Secondi per partita",
+    "rules": "Nelle impostazioni puoi scegliere da 10 a 600 secondi per partita. Tocca una risposta o premi 1–4 da sinistra a destra, iniziando in alto. Riprova finché non indovini. Ogni risposta esatta vale un punto e ogni errore ne toglie uno."
   },
   "ru": {
     "name": "Русский",
@@ -351,7 +361,8 @@ const messages = {
     "defaults": "Сбросить",
     "save": "Сохранить",
     "next": "Изменения вступят в силу в следующем раунде.",
-    "rules": "У вас две минуты. Коснитесь ответа или нажмите 1–4 слева направо, начиная с верхнего ряда. Пробуйте, пока не решите пример. Верный ответ приносит одно очко, каждая ошибка отнимает одно."
+    "seconds": "Секунд на раунд",
+    "rules": "В настройках можно выбрать от 10 до 600 секунд на раунд. Коснитесь ответа или нажмите 1–4 слева направо, начиная с верхнего ряда. Пробуйте, пока не решите пример. Верный ответ приносит одно очко, каждая ошибка отнимает одно."
   },
   "tr": {
     "name": "Türkçe",
@@ -383,7 +394,8 @@ const messages = {
     "defaults": "Varsayılanlar",
     "save": "Kaydet",
     "next": "Değişiklikler sonraki turda geçerli olur.",
-    "rules": "İki dakikan var. Yanıta dokun veya üst sıradan başlayıp soldan sağa 1–4 tuşlarını kullan. Doğru yanıtı bulana kadar dene. Her doğru bir puan kazandırır, her yanlış bir puan götürür."
+    "seconds": "Tur süresi (saniye)",
+    "rules": "Ayarlardan tur süresini 10 ile 600 saniye arasında seçebilirsin. Yanıta dokun veya üst sıradan başlayıp soldan sağa 1–4 tuşlarını kullan. Doğru yanıtı bulana kadar dene. Her doğru bir puan kazandırır, her yanlış bir puan götürür."
   },
   "ar": {
     "name": "العربية",
@@ -415,7 +427,8 @@ const messages = {
     "defaults": "الافتراضي",
     "save": "حفظ",
     "next": "تسري التغييرات في الجولة التالية.",
-    "rules": "لديك دقيقتان. اضغط على إجابة أو استخدم المفاتيح من 1 إلى 4 من اليسار إلى اليمين بدءًا من الصف العلوي. حاول حتى تصيب. تربح نقطة لكل مسألة تحلها وتخسر نقطة لكل إجابة خاطئة."
+    "seconds": "مدة الجولة بالثواني",
+    "rules": "اختر مدة الجولة من 10 إلى 600 ثانية في الإعدادات. اضغط على إجابة أو استخدم المفاتيح من 1 إلى 4 من اليسار إلى اليمين بدءًا من الصف العلوي. حاول حتى تصيب. تربح نقطة لكل مسألة تحلها وتخسر نقطة لكل إجابة خاطئة."
   },
   "hi": {
     "name": "हिन्दी",
@@ -447,7 +460,8 @@ const messages = {
     "defaults": "डिफ़ॉल्ट",
     "save": "सहेजें",
     "next": "बदलाव अगले दौर से लागू होंगे।",
-    "rules": "आपके पास दो मिनट हैं। उत्तर छुएँ या ऊपर की पंक्ति से शुरू करके बाएँ से दाएँ 1–4 दबाएँ। सही उत्तर मिलने तक कोशिश करें। हर सही जवाब पर एक अंक मिलेगा और हर गलती पर एक अंक कटेगा।"
+    "seconds": "हर दौर का समय (सेकंड)",
+    "rules": "सेटिंग में हर दौर के लिए 10 से 600 सेकंड चुनें। उत्तर छुएँ या ऊपर की पंक्ति से शुरू करके बाएँ से दाएँ 1–4 दबाएँ। सही उत्तर मिलने तक कोशिश करें। हर सही जवाब पर एक अंक मिलेगा और हर गलती पर एक अंक कटेगा।"
   },
   "bn": {
     "name": "বাংলা",
@@ -479,7 +493,8 @@ const messages = {
     "defaults": "ডিফল্ট",
     "save": "সংরক্ষণ",
     "next": "পরের পর্ব থেকে পরিবর্তন কার্যকর হবে।",
-    "rules": "সময় দুই মিনিট। উত্তরে চাপুন বা ওপরের সারি থেকে বাম থেকে ডানে 1–4 চাপুন। সঠিক উত্তর না পাওয়া পর্যন্ত চেষ্টা করুন। প্রতি সঠিক উত্তরে এক পয়েন্ট পাবেন এবং প্রতি ভুলে এক পয়েন্ট হারাবেন।"
+    "seconds": "প্রতি পর্বের সময় (সেকেন্ড)",
+    "rules": "সেটিংসে প্রতি পর্বের জন্য 10 থেকে 600 সেকেন্ড বেছে নিন। উত্তরে চাপুন বা ওপরের সারি থেকে বাম থেকে ডানে 1–4 চাপুন। সঠিক উত্তর না পাওয়া পর্যন্ত চেষ্টা করুন। প্রতি সঠিক উত্তরে এক পয়েন্ট পাবেন এবং প্রতি ভুলে এক পয়েন্ট হারাবেন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -511,7 +526,8 @@ const messages = {
     "defaults": "Bawaan",
     "save": "Simpan",
     "next": "Perubahan berlaku pada ronde berikutnya.",
-    "rules": "Waktumu dua menit. Ketuk jawaban atau tekan 1–4 dari kiri ke kanan mulai dari baris atas. Coba hingga benar. Setiap soal yang terjawab benar menambah satu poin dan setiap kesalahan mengurangi satu poin."
+    "seconds": "Detik per ronde",
+    "rules": "Pilih waktu 10–600 detik per ronde di pengaturan. Ketuk jawaban atau tekan 1–4 dari kiri ke kanan mulai dari baris atas. Coba hingga benar. Setiap soal yang terjawab benar menambah satu poin dan setiap kesalahan mengurangi satu poin."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -543,7 +559,8 @@ const messages = {
     "defaults": "Mặc định",
     "save": "Lưu",
     "next": "Thay đổi áp dụng từ lượt chơi sau.",
-    "rules": "Bạn có hai phút. Chạm vào đáp án hoặc nhấn 1–4 từ trái sang phải, bắt đầu từ hàng trên. Thử lại đến khi đúng. Mỗi câu đúng được một điểm, mỗi lần chọn sai mất một điểm."
+    "seconds": "Số giây mỗi lượt",
+    "rules": "Trong phần cài đặt, bạn có thể chọn từ 10 đến 600 giây mỗi lượt. Chạm vào đáp án hoặc nhấn 1–4 từ trái sang phải, bắt đầu từ hàng trên. Thử lại đến khi đúng. Mỗi câu đúng được một điểm, mỗi lần chọn sai mất một điểm."
   },
   "th": {
     "name": "ไทย",
@@ -575,7 +592,8 @@ const messages = {
     "defaults": "ค่าเริ่มต้น",
     "save": "บันทึก",
     "next": "การเปลี่ยนแปลงจะมีผลในรอบถัดไป",
-    "rules": "คุณมีเวลาสองนาที แตะคำตอบหรือกด 1–4 จากซ้ายไปขวาเริ่มที่แถวบน ลองต่อจนตอบถูก แต่ละข้อที่ตอบถูกจะได้หนึ่งคะแนน แต่ละครั้งที่เลือกผิดจะเสียหนึ่งคะแนน"
+    "seconds": "เวลาแต่ละรอบ (วินาที)",
+    "rules": "ตั้งเวลาแต่ละรอบได้ตั้งแต่ 10 ถึง 600 วินาทีในการตั้งค่า แตะคำตอบหรือกด 1–4 จากซ้ายไปขวาเริ่มที่แถวบน ลองต่อจนตอบถูก แต่ละข้อที่ตอบถูกจะได้หนึ่งคะแนน แต่ละครั้งที่เลือกผิดจะเสียหนึ่งคะแนน"
   }
 };
 

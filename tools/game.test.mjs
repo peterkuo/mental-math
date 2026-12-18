@@ -1,12 +1,37 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { Round, defaults, validLimit, question } = createRequire(import.meta.url)('../game.js');
+const { Round, defaults, validLimit, validSeconds, question } = createRequire(import.meta.url)('../game.js');
 
 test('limits and initial settings', () => {
-  assert.deepEqual(defaults, {a:100,b:100});
+  assert.deepEqual(defaults, {a:100,b:100,seconds:120});
   for (const n of [1, 0, -5, null, '12', NaN, 2.5, 10000]) assert.equal(validLimit(n), false);
   for (const n of [2, 100, 9999]) assert.equal(validLimit(n), true);
+});
+
+test('round duration accepts only whole seconds from 10 through 600', () => {
+  for (const value of [undefined, null, '120', NaN, -1, 0, 9, 10.5, 601]) {
+    assert.equal(validSeconds(value), false);
+    assert.equal(new Round({...defaults, seconds:value}).duration, 120000);
+  }
+  for (let seconds=10; seconds<=600; seconds++) assert.ok(validSeconds(seconds));
+});
+
+test('time starts on the first choice and changes only on a new round', () => {
+  for (const seconds of [10, 11, 59, 60, 61, 599, 600]) {
+    const settings = {...defaults, seconds};
+    const round = new Round(settings);
+    const ms = seconds * 1000;
+    assert.equal(round.remaining(9000),ms);
+    round.choose(round.current.answer,9000);
+    settings.seconds = seconds === 10 ? 600 : 10;
+    assert.equal(round.remaining(9000 + ms / 2),ms / 2);
+    assert.equal(round.remaining(9000 + ms - 1),1);
+    assert.equal(round.choose(round.current.answer,9000 + ms),undefined);
+    assert.equal(round.score,1);
+    assert.equal(round.remaining(9000 + ms),0);
+    assert.equal(new Round(settings).duration,settings.seconds * 1000);
+  }
 });
 
 test('restart discards progress and reserves digits for both limits throughout the round', () => {

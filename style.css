@@ -64,6 +64,7 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
 .tick { background:#4d906d }
 .cross { background:#cd775d }
 .clock { gap:9px; font-weight:650; font-size:clamp(27px,7.4cqw,38px); line-height:1.2; letter-spacing:-1px }
+#time.ten-minutes { min-width:4.4ch; text-align:right }
 .clock svg:first-child { width:.81em; height:.81em; color:var(--green) }
 .track { background:#dfe8de; border-radius:12px; overflow:hidden }
 #bar { background:#5f9977; height:100%; border-radius:inherit; transform-origin:left }
@@ -154,9 +155,11 @@ footer { font-size:.9em; color:var(--quiet); border-top:1px solid var(--line); p
 #limits label { display:grid; align-items:center; grid-template-columns:1fr 6em; gap:1em; padding:14px 0; border-top:1px solid var(--line) }
 #limits b { display:block; font-size:1.2em; color:var(--green); margin-bottom:4px }
 input { width:100%; border:1px solid #b2bfb7; border-radius:12px; padding:10px 6px; font-size:22px; text-align:center; background:white }
-#range { text-align:end; color:var(--quiet); margin-top:0 }
+.range { color:var(--quiet); font-size:.9rem }
+#range { text-align:end; margin-top:0 }
 input[aria-invalid] { outline:2px solid #aa4329 }
-#limits:has([aria-invalid]) #range { color:#aa4329; font-weight:bold }
+label:has([aria-invalid]) .range,
+#limits:has([aria-describedby="range"][aria-invalid]) #range { color:#aa4329; font-weight:bold }
 .actions { gap:12px; align-items:stretch }
 .actions button { flex:1; padding:12px 6px }
 #reset { margin:0 }

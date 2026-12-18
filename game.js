@@ -1,7 +1,7 @@
 'use strict';
 
-const defaults = { a: 100, b: 100 };
-const duration = 120000;
+const defaults = { a: 100, b: 100, seconds: 120 };
+const validSeconds = n => Number.isInteger(n) && n >= 10 && n <= 600;
 const validLimit = n => Number.isInteger(n) && n >= 2 && n <= 9999;
 const integer = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
@@ -61,6 +61,7 @@ function question({a, b}, previous) {
 class Round {
   constructor(limits, previous) {
     this.limits = {...limits};
+    this.duration = (validSeconds(limits.seconds) ? limits.seconds : defaults.seconds) * 1000;
     this.digits = String(Math.max(limits.a, limits.b)).length;
     this.current = question(this.limits, previous);
     this.correct = 0;
@@ -69,12 +70,12 @@ class Round {
     this.end = null;
   }
   remaining(now) {
-    return this.end === null ? duration : Math.max(0, Math.min(duration, this.end - now));
+    return this.end === null ? this.duration : Math.max(0, Math.min(this.duration, this.end - now));
   }
   get score() { return this.correct - this.errors; }
   choose(value, now) {
     if (!this.remaining(now) || this.missed.has(value) || !this.current.options.includes(value)) return;
-    this.end ??= now + duration;
+    this.end ??= now + this.duration;
     if (value !== this.current.answer) {
       this.missed.add(value);
       this.errors++;
@@ -87,4 +88,4 @@ class Round {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { Round, question, defaults, validLimit };
+if (typeof module !== 'undefined') module.exports = { Round, question, defaults, validLimit, validSeconds };
