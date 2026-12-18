@@ -1,6 +1,6 @@
 # webMentalMath
 
-[Play offline](offline.html) by downloading the file and opening it in your browser.
+**[Play webMentalMath](https://peterkuo.github.io/webMentalMath/)** · [Standalone HTML](https://peterkuo.github.io/webMentalMath/offline.html)
 
 A timed mental math game for iPhone, iPad, Android phones and tablets, and desktop browsers. Each question has four answers. Tap one to start the clock, or use keys **1–4** from left to right across the top row, then the bottom row.
 
@@ -29,7 +29,7 @@ With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open
 
 For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app. Website caching requires a secure context such as HTTPS or localhost. Use the standalone file for offline play when testing over local network HTTP.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Use a language URL such as `?lang=ja` to override the selection for one visit. Only your language, round duration and number limits are saved locally, when storage is available. The game has no analytics or third-party requests.
+Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Use a language URL such as `?lang=ja` to override the selection for one visit. Only your language, round duration and number limits are saved locally, when storage is available. The game has no analytics and sends no scores or answers. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security. The standalone file works without network requests.
 
 ## Development
 
@@ -44,7 +44,7 @@ node tools/preview.mjs
 
 Regenerate icons when their design changes. Rebuild and commit `offline.html` whenever the game, translations, styles, license or version change.
 
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
+Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately. GitHub Pages serves the root of `main`. Keep the [sitemap](sitemap.xml) and language links in sync with the 18 locales and the automatic entry.
 
 ## Author and license
 

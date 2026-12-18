@@ -10,4 +10,7 @@
 
 僅參考使用者描述的限時心算玩法。未取用參考網站的原始碼、版面、文字、題庫或素材。無外部程式庫、帳號、統計、音效或第三方請求。瀏覽器驗收工具及共用清單 QR 產生器均未隨遊戲交付。
 
-尚未發布。首次公開前再查核 webMentalMath 名稱是否有混淆風險、實際主機服務條款與隱私揭露。未設定統計或搜尋驗證。
+## 2026-12-19 首次發布查核
+
+- 以 webMentalMath 查詢一般網路及臺灣政府、USPTO、WIPO 公開索引，未找到具體同名衝突。這是初查，未逐國檢索註冊案或取得法律意見。
+- 對照 [MIT 原文](https://opensource.org/license/mit)及 [GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)。本工具為個人靜態專案，無付款或登入功能。[主機會基於安全目的記錄 IP](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)，README 已告知。未設定統計或搜尋驗證。

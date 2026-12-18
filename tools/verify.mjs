@@ -22,6 +22,17 @@ test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(detectLanguage([], 'fr-CA'),'fr');
 });
 
+test('automatic entry and all language URLs match the Pages sitemap', () => {
+  const root = 'https://peterkuo.github.io/webMentalMath/';
+  const expected = ['x-default',...Object.keys(messages)].map(lang =>
+    [lang,lang === 'x-default' ? root : root + '?lang=' + lang]);
+  const alternates = [...read('index.html').matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)];
+  const locations = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
+  assert.deepEqual(alternates.map(m => m.slice(1)),expected);
+  assert.deepEqual(locations.map(m => m[1]),expected.map(pair => pair[1]));
+  assert.ok(!read('offline.html').includes(root));
+});
+
 test('one portable file with same version and full license', () => {
   const html = read('offline.html');
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');

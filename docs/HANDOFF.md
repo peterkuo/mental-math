@@ -1,6 +1,6 @@
 # webMentalMath 接手紀錄
 
-2026-12-19 更新。本機獨立 Git，main，v001。由相鄰 webapp-kit 建立，未設定遠端或部署。
+2026-12-19 更新。由相鄰 webapp-kit 建立的獨立專案，main，首次發布 v001。
 
 ## 玩法和介面
 
@@ -19,7 +19,7 @@
 
 ## 驗收
 
-- 15 項 Node 測試通過。涵蓋 8 組上限共 24,000 題、正整數和整除、唯一答案、不連出相同算式、錯答重試、跨時限計分、語系、快捷鍵、離線檔及手動更新。
+- 16 項 Node 測試通過。涵蓋 8 組上限共 24,000 題、正整數和整除、唯一答案、不連出相同算式、錯答重試、跨時限計分、語系、快捷鍵、離線檔及手動更新。
 - Windows 無頭 Edge 已跑完兩分鐘，答對 1 題、錯 2 次結算 −1，重玩歸零，局中設定下一局套用，快取後斷網重開能作答。模擬新版測過復線不自動更新、手動查無新版、缺檔保留舊版、局中更新下次開啟生效、閒置時手動更新重載。
 - Edge 測過 Ctrl+S 和問號下載，檔案與建置結果一致。空資料夾、乾淨瀏覽器、離線 file:// 可答題、切換語言和重開，連網後仍無外部請求。另測自動語言、網址優先、手動選擇和重載、切回自動、設定錯誤和取消。
 - 先前以無頭 Edge 檢查 18 語系 × 28 組視窗與安全區組合。從一位換至四位數時運算符位置、字級與按鍵位置不變。390 × 844 無額外安全區時，預設題目約 71px、答案約 40px，兩排按鍵中心在畫面高度約 50% 和 67%。
@@ -29,6 +29,6 @@
 
 ## 清單與後續發布
 
-- 已登記共用 webApps.html，核對區網 Local v001 可答題，GitHub Pages 顯示未設定。私人位址只留本機清單。
-- 只有收到明確發布指示才確認 GitHub 擁有者、儲存庫、可見性、Pages 來源和正式入口。英文 About、網站網址、搜尋標記和網站地圖尚待確認。未啟用 GoatCounter 或 Search Console。
+- 已登記共用 webApps.html，核對區網 Local v001 可答題，部署後刷新並比對 GitHub Pages。私人位址只留本機清單。
+- 使用者確認公開 [peterkuo/webMentalMath](https://github.com/peterkuo/webMentalMath)，由 main 根目錄提供 [正式站](https://peterkuo.github.io/webMentalMath/)。已設定英文 About、Website 與 README，首頁依網址設定 canonical，hreflang 與 sitemap.xml 共 19 個入口。未啟用 GoatCounter 或 Search Console，未提交網站地圖。
 - 授權後從乾淨 main 執行 `node tools/publish.mjs`。核對本機 HEAD、遠端 main、Pages 部署提交、網站 version.js、畫面與離線檔，並刷新共用清單。

@@ -1,5 +1,19 @@
 'use strict';
 
+// Each direct language entry has its own canonical URL. Manual language
+// changes remove the URL override and return to the automatic entry.
+if (location.hostname === 'peterkuo.github.io') {
+  const canonical = document.createElement('link');
+  canonical.rel = 'canonical';
+  function syncCanonical() {
+    const lang = matchLanguage(new URLSearchParams(location.search).get('lang')) || 'x-default';
+    canonical.href = document.querySelector('link[hreflang="' + lang + '"]').href;
+  }
+  syncCanonical();
+  document.head.append(canonical);
+  document.getElementById('language').addEventListener('change', syncCanonical);
+}
+
 function canApplyUpdate() {
   return round.end === null;
 }
