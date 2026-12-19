@@ -14,6 +14,7 @@ function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   const t = messages[code];
   document.documentElement.lang = code;
+  updateInstallName(code);
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';

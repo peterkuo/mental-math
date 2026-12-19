@@ -1,6 +1,6 @@
 {
-  "name": "webMentalMath",
-  "short_name": "webMentalMath",
+  "name": "Mental math",
+  "short_name": "Mental math",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "dir": "ltr"
 }
