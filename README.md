@@ -1,6 +1,6 @@
 # webMentalMath
 
-**[Play webMentalMath](https://peterkuo.github.io/webMentalMath/)** · [Standalone HTML](https://peterkuo.github.io/webMentalMath/offline.html)
+**[Play webMentalMath](https://peterkuo.github.io/webMentalMath/)** · [Standalone HTML](https://peterkuo.github.io/webMentalMath/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
 
 A timed mental math game for iPhone, iPad, Android phones and tablets, and desktop browsers. Each question has four answers. Tap one to start the clock, or use keys **1–4** from left to right across the top row, then the bottom row.
 
