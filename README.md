@@ -17,7 +17,7 @@ Both arithmetic limits start at 100 and accept whole numbers from 2 through 9999
 - **a** caps the sum in addition and the starting number in subtraction.
 - **b** caps the product in multiplication and the dividend in division.
 
-All operands and answers are positive integers. Division is exact. The default gives you mostly familiar multiplication facts with some wider pairs.
+All operands and answers are positive integers. Both factors in multiplication are at least 2. Division is exact, with both divisor and quotient at least 2. When **b** is 2 or 3, only addition and subtraction are available. The default gives you mostly familiar multiplication facts with some wider pairs.
 
 ## Manual updates and offline use
 

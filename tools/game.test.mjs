@@ -56,7 +56,7 @@ test('restart discards progress and reserves digits for both limits throughout t
 });
 
 test('four distinct choices, one exact answer, independent limits including tiny and large values', () => {
-  for (const [a,b] of [[2,2],[3,5],[4,9],[20,81],[100,100],[9999,2],[2,9999],[9999,9999]]) {
+  for (const [a,b] of [[2,2],[3,3],[2,4],[3,5],[4,9],[20,81],[100,100],[9999,2],[2,9999],[9999,9999]]) {
     const ops = new Set();
     let previous;
     for (let i=0;i<3000;i++) {
@@ -65,6 +65,11 @@ test('four distinct choices, one exact answer, independent limits including tiny
       previous = q;
       const {left:x, right:y, op, answer, options} = q;
       ops.add(op);
+      if (op === '×') assert.ok(x >= 2 && y >= 2);
+      if (op === '÷') {
+        assert.ok(y >= 2 && answer >= 2);
+        assert.equal(x, y * answer);
+      }
       assert.equal(options.length,4);
       assert.equal(new Set(options).size,4);
       assert.ok(options.includes(answer));
@@ -72,7 +77,7 @@ test('four distinct choices, one exact answer, independent limits including tiny
       assert.equal(answer, {'+':x+y, '−':x-y, '×':x*y, '÷':x/y}[op]);
       assert.ok(Math.max(x,y,answer) <= ('+−'.includes(op) ? a : b));
     }
-    assert.equal(ops.size,4);
+    assert.deepEqual(ops, new Set(b < 4 ? '+−' : '+−×÷'));
   }
 });
 

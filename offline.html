@@ -991,7 +991,6 @@ function shuffle(values) {
 
 function factors(limit) {
   // Mostly stay near a familiar square table, with some wider factor pairs.
-  if (limit < 4 || integer(1, 25) === 1) return [1, integer(2, limit)];
   const side = Math.floor(Math.sqrt(limit));
   const x = integer(2, side);
   const high = side < 4 || integer(1, 5) === 1 ? Math.floor(limit / x) : side;
@@ -999,7 +998,8 @@ function factors(limit) {
 }
 
 function question({a, b}, previous) {
-  let op = ['+', '−', '×', '÷'][integer(0, 3)];
+  // The smallest product or dividend with both factors above 1 is 4.
+  let op = ['+', '−', '×', '÷'][integer(0, b < 4 ? 1 : 3)];
   const additive = op === '+' || op === '−';
   const cap = additive ? a : b;
   let left, right, answer;
