@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { Round, defaults, validLimit, validSeconds, question } = createRequire(import.meta.url)('../game.js');
+const { Round, defaults, validLimit, validSeconds, question, answerOptions } = createRequire(import.meta.url)('../game.js');
 
 test('limits and initial settings', () => {
   assert.deepEqual(defaults, {a:100,b:100,seconds:120,operations:'+−×÷'});
@@ -55,6 +55,22 @@ test('restart discards progress and reserves digits for both limits throughout t
   }
 });
 
+test('two matching last digits per pair, even at the smallest caps and at 9999', () => {
+  for (let answer=1; answer<=9999; answer++) {
+    for (const cap of [Math.max(2, answer), 9999]) {
+      const options = answerOptions(answer, cap, '×', answer % 2 ? 10 : 3);
+      assert.equal(options.length,4);
+      assert.equal(new Set(options).size,4);
+      assert.ok(options.includes(answer));
+      assert.ok(options.every(n => Number.isInteger(n) && n >= 1 && n <= 9999));
+      if (cap >= 20) assert.ok(options.every(n => n <= cap));
+      for (const choice of options) {
+        assert.equal(options.filter(n => n % 10 === choice % 10).length,2);
+      }
+    }
+  }
+});
+
 test('four distinct choices, one exact answer, independent limits including tiny and large values', () => {
   for (const [a,b] of [[2,2],[3,3],[2,4],[3,5],[4,9],[20,81],[100,100],[9999,2],[2,9999],[9999,9999]]) {
     const ops = new Set();
@@ -73,6 +89,7 @@ test('four distinct choices, one exact answer, independent limits including tiny
       assert.equal(options.length,4);
       assert.equal(new Set(options).size,4);
       assert.ok(options.includes(answer));
+      assert.ok(options.some(n => n !== answer && n % 10 === answer % 10));
       assert.ok([x,y,answer,...options].every(n => Number.isInteger(n) && n >= 1 && n <= 9999));
       assert.equal(answer, {'+':x+y, '−':x-y, '×':x*y, '÷':x/y}[op]);
       assert.ok(Math.max(x,y,answer) <= ('+−'.includes(op) ? a : b));
@@ -136,6 +153,7 @@ test('every nonempty selection stays within the chosen operations, including ret
         seen.add(q.op);
         assert.ok(expected.includes(q.op));
         assert.ok(q.options.includes(q.answer));
+        assert.ok(q.options.some(n => n !== q.answer && n % 10 === q.answer % 10));
         assert.equal(new Set(q.options).size,4);
         const {op,left:x,right:y,answer} = q;
         assert.equal(answer, {'+':x+y, '−':x-y, '×':x*y, '÷':x/y}[op]);

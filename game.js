@@ -26,6 +26,20 @@ function availableOperations({b, operations = defaults.operations}) {
   return b < 4 ? operations.replace(/[×÷]/g, '') : operations;
 }
 
+// Two pairs keep the correct ones digit from being the only repeated one.
+function answerOptions(answer, cap, op, right) {
+  const lower = answer > 10 && (answer + 10 > cap || integer(0, 1) === 0);
+  const twin = answer + (lower ? -10 : 10);
+  // Small limits can require distractors above the cap. Leave space for two pairs.
+  const high = Math.max(cap, twin, 12);
+  const steps = [1, 2, 3, 5];
+  if (op === '×' && right % 10 !== 0) steps.push(right);
+  const shift = shuffle(steps.flatMap(n => [n, -n])).find(delta =>
+    Math.min(answer, twin) + delta >= 1 && Math.max(answer, twin) + delta <= high
+  );
+  return shuffle([answer, twin, answer + shift, twin + shift]);
+}
+
 function question(settings, previous) {
   const {a,b} = settings;
   const allowed = availableOperations(settings);
@@ -56,17 +70,7 @@ function question(settings, previous) {
     [left, right, answer] = op === '+' || op === '×' ? [x, y, result] : [result, x, y];
     if (fallback || op !== previous?.op || left !== previous.left || right !== previous.right) break;
   }
-  // Include nearby values, place-value mistakes and adjacent multiples.
-  const high = Math.max(4, cap);
-  const answers = new Set([answer]);
-  const steps = [1, 2, 3, 5, 10, op === '×' ? right : 1];
-  const offsets = shuffle(steps.flatMap(n => [n, -n]));
-  for (const delta of offsets) {
-    const value = answer + delta;
-    if (value >= 1 && value <= high) answers.add(value);
-    if (answers.size === 4) break;
-  }
-  return { left, op, right, answer, options: shuffle([...answers]) };
+  return { left, op, right, answer, options: answerOptions(answer, cap, op, right) };
 }
 
 class Round {
@@ -100,4 +104,4 @@ class Round {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { Round, question, defaults, validLimit, validSeconds, availableOperations };
+if (typeof module !== 'undefined') module.exports = { Round, question, answerOptions, defaults, validLimit, validSeconds, availableOperations };

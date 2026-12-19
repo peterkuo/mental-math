@@ -2,7 +2,7 @@
 
 **[Play webMentalMath](https://peterkuo.github.io/webMentalMath/)** · [Standalone HTML](https://peterkuo.github.io/webMentalMath/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
 
-A timed mental math game for iPhone, iPad, Android phones and tablets, and desktop browsers. Each question has four answers. Tap one to start the clock, or use keys **1–4** from left to right across the top row, then the bottom row.
+A timed mental math game for iPhone, iPad, Android phones and tablets, and desktop browsers. Each question has four choices. Another choice always ends in the same digit as the correct answer. Tap one to start the clock, or use keys **1–4** from left to right across the top row, then the bottom row.
 
 Wrong answers are crossed out. Keep trying until you solve the problem. Each solved problem earns one point. Each wrong choice costs one point, so your score can be negative. The timer runs even if you open Help, lock the screen or switch apps. Returning to the page brings the display up to date. Changing the device clock can affect timing. Choose **Restart round** to clear both counters and reset the timer to your selected duration with a new problem. Timing starts again on your first answer. Reloading ends the session.
 
@@ -14,7 +14,7 @@ All four operations start checked. In **Settings**, choose any combination of **
 
 Open Settings to set **Seconds per round** to any whole number from 10 to 600. The default is 120 seconds (2:00). Changes during play apply to the next round, including a restart.
 
-Both arithmetic limits start at 100 and accept whole numbers from 2 through 9999.
+Both arithmetic limits start at 100 and accept whole numbers from 2 through 9999. The limits apply to the problem and its correct answer. With small limits, some incorrect choices can exceed the limit to provide matching last digits.
 
 - **a** caps the sum in addition and the starting number in subtraction.
 - **b** caps the product in multiplication and the dividend in division.
