@@ -18,6 +18,8 @@ function canApplyUpdate() {
   return round.end === null;
 }
 
+const installedMode = navigator.standalone === true ||
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');
@@ -30,7 +32,17 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     status.textContent = messages[document.documentElement.lang][key];
   }
 
-  button.hidden = false;
+  // On a first, uncontrolled visit the network has already supplied this page.
+  if (!workers.controller) {
+    workers.ready.then(reg => reg.active.postMessage(installedMode ? 'prime-installed' : 'prime-browser'))
+      .catch(()=>{});
+  }
+  const hint = document.querySelector('[data-text="updates"]');
+  if (!installedMode && hint) {
+    hint.dataset.text = 'browserUpdates';
+    hint.textContent = messages[document.documentElement.lang].browserUpdates;
+  }
+  button.hidden = !installedMode;
   button.onclick = async () => {
     if (button.disabled) return;
     button.disabled = true;

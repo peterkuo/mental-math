@@ -21,9 +21,9 @@ Both arithmetic limits start at 100 and accept whole numbers from 2 through 9999
 
 All operands and answers are positive integers. Both factors in multiplication are at least 2. Division is exact, with both divisor and quotient at least 2. When **b** is 2 or 3, only the selected addition or subtraction operations are available. If you select only multiplication or division, set **b** to at least 4. With only one possible equation, it repeats with shuffled answers. The default gives you mostly familiar multiplication facts with some wider pairs.
 
-## Manual updates and offline use
+## Updates and offline use
 
-Once cached, the website and Home Screen app keep the installed version. Choose **? → Check for updates and install** to check for and install a newer version. If a round has started, the update takes effect on the next launch. Clearing browser data or losing the cache can load the newest release.
+Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. If a round has started, the update takes effect on the next launch. Clearing browser data or losing the cache can load the newest release.
 
 To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
 
