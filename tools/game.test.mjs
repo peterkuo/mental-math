@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const { Round, defaults, validLimit, validSeconds, question } = createRequire(import.meta.url)('../game.js');
 
 test('limits and initial settings', () => {
-  assert.deepEqual(defaults, {a:100,b:100,seconds:120});
+  assert.deepEqual(defaults, {a:100,b:100,seconds:120,operations:'+−×÷'});
   for (const n of [1, 0, -5, null, '12', NaN, 2.5, 10000]) assert.equal(validLimit(n), false);
   for (const n of [2, 100, 9999]) assert.equal(validLimit(n), true);
 });
@@ -117,4 +117,51 @@ test('first correct choice counts, deadlines and active settings survive more an
   assert.equal(round.score,120);
   assert.equal(round.choose(round.current.answer,190000),undefined);
   assert.equal(round.score,120);
+});
+
+test('every nonempty selection stays within the chosen operations, including retries', () => {
+  for (let mask=1; mask<16; mask++) {
+    const operations = [...defaults.operations].filter((_,i) => mask & (1<<i)).join('');
+    for (const [a,b] of [[2,2],[2,3],[2,4],[3,5],[3,6],[100,100],[9999,9999]]) {
+      const expected = b < 4 ? operations.replace(/[×÷]/g,'') : operations;
+      const limits = {a,b,operations};
+      if (!expected) {
+        assert.throws(()=>question(limits),RangeError);
+        continue;
+      }
+      const seen = new Set();
+      let previous;
+      for (let k=0;k<300;k++) {
+        const q = question(limits,previous);
+        seen.add(q.op);
+        assert.ok(expected.includes(q.op));
+        assert.ok(q.options.includes(q.answer));
+        assert.equal(new Set(q.options).size,4);
+        const {op,left:x,right:y,answer} = q;
+        assert.equal(answer, {'+':x+y, '−':x-y, '×':x*y, '÷':x/y}[op]);
+        if ('×÷'.includes(op)) assert.ok(Math.max(x,answer)<=b && Math.min(x,y,answer)>=2);
+        else assert.ok(Math.max(x,y,answer)<=a);
+        if (previous && (expected.length>1 || ('+−'.includes(op) ? a>2 : b>=6))) {
+          assert.ok(op!==previous.op || x!==previous.left || y!==previous.right);
+        }
+        previous = q;
+      }
+      assert.deepEqual(seen,new Set(expected));
+    }
+  }
+});
+
+test('operation preferences stay fixed until restart and only active limits size the prompt', () => {
+  const settings = {a:9999,b:64,operations:'÷'};
+  const r = new Round(settings);
+  settings.operations = '+';
+  assert.equal(r.digits,2);
+  for (let i=0;i<60;i++) {
+    assert.equal(r.current.op,'÷');
+    r.choose(r.current.answer,i*500);
+  }
+  const next = new Round(settings,r.current);
+  assert.equal(next.current.op,'+');
+  assert.equal(next.digits,4);
+  assert.throws(()=>question({...settings,operations:''}),RangeError);
 });

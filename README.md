@@ -8,7 +8,9 @@ Wrong answers are crossed out. Keep trying until you solve the problem. Each sol
 
 The operator stays in the center. The question text is sized for the longest number in your range and stays the same size as you play. In landscape on phones, the choices sit on either side of the problem so you can play with both thumbs.
 
-## Choose your time and range
+## Choose operations, time and range
+
+All four operations start checked. In **Settings**, choose any combination of **+ − × ÷**. At least one must stay selected. To switch from one operation to another, check the new one first. **Defaults** selects all four again. Choose **Save** to apply changes before a round or to the next round during play.
 
 Open Settings to set **Seconds per round** to any whole number from 10 to 600. The default is 120 seconds (2:00). Changes during play apply to the next round, including a restart.
 
@@ -17,7 +19,7 @@ Both arithmetic limits start at 100 and accept whole numbers from 2 through 9999
 - **a** caps the sum in addition and the starting number in subtraction.
 - **b** caps the product in multiplication and the dividend in division.
 
-All operands and answers are positive integers. Both factors in multiplication are at least 2. Division is exact, with both divisor and quotient at least 2. When **b** is 2 or 3, only addition and subtraction are available. The default gives you mostly familiar multiplication facts with some wider pairs.
+All operands and answers are positive integers. Both factors in multiplication are at least 2. Division is exact, with both divisor and quotient at least 2. When **b** is 2 or 3, only the selected addition or subtraction operations are available. If you select only multiplication or division, set **b** to at least 4. With only one possible equation, it repeats with shuffled answers. The default gives you mostly familiar multiplication facts with some wider pairs.
 
 ## Manual updates and offline use
 
@@ -29,7 +31,7 @@ With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open
 
 For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app. Website caching requires a secure context such as HTTPS or localhost. Use the standalone file for offline play when testing over local network HTTP.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Use a language URL such as `?lang=ja` to override the selection for one visit. Only your language, round duration and number limits are saved locally, when storage is available. The game has no analytics and sends no scores or answers. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security. The standalone file works without network requests.
+Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Use a language URL such as `?lang=ja` to override the selection for one visit. Only your language, chosen operations, round duration and number limits are saved locally, when storage is available. The game has no analytics and sends no scores or answers. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security. The standalone file works without network requests.
 
 ## Development
 

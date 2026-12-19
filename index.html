@@ -133,6 +133,15 @@
       <button class="icon" id="cancel" aria-label="Close">×</button>
     </form>
     <form id="limits" novalidate>
+      <fieldset id="operations">
+        <legend><b data-text="practice">Practice</b> <span class="range" data-text="minimum">Select at least one</span></legend>
+        <div dir="ltr">
+          <label><input type="checkbox" name="operation" value="+" checked><span aria-hidden="true">+</span><span class="sr-only" data-text="addition"></span></label>
+          <label><input type="checkbox" name="operation" value="−" checked><span aria-hidden="true">−</span><span class="sr-only" data-text="subtraction"></span></label>
+          <label><input type="checkbox" name="operation" value="×" checked><span aria-hidden="true">×</span><span class="sr-only" data-text="multiplication"></span></label>
+          <label><input type="checkbox" name="operation" value="÷" checked><span aria-hidden="true">÷</span><span class="sr-only" data-text="division"></span></label>
+        </div>
+      </fieldset>
       <label><span><b data-text="seconds">Seconds per round</b><span class="range" dir="ltr">10 – 600</span></span>
         <input id="seconds" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
@@ -140,9 +149,10 @@
         <input id="a" aria-describedby="range" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
       <label><span><b dir="ltr">b · × ÷</b><span data-text="product"></span></span>
-        <input id="b" aria-describedby="range" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+        <input id="b" aria-describedby="range factorMinimum" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
       <p id="range" class="range" dir="ltr">2 – 9999</p>
+      <p id="factorMinimum" data-text="factorMinimum" role="status" hidden></p>
       <p id="next" data-text="next" hidden></p>
       <div class="actions">
         <button id="reset" type="button" data-text="defaults">Defaults</button>

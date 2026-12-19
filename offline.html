@@ -163,14 +163,28 @@ footer { font-size:.9em; color:var(--quiet); border-top:1px solid var(--line); p
 #offline,#update,#reset { background:#e8f1e8; color:#265a42; width:100%; margin:.6em 0; text-decoration:none }
 #offline small { display:block }
 #updateStatus { color:var(--green) }
-#limits label { display:grid; align-items:center; grid-template-columns:1fr 6em; gap:1em; padding:14px 0; border-top:1px solid var(--line) }
+#limits > label { display:grid; align-items:center; grid-template-columns:1fr 6em; gap:1em; padding:14px 0; border-top:1px solid var(--line) }
 #limits b { display:block; font-size:1.2em; color:var(--green); margin-bottom:4px }
-input { width:100%; border:1px solid #b2bfb7; border-radius:12px; padding:10px 6px; font-size:22px; text-align:center; background:white }
+input[type=text] { width:100%; border:1px solid #b2bfb7; border-radius:12px; padding:10px 6px; font-size:22px; text-align:center; background:white }
 .range { color:var(--quiet); font-size:.9rem }
 #range { text-align:end; margin-top:0 }
 input[aria-invalid] { outline:2px solid #aa4329 }
 label:has([aria-invalid]) .range,
 #limits:has([aria-describedby="range"][aria-invalid]) #range { color:#aa4329; font-weight:bold }
+#operations { margin:0; padding:0 0 14px; border:0; min-width:0 }
+#operations legend { padding:0; margin:0 0 8px }
+#operations b { display:inline; margin-inline-end:6px }
+#operations > div { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(5px,1.6vw,10px) }
+#operations label {
+  display:flex; align-items:center; justify-content:center; gap:clamp(4px,1.3vw,8px);
+  min-height:48px; font-size:25px; font-weight:600; cursor:pointer; user-select:none;
+  touch-action:manipulation; color:var(--quiet); border:1px solid var(--line); border-radius:12px
+}
+#operations label:has(:checked) { color:var(--ink); background:#e8f1e8; border-color:#85af97 }
+#operations input { margin:0; width:18px; height:18px; accent-color:var(--green); cursor:pointer }
+#operations .sr-only { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+#factorMinimum { color:var(--quiet); font-size:.95rem }
+#limits:has(#b[aria-invalid]) #factorMinimum { color:#aa4329 }
 .actions { gap:12px; align-items:stretch }
 .actions button { flex:1; padding:12px 6px }
 #reset { margin:0 }
@@ -335,6 +349,15 @@ SOFTWARE.</pre></details>
       <button class="icon" id="cancel" aria-label="Close">×</button>
     </form>
     <form id="limits" novalidate>
+      <fieldset id="operations">
+        <legend><b data-text="practice">Practice</b> <span class="range" data-text="minimum">Select at least one</span></legend>
+        <div dir="ltr">
+          <label><input type="checkbox" name="operation" value="+" checked><span aria-hidden="true">+</span><span class="sr-only" data-text="addition"></span></label>
+          <label><input type="checkbox" name="operation" value="−" checked><span aria-hidden="true">−</span><span class="sr-only" data-text="subtraction"></span></label>
+          <label><input type="checkbox" name="operation" value="×" checked><span aria-hidden="true">×</span><span class="sr-only" data-text="multiplication"></span></label>
+          <label><input type="checkbox" name="operation" value="÷" checked><span aria-hidden="true">÷</span><span class="sr-only" data-text="division"></span></label>
+        </div>
+      </fieldset>
       <label><span><b data-text="seconds">Seconds per round</b><span class="range" dir="ltr">10 – 600</span></span>
         <input id="seconds" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
@@ -342,9 +365,10 @@ SOFTWARE.</pre></details>
         <input id="a" aria-describedby="range" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
       <label><span><b dir="ltr">b · × ÷</b><span data-text="product"></span></span>
-        <input id="b" aria-describedby="range" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+        <input id="b" aria-describedby="range factorMinimum" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
       <p id="range" class="range" dir="ltr">2 – 9999</p>
+      <p id="factorMinimum" data-text="factorMinimum" role="status" hidden></p>
       <p id="next" data-text="next" hidden></p>
       <div class="actions">
         <button id="reset" type="button" data-text="defaults">Defaults</button>
@@ -384,6 +408,13 @@ const messages = {
     "again": "Play again",
     "restart": "Restart round",
     "settings": "Settings",
+    "practice": "Practice",
+    "minimum": "Select at least one",
+    "addition": "Addition",
+    "subtraction": "Subtraction",
+    "multiplication": "Multiplication",
+    "division": "Division",
+    "factorMinimum": "For × or ÷, set b to at least 4.",
     "sum": "Largest sum or starting number for subtraction",
     "product": "Largest product or dividend",
     "defaults": "Defaults",
@@ -417,6 +448,13 @@ const messages = {
     "again": "再玩一次",
     "restart": "整局重來",
     "settings": "設定",
+    "practice": "練習項目",
+    "minimum": "至少選一種",
+    "addition": "加法",
+    "subtraction": "減法",
+    "multiplication": "乘法",
+    "division": "除法",
+    "factorMinimum": "練習乘法或除法時，b 至少要設為 4。",
     "sum": "加法的最大和、減法的最大被減數",
     "product": "乘法的最大積、除法的最大被除數",
     "defaults": "恢復預設",
@@ -450,6 +488,13 @@ const messages = {
     "again": "再玩一次",
     "restart": "整局重来",
     "settings": "设置",
+    "practice": "练习项目",
+    "minimum": "至少选择一种",
+    "addition": "加法",
+    "subtraction": "减法",
+    "multiplication": "乘法",
+    "division": "除法",
+    "factorMinimum": "练习乘法或除法时，b 至少要设为 4。",
     "sum": "加法的最大和、减法的最大被减数",
     "product": "乘法的最大积、除法的最大被除数",
     "defaults": "恢复默认",
@@ -483,6 +528,13 @@ const messages = {
     "again": "もう一度",
     "restart": "最初から",
     "settings": "設定",
+    "practice": "練習する計算",
+    "minimum": "1つ以上選択",
+    "addition": "足し算",
+    "subtraction": "引き算",
+    "multiplication": "掛け算",
+    "division": "割り算",
+    "factorMinimum": "掛け算・割り算には b を 4 以上にしてください。",
     "sum": "和と引かれる数の上限",
     "product": "積と割られる数の上限",
     "defaults": "初期値に戻す",
@@ -516,6 +568,13 @@ const messages = {
     "again": "다시 하기",
     "restart": "처음부터",
     "settings": "설정",
+    "practice": "연습할 연산",
+    "minimum": "한 가지 이상 선택",
+    "addition": "덧셈",
+    "subtraction": "뺄셈",
+    "multiplication": "곱셈",
+    "division": "나눗셈",
+    "factorMinimum": "곱셈이나 나눗셈을 연습하려면 b를 4 이상으로 설정하세요.",
     "sum": "합과 빼기 전 수의 최댓값",
     "product": "곱과 나눠지는 수의 최댓값",
     "defaults": "기본값",
@@ -549,6 +608,13 @@ const messages = {
     "again": "Jugar de nuevo",
     "restart": "Reiniciar partida",
     "settings": "Ajustes",
+    "practice": "Operaciones",
+    "minimum": "Elige al menos una",
+    "addition": "Suma",
+    "subtraction": "Resta",
+    "multiplication": "Multiplicación",
+    "division": "División",
+    "factorMinimum": "Para × o ÷, elige un valor de b de 4 o más.",
     "sum": "Suma o minuendo máximo",
     "product": "Producto o dividendo máximo",
     "defaults": "Restablecer",
@@ -582,6 +648,13 @@ const messages = {
     "again": "Jogar de novo",
     "restart": "Reiniciar partida",
     "settings": "Configurações",
+    "practice": "Operações",
+    "minimum": "Escolha pelo menos uma",
+    "addition": "Adição",
+    "subtraction": "Subtração",
+    "multiplication": "Multiplicação",
+    "division": "Divisão",
+    "factorMinimum": "Para × ou ÷, defina b como 4 ou mais.",
     "sum": "Soma ou minuendo máximo",
     "product": "Produto ou dividendo máximo",
     "defaults": "Restaurar",
@@ -615,6 +688,13 @@ const messages = {
     "again": "Rejouer",
     "restart": "Recommencer",
     "settings": "Réglages",
+    "practice": "Opérations",
+    "minimum": "Choisissez-en au moins une",
+    "addition": "Addition",
+    "subtraction": "Soustraction",
+    "multiplication": "Multiplication",
+    "division": "Division",
+    "factorMinimum": "Pour × ou ÷, réglez b sur 4 ou plus.",
     "sum": "Somme ou nombre initial maximal pour la soustraction",
     "product": "Produit ou dividende maximal",
     "defaults": "Par défaut",
@@ -648,6 +728,13 @@ const messages = {
     "again": "Noch einmal",
     "restart": "Neu starten",
     "settings": "Einstellungen",
+    "practice": "Rechenarten",
+    "minimum": "Mindestens eine auswählen",
+    "addition": "Addition",
+    "subtraction": "Subtraktion",
+    "multiplication": "Multiplikation",
+    "division": "Division",
+    "factorMinimum": "Für × oder ÷ muss b mindestens 4 sein.",
     "sum": "Größte Summe oder Ausgangszahl beim Abziehen",
     "product": "Größtes Produkt oder größter Dividend",
     "defaults": "Standardwerte",
@@ -681,6 +768,13 @@ const messages = {
     "again": "Gioca ancora",
     "restart": "Ricomincia",
     "settings": "Impostazioni",
+    "practice": "Operazioni",
+    "minimum": "Scegline almeno una",
+    "addition": "Addizione",
+    "subtraction": "Sottrazione",
+    "multiplication": "Moltiplicazione",
+    "division": "Divisione",
+    "factorMinimum": "Per × o ÷ imposta b su 4 o più.",
     "sum": "Somma o minuendo massimo",
     "product": "Prodotto o dividendo massimo",
     "defaults": "Predefiniti",
@@ -714,6 +808,13 @@ const messages = {
     "again": "Ещё раз",
     "restart": "Начать заново",
     "settings": "Настройки",
+    "practice": "Действия",
+    "minimum": "Выберите хотя бы одно",
+    "addition": "Сложение",
+    "subtraction": "Вычитание",
+    "multiplication": "Умножение",
+    "division": "Деление",
+    "factorMinimum": "Для × или ÷ укажите b не меньше 4.",
     "sum": "Наибольшая сумма или уменьшаемое",
     "product": "Наибольшее произведение или делимое",
     "defaults": "Сбросить",
@@ -747,6 +848,13 @@ const messages = {
     "again": "Tekrar oyna",
     "restart": "Baştan başla",
     "settings": "Ayarlar",
+    "practice": "İşlemler",
+    "minimum": "En az birini seçin",
+    "addition": "Toplama",
+    "subtraction": "Çıkarma",
+    "multiplication": "Çarpma",
+    "division": "Bölme",
+    "factorMinimum": "Çarpma veya bölme için b en az 4 olmalıdır.",
     "sum": "En büyük toplam veya eksilen",
     "product": "En büyük çarpım veya bölünen",
     "defaults": "Varsayılanlar",
@@ -780,6 +888,13 @@ const messages = {
     "again": "العب مجددًا",
     "restart": "إعادة الجولة",
     "settings": "الإعدادات",
+    "practice": "العمليات",
+    "minimum": "اختر عملية واحدة على الأقل",
+    "addition": "الجمع",
+    "subtraction": "الطرح",
+    "multiplication": "الضرب",
+    "division": "القسمة",
+    "factorMinimum": "للضرب أو القسمة، اضبط b على 4 أو أكثر.",
     "sum": "أكبر مجموع أو مطروح منه",
     "product": "أكبر حاصل ضرب أو مقسوم",
     "defaults": "الافتراضي",
@@ -813,6 +928,13 @@ const messages = {
     "again": "फिर खेलें",
     "restart": "फिर से शुरू करें",
     "settings": "सेटिंग",
+    "practice": "अभ्यास",
+    "minimum": "कम से कम एक चुनें",
+    "addition": "जोड़",
+    "subtraction": "घटाव",
+    "multiplication": "गुणा",
+    "division": "भाग",
+    "factorMinimum": "गुणा या भाग के लिए b कम से कम 4 रखें।",
     "sum": "अधिकतम योग या वह संख्या जिसमें से घटाना है",
     "product": "अधिकतम गुणनफल या भाज्य",
     "defaults": "डिफ़ॉल्ट",
@@ -846,6 +968,13 @@ const messages = {
     "again": "আবার খেলুন",
     "restart": "আবার শুরু করুন",
     "settings": "সেটিংস",
+    "practice": "অনুশীলন",
+    "minimum": "অন্তত একটি বেছে নিন",
+    "addition": "যোগ",
+    "subtraction": "বিয়োগ",
+    "multiplication": "গুণ",
+    "division": "ভাগ",
+    "factorMinimum": "গুণ বা ভাগের জন্য b কমপক্ষে 4 রাখুন।",
     "sum": "সর্বোচ্চ যোগফল বা বিয়োজ্য",
     "product": "সর্বোচ্চ গুণফল বা ভাজ্য",
     "defaults": "ডিফল্ট",
@@ -879,6 +1008,13 @@ const messages = {
     "again": "Main lagi",
     "restart": "Mulai ulang",
     "settings": "Pengaturan",
+    "practice": "Operasi hitung",
+    "minimum": "Pilih setidaknya satu",
+    "addition": "Penjumlahan",
+    "subtraction": "Pengurangan",
+    "multiplication": "Perkalian",
+    "division": "Pembagian",
+    "factorMinimum": "Untuk × atau ÷, atur b minimal 4.",
     "sum": "Jumlah atau bilangan yang dikurangi terbesar",
     "product": "Hasil kali atau bilangan yang dibagi terbesar",
     "defaults": "Bawaan",
@@ -912,6 +1048,13 @@ const messages = {
     "again": "Chơi lại",
     "restart": "Chơi từ đầu",
     "settings": "Cài đặt",
+    "practice": "Phép tính",
+    "minimum": "Chọn ít nhất một",
+    "addition": "Phép cộng",
+    "subtraction": "Phép trừ",
+    "multiplication": "Phép nhân",
+    "division": "Phép chia",
+    "factorMinimum": "Để tập nhân hoặc chia, hãy đặt b từ 4 trở lên.",
     "sum": "Tổng hoặc số bị trừ lớn nhất",
     "product": "Tích hoặc số bị chia lớn nhất",
     "defaults": "Mặc định",
@@ -945,6 +1088,13 @@ const messages = {
     "again": "เล่นอีกครั้ง",
     "restart": "เริ่มรอบใหม่",
     "settings": "การตั้งค่า",
+    "practice": "ฝึกคำนวณ",
+    "minimum": "เลือกอย่างน้อยหนึ่งอย่าง",
+    "addition": "การบวก",
+    "subtraction": "การลบ",
+    "multiplication": "การคูณ",
+    "division": "การหาร",
+    "factorMinimum": "หากต้องการฝึกคูณหรือหาร ให้ตั้งค่า b เป็น 4 ขึ้นไป",
     "sum": "ผลบวกหรือตัวตั้งของการลบสูงสุด",
     "product": "ผลคูณหรือตัวตั้งของการหารสูงสุด",
     "defaults": "ค่าเริ่มต้น",
@@ -976,7 +1126,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const defaults = { a: 100, b: 100, seconds: 120 };
+const defaults = { a: 100, b: 100, seconds: 120, operations: '+−×÷' };
 const validSeconds = n => Number.isInteger(n) && n >= 10 && n <= 600;
 const validLimit = n => Number.isInteger(n) && n >= 2 && n <= 9999;
 const integer = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
@@ -997,15 +1147,31 @@ function factors(limit) {
   return [x, integer(2, high)];
 }
 
-function question({a, b}, previous) {
-  // The smallest product or dividend with both factors above 1 is 4.
-  let op = ['+', '−', '×', '÷'][integer(0, b < 4 ? 1 : 3)];
-  const additive = op === '+' || op === '−';
-  const cap = additive ? a : b;
-  let left, right, answer;
-  for (let attempt = 0; attempt < 6; attempt++) {
+// A product or dividend with two non-unit factors is at least 4.
+function availableOperations({b, operations = defaults.operations}) {
+  return b < 4 ? operations.replace(/[×÷]/g, '') : operations;
+}
+
+function question(settings, previous) {
+  const {a,b} = settings;
+  const allowed = availableOperations(settings);
+  if (!allowed.length) throw RangeError('No playable operations');
+  let op = allowed[integer(0, allowed.length - 1)];
+  let left, right, answer, cap;
+  for (let attempt = 0; ; attempt++) {
+    // If retries fail, switch only to another selected operation.
+    const fallback = attempt === 6;
+    if (fallback && allowed.length > 1) op = allowed[(allowed.indexOf(op) + 1) % allowed.length];
+    const additive = op === '+' || op === '−';
+    cap = additive ? a : b;
     let x, y;
-    if (additive) {
+    if (fallback && allowed.length === 1) {
+      // Try a different pair. At a=2 or b=4–5 only one equation exists.
+      x = additive ? 1 : 2;
+      const smallest = additive ? 2 : 4;
+      const canVary = cap >= smallest + x;
+      y = canVary && Math.max(left, answer) === smallest ? x + 1 : x;
+    } else if (additive) {
       const sum = integer(2, a);
       x = integer(1, sum - 1);
       y = sum - x;
@@ -1014,12 +1180,7 @@ function question({a, b}, previous) {
     }
     const result = additive ? x + y : x * y;
     [left, right, answer] = op === '+' || op === '×' ? [x, y, result] : [result, x, y];
-    if (op !== previous?.op || left !== previous.left || right !== previous.right) break;
-    // With tiny limits, even a whole operation can have only one equation.
-    if (attempt === 5) {
-      op = {'+':'−', '−':'+', '×':'÷', '÷':'×'}[op];
-      [left, answer] = [answer, left];
-    }
+    if (fallback || op !== previous?.op || left !== previous.left || right !== previous.right) break;
   }
   // Include nearby values, place-value mistakes and adjacent multiples.
   const high = Math.max(4, cap);
@@ -1038,7 +1199,8 @@ class Round {
   constructor(limits, previous) {
     this.limits = {...limits};
     this.duration = (validSeconds(limits.seconds) ? limits.seconds : defaults.seconds) * 1000;
-    this.digits = String(Math.max(limits.a, limits.b)).length;
+    const allowed = availableOperations(limits);
+    this.digits = String(Math.max(/[+−]/.test(allowed) ? limits.a : 0, /[×÷]/.test(allowed) ? limits.b : 0)).length;
     this.current = question(this.limits, previous);
     this.correct = 0;
     this.errors = 0;
@@ -1064,7 +1226,7 @@ class Round {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { Round, question, defaults, validLimit, validSeconds };
+if (typeof module !== 'undefined') module.exports = { Round, question, defaults, validLimit, validSeconds, availableOperations };
 </script>
 <script>
 'use strict';
@@ -1112,8 +1274,13 @@ let limits = defaults;
 try {
   const saved = JSON.parse(localStorage.getItem(limitKey));
   if (validLimit(saved?.a) && validLimit(saved?.b)) {
-    // Earlier versions only saved the two arithmetic limits.
-    limits = {a:saved.a, b:saved.b, seconds:validSeconds(saved.seconds) ? saved.seconds : defaults.seconds};
+    // Older saves have no operation list. Keep their limits and timer.
+    const chosen = typeof saved.operations === 'string'
+      ? [...defaults.operations].filter(op => saved.operations.includes(op)).join('') : '';
+    limits = {
+      a:saved.a, b:saved.b, seconds:validSeconds(saved.seconds) ? saved.seconds : defaults.seconds,
+      operations:availableOperations({b:saved.b, operations:chosen}) ? chosen : defaults.operations
+    };
   }
 } catch {}
 
@@ -1212,39 +1379,62 @@ document.addEventListener('keydown', event => {
 });
 
 const fields = [el('seconds'), el('a'), el('b')];
+const boxes = [...el('operations').querySelectorAll('input')];
+const selected = () => boxes.filter(box => box.checked).map(box => box.value).join('');
+
+function numberValue(field) {
+  const value = field.value.trim().normalize('NFKC')
+    .replace(/[٠-٩۰-۹०-९০-৯๐-๙]/g, c => {
+      const zero = [...'٠۰०০๐'].find(z => c >= z && c.charCodeAt(0) - z.charCodeAt(0) <= 9);
+      return String(c.charCodeAt(0) - zero.charCodeAt(0));
+    });
+  return /^[0-9]{1,4}$/.test(value) ? Number(value) : NaN;
+}
+
+function syncChoices() {
+  const operations = selected();
+  // Keep the last checked box selected until another one is checked.
+  for (const box of boxes) box.disabled = box.checked && operations.length === 1;
+  const b = numberValue(el('b'));
+  el('factorMinimum').hidden = !(b < 4 && /[×÷]/.test(operations));
+  el('b').removeAttribute('aria-invalid');
+}
+for (const box of boxes) box.onchange = syncChoices;
+el('b').oninput = syncChoices;
+
 function fill(values) {
   for (const field of fields) {
     field.value = values[field.id];
     field.removeAttribute('aria-invalid');
   }
+  for (const box of boxes) box.checked = values.operations.includes(box.value);
+  syncChoices();
 }
 el('settings').onclick = () => {
   fill(limits);
   el('next').hidden = round.end === null || !round.remaining(Date.now());
   preferences.showModal();
+  preferences.scrollTop = 0;
 };
 el('reset').onclick = () => fill(defaults);
 el('limits').onsubmit = event => {
   event.preventDefault();
+  const updated = {operations:selected()};
+  if (!updated.operations) return boxes[0].focus();
   for (const field of fields) {
-    const value = field.value.trim().normalize('NFKC')
-      .replace(/[٠-٩۰-۹०-९০-৯๐-๙]/g, c => {
-        const zero = [...'٠۰०০๐'].find(z => c >= z && c.charCodeAt(0) - z.charCodeAt(0) <= 9);
-        return String(c.charCodeAt(0) - zero.charCodeAt(0));
-      });
+    const value = numberValue(field);
     const valid = field.id === 'seconds' ? validSeconds : validLimit;
-    if (!/^[0-9]{1,4}$/.test(value) || !valid(Number(value))) {
+    updated[field.id] = value;
+    if (!valid(value) || (field.id === 'b' && !availableOperations(updated))) {
       field.setAttribute('aria-invalid','true');
       field.select();
       field.focus();
       return;
     }
     field.removeAttribute('aria-invalid');
-    field.value = value;
   }
   preferences.close();
-  const updated = Object.fromEntries(fields.map(field => [field.id, Number(field.value)]));
-  if (fields.every(field => updated[field.id] === limits[field.id])) return;
+  if (Object.keys(updated).every(key => updated[key] === limits[key])) return;
   limits = updated;
   try { localStorage.setItem(limitKey, JSON.stringify(limits)); } catch {}
   if (round.end === null) ready();

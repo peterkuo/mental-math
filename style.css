@@ -152,14 +152,28 @@ footer { font-size:.9em; color:var(--quiet); border-top:1px solid var(--line); p
 #offline,#update,#reset { background:#e8f1e8; color:#265a42; width:100%; margin:.6em 0; text-decoration:none }
 #offline small { display:block }
 #updateStatus { color:var(--green) }
-#limits label { display:grid; align-items:center; grid-template-columns:1fr 6em; gap:1em; padding:14px 0; border-top:1px solid var(--line) }
+#limits > label { display:grid; align-items:center; grid-template-columns:1fr 6em; gap:1em; padding:14px 0; border-top:1px solid var(--line) }
 #limits b { display:block; font-size:1.2em; color:var(--green); margin-bottom:4px }
-input { width:100%; border:1px solid #b2bfb7; border-radius:12px; padding:10px 6px; font-size:22px; text-align:center; background:white }
+input[type=text] { width:100%; border:1px solid #b2bfb7; border-radius:12px; padding:10px 6px; font-size:22px; text-align:center; background:white }
 .range { color:var(--quiet); font-size:.9rem }
 #range { text-align:end; margin-top:0 }
 input[aria-invalid] { outline:2px solid #aa4329 }
 label:has([aria-invalid]) .range,
 #limits:has([aria-describedby="range"][aria-invalid]) #range { color:#aa4329; font-weight:bold }
+#operations { margin:0; padding:0 0 14px; border:0; min-width:0 }
+#operations legend { padding:0; margin:0 0 8px }
+#operations b { display:inline; margin-inline-end:6px }
+#operations > div { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(5px,1.6vw,10px) }
+#operations label {
+  display:flex; align-items:center; justify-content:center; gap:clamp(4px,1.3vw,8px);
+  min-height:48px; font-size:25px; font-weight:600; cursor:pointer; user-select:none;
+  touch-action:manipulation; color:var(--quiet); border:1px solid var(--line); border-radius:12px
+}
+#operations label:has(:checked) { color:var(--ink); background:#e8f1e8; border-color:#85af97 }
+#operations input { margin:0; width:18px; height:18px; accent-color:var(--green); cursor:pointer }
+#operations .sr-only { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+#factorMinimum { color:var(--quiet); font-size:.95rem }
+#limits:has(#b[aria-invalid]) #factorMinimum { color:#aa4329 }
 .actions { gap:12px; align-items:stretch }
 .actions button { flex:1; padding:12px 6px }
 #reset { margin:0 }

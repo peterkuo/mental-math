@@ -1,6 +1,6 @@
 'use strict';
 
-const defaults = { a: 100, b: 100, seconds: 120 };
+const defaults = { a: 100, b: 100, seconds: 120, operations: '+−×÷' };
 const validSeconds = n => Number.isInteger(n) && n >= 10 && n <= 600;
 const validLimit = n => Number.isInteger(n) && n >= 2 && n <= 9999;
 const integer = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
@@ -21,15 +21,31 @@ function factors(limit) {
   return [x, integer(2, high)];
 }
 
-function question({a, b}, previous) {
-  // The smallest product or dividend with both factors above 1 is 4.
-  let op = ['+', '−', '×', '÷'][integer(0, b < 4 ? 1 : 3)];
-  const additive = op === '+' || op === '−';
-  const cap = additive ? a : b;
-  let left, right, answer;
-  for (let attempt = 0; attempt < 6; attempt++) {
+// A product or dividend with two non-unit factors is at least 4.
+function availableOperations({b, operations = defaults.operations}) {
+  return b < 4 ? operations.replace(/[×÷]/g, '') : operations;
+}
+
+function question(settings, previous) {
+  const {a,b} = settings;
+  const allowed = availableOperations(settings);
+  if (!allowed.length) throw RangeError('No playable operations');
+  let op = allowed[integer(0, allowed.length - 1)];
+  let left, right, answer, cap;
+  for (let attempt = 0; ; attempt++) {
+    // If retries fail, switch only to another selected operation.
+    const fallback = attempt === 6;
+    if (fallback && allowed.length > 1) op = allowed[(allowed.indexOf(op) + 1) % allowed.length];
+    const additive = op === '+' || op === '−';
+    cap = additive ? a : b;
     let x, y;
-    if (additive) {
+    if (fallback && allowed.length === 1) {
+      // Try a different pair. At a=2 or b=4–5 only one equation exists.
+      x = additive ? 1 : 2;
+      const smallest = additive ? 2 : 4;
+      const canVary = cap >= smallest + x;
+      y = canVary && Math.max(left, answer) === smallest ? x + 1 : x;
+    } else if (additive) {
       const sum = integer(2, a);
       x = integer(1, sum - 1);
       y = sum - x;
@@ -38,12 +54,7 @@ function question({a, b}, previous) {
     }
     const result = additive ? x + y : x * y;
     [left, right, answer] = op === '+' || op === '×' ? [x, y, result] : [result, x, y];
-    if (op !== previous?.op || left !== previous.left || right !== previous.right) break;
-    // With tiny limits, even a whole operation can have only one equation.
-    if (attempt === 5) {
-      op = {'+':'−', '−':'+', '×':'÷', '÷':'×'}[op];
-      [left, answer] = [answer, left];
-    }
+    if (fallback || op !== previous?.op || left !== previous.left || right !== previous.right) break;
   }
   // Include nearby values, place-value mistakes and adjacent multiples.
   const high = Math.max(4, cap);
@@ -62,7 +73,8 @@ class Round {
   constructor(limits, previous) {
     this.limits = {...limits};
     this.duration = (validSeconds(limits.seconds) ? limits.seconds : defaults.seconds) * 1000;
-    this.digits = String(Math.max(limits.a, limits.b)).length;
+    const allowed = availableOperations(limits);
+    this.digits = String(Math.max(/[+−]/.test(allowed) ? limits.a : 0, /[×÷]/.test(allowed) ? limits.b : 0)).length;
     this.current = question(this.limits, previous);
     this.correct = 0;
     this.errors = 0;
@@ -88,4 +100,4 @@ class Round {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { Round, question, defaults, validLimit, validSeconds };
+if (typeof module !== 'undefined') module.exports = { Round, question, defaults, validLimit, validSeconds, availableOperations };

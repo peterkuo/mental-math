@@ -43,8 +43,13 @@ let limits = defaults;
 try {
   const saved = JSON.parse(localStorage.getItem(limitKey));
   if (validLimit(saved?.a) && validLimit(saved?.b)) {
-    // Earlier versions only saved the two arithmetic limits.
-    limits = {a:saved.a, b:saved.b, seconds:validSeconds(saved.seconds) ? saved.seconds : defaults.seconds};
+    // Older saves have no operation list. Keep their limits and timer.
+    const chosen = typeof saved.operations === 'string'
+      ? [...defaults.operations].filter(op => saved.operations.includes(op)).join('') : '';
+    limits = {
+      a:saved.a, b:saved.b, seconds:validSeconds(saved.seconds) ? saved.seconds : defaults.seconds,
+      operations:availableOperations({b:saved.b, operations:chosen}) ? chosen : defaults.operations
+    };
   }
 } catch {}
 
@@ -143,39 +148,62 @@ document.addEventListener('keydown', event => {
 });
 
 const fields = [el('seconds'), el('a'), el('b')];
+const boxes = [...el('operations').querySelectorAll('input')];
+const selected = () => boxes.filter(box => box.checked).map(box => box.value).join('');
+
+function numberValue(field) {
+  const value = field.value.trim().normalize('NFKC')
+    .replace(/[٠-٩۰-۹०-९০-৯๐-๙]/g, c => {
+      const zero = [...'٠۰०০๐'].find(z => c >= z && c.charCodeAt(0) - z.charCodeAt(0) <= 9);
+      return String(c.charCodeAt(0) - zero.charCodeAt(0));
+    });
+  return /^[0-9]{1,4}$/.test(value) ? Number(value) : NaN;
+}
+
+function syncChoices() {
+  const operations = selected();
+  // Keep the last checked box selected until another one is checked.
+  for (const box of boxes) box.disabled = box.checked && operations.length === 1;
+  const b = numberValue(el('b'));
+  el('factorMinimum').hidden = !(b < 4 && /[×÷]/.test(operations));
+  el('b').removeAttribute('aria-invalid');
+}
+for (const box of boxes) box.onchange = syncChoices;
+el('b').oninput = syncChoices;
+
 function fill(values) {
   for (const field of fields) {
     field.value = values[field.id];
     field.removeAttribute('aria-invalid');
   }
+  for (const box of boxes) box.checked = values.operations.includes(box.value);
+  syncChoices();
 }
 el('settings').onclick = () => {
   fill(limits);
   el('next').hidden = round.end === null || !round.remaining(Date.now());
   preferences.showModal();
+  preferences.scrollTop = 0;
 };
 el('reset').onclick = () => fill(defaults);
 el('limits').onsubmit = event => {
   event.preventDefault();
+  const updated = {operations:selected()};
+  if (!updated.operations) return boxes[0].focus();
   for (const field of fields) {
-    const value = field.value.trim().normalize('NFKC')
-      .replace(/[٠-٩۰-۹०-९০-৯๐-๙]/g, c => {
-        const zero = [...'٠۰०০๐'].find(z => c >= z && c.charCodeAt(0) - z.charCodeAt(0) <= 9);
-        return String(c.charCodeAt(0) - zero.charCodeAt(0));
-      });
+    const value = numberValue(field);
     const valid = field.id === 'seconds' ? validSeconds : validLimit;
-    if (!/^[0-9]{1,4}$/.test(value) || !valid(Number(value))) {
+    updated[field.id] = value;
+    if (!valid(value) || (field.id === 'b' && !availableOperations(updated))) {
       field.setAttribute('aria-invalid','true');
       field.select();
       field.focus();
       return;
     }
     field.removeAttribute('aria-invalid');
-    field.value = value;
   }
   preferences.close();
-  const updated = Object.fromEntries(fields.map(field => [field.id, Number(field.value)]));
-  if (fields.every(field => updated[field.id] === limits[field.id])) return;
+  if (Object.keys(updated).every(key => updated[key] === limits[key])) return;
   limits = updated;
   try { localStorage.setItem(limitKey, JSON.stringify(limits)); } catch {}
   if (round.end === null) ready();
