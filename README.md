@@ -8,6 +8,10 @@ Wrong answers are crossed out. Keep trying until you solve the problem. Each sol
 
 The operator stays in the center. The question text is sized for the longest number in your range and stays the same size as you play. In landscape on phones, the choices sit on either side of the problem so you can play with both thumbs.
 
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webMentalMath/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+
 ## Choose operations, time and range
 
 All four operations start checked. In **Settings**, choose any combination of **+ − × ÷**. At least one must stay selected. To switch from one operation to another, check the new one first. **Defaults** selects all four again. Choose **Save** to apply changes before a round or to the next round during play.
@@ -31,7 +35,7 @@ With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open
 
 For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app. Website caching requires a secure context such as HTTPS or localhost. Use the standalone file for offline play when testing over local network HTTP.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Use a language URL such as `?lang=ja` to override the selection for one visit. Only your language, chosen operations, round duration and number limits are saved locally, when storage is available. The game has no analytics and sends no scores or answers. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security. The standalone file works without network requests.
+Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Use a language URL such as `?lang=ja` to override the selection for one visit. Only your language, chosen operations, round duration and number limits are saved locally, when storage is available. The game sends no scores or answers. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security. The standalone file works without network requests.
 
 ## Development
 
