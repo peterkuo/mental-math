@@ -56,6 +56,45 @@ try {
 
 const keys = [...el('answers').children];
 const preferences = el('preferences');
+
+// A software keyboard can shrink the visible area without resizing the page.
+if (window.visualViewport) {
+  const view = window.visualViewport;
+  const panel = preferences;
+  let frame;
+  function fitPanel() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const raised = panel.open && view.scale === 1 && view.height < innerHeight - 1;
+      panel.classList.toggle('above-keyboard', raised);
+      if (!raised) {
+        panel.style.removeProperty('--visible-top');
+        panel.style.removeProperty('--visible-height');
+        return;
+      }
+      panel.style.setProperty('--visible-top', view.offsetTop + 'px');
+      panel.style.setProperty('--visible-height', view.height + 'px');
+      // Scroll only the dialog. Leave it free to scroll by hand afterwards.
+      const field = document.activeElement;
+      if (!panel.contains(field) || !field.matches('input')) return;
+      const bounds = panel.getBoundingClientRect();
+      const row = field.closest('label').getBoundingClientRect();
+      const area = row.height + 12 <= bounds.height ? row : field.getBoundingClientRect();
+      if (area.top < bounds.top + 6 || area.bottom > bounds.bottom - 6) {
+        // Leave room below the value for range hints and the Save button.
+        panel.scrollTop += area.top - bounds.top - Math.max(0, (bounds.height - area.height) / 2);
+      }
+    });
+  }
+  panel.addEventListener('focusin', fitPanel);
+  panel.addEventListener('submit', fitPanel);
+  panel.addEventListener('close', fitPanel);
+  view.addEventListener('resize', fitPanel);
+  view.addEventListener('scroll', () => {
+    if (panel.classList.contains('above-keyboard')) panel.style.setProperty('--visible-top', view.offsetTop + 'px');
+  });
+}
+
 let round, ticker, lastAdvance;
 function showQuestion() {
   const q = round.current;

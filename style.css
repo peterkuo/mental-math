@@ -143,6 +143,14 @@ dialog {
   box-shadow:0 14px 60px #243f3521; overflow-wrap:anywhere; overscroll-behavior:contain
 }
 dialog::backdrop { background:#23392e55 }
+#preferences.above-keyboard {
+  --edge: max(6px,env(safe-area-inset-top,0px));
+  top:calc(var(--visible-top) + var(--edge));
+  bottom:calc(100% - var(--visible-top) - var(--visible-height) + 6px);
+  max-height:calc(var(--visible-height) - var(--edge) - 6px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
 form[method=dialog] { justify-content:space-between; margin-bottom:10px }
 h2,h3 { margin:0; font-weight:650 }
 h3 { margin-top:1em; font-size:1em }
