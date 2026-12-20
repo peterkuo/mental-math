@@ -47,7 +47,7 @@ test('18 languages, complete labels and primary language fallback', () => {
 });
 
 test('automatic entry and all language URLs match the Pages sitemap', () => {
-  const root = 'https://peterkuo.github.io/webMentalMath/';
+  const root = 'https://peterkuo.github.io/mental-math/';
   const expected = ['x-default',...Object.keys(messages)].map(lang =>
     [lang,lang === 'x-default' ? root : root + '?lang=' + lang]);
   const alternates = [...read('index.html').matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)];
@@ -235,7 +235,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/webMentalMath/';
+  const entry = 'https://peterkuo.github.io/mental-math/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -260,13 +260,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/webMentalMath/');
-    assert.equal(u.searchParams.get('t'),'webMentalMath');
+    assert.equal(u.searchParams.get('p'),'/mental-math/');
+    assert.equal(u.searchParams.get('t'),'mental-math');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///webMentalMath/index.html','http://localhost/webMentalMath/',
-    'https://example.org/webMentalMath/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///mental-math/index.html','http://localhost/mental-math/',
+    'https://example.org/mental-math/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);

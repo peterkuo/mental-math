@@ -93,3 +93,7 @@ v003 重新產生離線 HTML，16 項測試通過。另從 2 至 9999 各抽 24 
 - 已登記共用 webApps.html，發布後刷新並比對本機和 GitHub Pages，同步 webApps 公開目錄的心算版號。私人位址只留本機清單。
 - 使用者確認公開 [peterkuo/webMentalMath](https://github.com/peterkuo/webMentalMath)，由 main 根目錄提供 [正式站](https://peterkuo.github.io/webMentalMath/)。已設定英文 About、Website 與 README，首頁依網址設定 canonical，hreflang 與 sitemap.xml 共 19 個入口。未啟用 GoatCounter 或 Search Console，未提交網站地圖。
 - 授權後從乾淨 main 執行 `node tools/publish.mjs`。核對本機 HEAD、遠端 main、Pages 部署提交、網站 version.js、畫面與離線檔，並刷新共用清單。
+
+## v014 · 直接更名
+
+- webMentalMath 移至 [mental-math](https://peterkuo.github.io/mental-math/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。

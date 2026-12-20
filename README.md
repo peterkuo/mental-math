@@ -1,6 +1,6 @@
-# webMentalMath
+# Mental math
 
-**[Play webMentalMath](https://peterkuo.github.io/webMentalMath/)** · [Standalone HTML](https://peterkuo.github.io/webMentalMath/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
+**[Play mental-math](https://peterkuo.github.io/mental-math/)** · [Standalone HTML](https://peterkuo.github.io/mental-math/offline.html) · [Browse all apps](https://peterkuo.github.io/apps/)
 
 A timed mental math game for iPhone, iPad, Android phones and tablets, and desktop browsers. Each question has four choices. Another choice always ends in the same digit as the correct answer. Tap one to start the clock, or use keys **1–4** from left to right across the top row, then the bottom row.
 
@@ -10,7 +10,7 @@ The operator stays in the center. The question text is sized for the longest num
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webMentalMath/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/mental-math/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Choose operations, time and range
 
