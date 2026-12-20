@@ -406,7 +406,7 @@ SOFTWARE.</pre></details>
     </form>
   </dialog>
 <script>
-const RELEASE = 'v012';
+const RELEASE = 'v013';
 </script>
 <script>
 'use strict';
@@ -1604,13 +1604,15 @@ if (window.visualViewport) {
     frame = requestAnimationFrame(() => {
       const raised = panel.open && view.scale === 1 && view.height < innerHeight - 1;
       panel.classList.toggle('above-keyboard', raised);
-      if (!raised) {
+      if (raised) {
+        panel.style.setProperty('--visible-top', view.offsetTop + 'px');
+        panel.style.setProperty('--visible-height', view.height + 'px');
+      } else {
         panel.style.removeProperty('--visible-top');
         panel.style.removeProperty('--visible-height');
-        return;
       }
-      panel.style.setProperty('--visible-top', view.offsetTop + 'px');
-      panel.style.setProperty('--visible-height', view.height + 'px');
+      // A resized layout viewport still needs the focused row in view.
+      if (!panel.open || view.scale !== 1) return;
       // Scroll only the dialog. Leave it free to scroll by hand afterwards.
       const field = document.activeElement;
       if (!panel.contains(field) || !field.matches('input')) return;
@@ -1626,6 +1628,7 @@ if (window.visualViewport) {
   panel.addEventListener('focusin', fitPanel);
   panel.addEventListener('submit', fitPanel);
   panel.addEventListener('close', fitPanel);
+  window.addEventListener('resize', fitPanel);
   view.addEventListener('resize', fitPanel);
   view.addEventListener('scroll', () => {
     if (panel.classList.contains('above-keyboard')) panel.style.setProperty('--visible-top', view.offsetTop + 'px');

@@ -11,6 +11,28 @@ import { offlineHTML } from './offline.mjs';
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
+test('resizing both viewports scrolls the focused setting inside the dialog', () => {
+  const view = Object.assign(new EventTarget(), {height:200,scale:1,offsetTop:0});
+  const window = Object.assign(new EventTarget(), {visualViewport:view});
+  const field = {matches:()=>true, closest:()=>field,
+    getBoundingClientRect:()=>({top:371,bottom:425,height:54})};
+  const preferences = Object.assign(new EventTarget(), {
+    open:true, scrollTop:0, contains:node=>node===field,
+    getBoundingClientRect:()=>({top:8,bottom:192,height:184}),
+    classList:{toggle:(_,raised)=>assert.equal(raised,false)}, style:{removeProperty(){}}
+  });
+  const source = read('app.js').match(/if \(window\.visualViewport\) \{[\s\S]*?\n\}/)[0];
+  const document = {activeElement:field};
+  runInNewContext(source,{window,preferences,document,innerHeight:200,
+    requestAnimationFrame:fn=>fn(),cancelAnimationFrame(){}});
+  window.dispatchEvent(new Event('resize'));
+  assert.ok(371-preferences.scrollTop>=8 && 425-preferences.scrollTop<=192);
+  document.activeElement=null;
+  preferences.scrollTop=0;
+  view.dispatchEvent(new Event('resize'));
+  assert.equal(preferences.scrollTop,0);
+});
+
 test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(Object.keys(messages).length,18);
   for (const [lang, t] of Object.entries(messages)) {
