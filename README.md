@@ -1,6 +1,6 @@
 # Mental math
 
-**[Play mental-math](https://peterkuo.github.io/mental-math/)** · [Standalone HTML](https://peterkuo.github.io/mental-math/offline.html) · [Browse all apps](https://peterkuo.github.io/apps/)
+**[Play mental-math](https://peterkuo.github.io/mental-math/)** · [Standalone HTML](https://peterkuo.github.io/mental-math/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
 
 A timed mental math game for iPhone, iPad, Android phones and tablets, and desktop browsers. Each question has four choices. Another choice always ends in the same digit as the correct answer. Tap one to start the clock, or use keys **1–4** from left to right across the top row, then the bottom row.
 
