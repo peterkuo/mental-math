@@ -74,11 +74,12 @@ test('Help distinguishes installed and browser updates from fixed offline files'
   const page = read('index.html');
   const file = read('offline.html');
   assert.match(page, /id="update".*data-text="checkUpdate"/);
-  assert.match(page, /id="offline"[\s\S]*data-text="updates"[\s\S]*data-text="fixedVersion"/);
+  assert.match(page, /id="update"[\s\S]*?data-text="browserUpdates"[\s\S]*?id="offline"[\s\S]*?data-text="downloadHelp"/);
   assert.match(file, /data-text="fixedVersion"/);
   assert.doesNotMatch(file, /data-text="updates"|serviceWorker|location\.reload|id="offline"|id="update"|\bfetch\(/);
   for (const t of Object.values(messages)) {
     for (const key of ['checking','latest','updated','updateFailed','checkUpdate']) assert.ok(t[key]?.trim());
+    assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
   assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
@@ -143,10 +144,11 @@ test('opening and worker replacement keep the installed release until a manual r
 test('only a click checks for updates and work in progress prevents a reload', async () => {
   for (const busy of [false,true]) {
     let checks = 0, reloads = 0;
+    const hint = {dataset:{text:"browserUpdates"}};
     const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
       trash:{disabled:!busy}, undo:{disabled:true}};
     const document = {documentElement:{lang:'en'}, visibilityState:'visible',
-      getElementById:id => elements[id], querySelector:q => q==='[data-text="updates"]' ? null : {open:true}};
+      getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : {open:true}};
     const active = {postMessage(message,[port]) {
       assert.equal(message,'check-and-update');
       checks++;
@@ -156,6 +158,8 @@ test('only a click checks for updates and work in progress prevents a reload', a
     runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', round:{end:busy ? 120000 : null},
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
+    assert.equal(hint.dataset.text,'updates');
+    assert.equal(hint.textContent,messages.en.updates);
     assert.equal(checks,0);
     await elements.update.onclick();
     assert.equal(checks,1);

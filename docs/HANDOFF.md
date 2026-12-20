@@ -1,5 +1,9 @@
 # webMentalMath 接手紀錄
 
+## v012 更新說明（R030）
+
+- 「？」把更新與下載說明各自放在對應操作旁。另存目前版本不會更新主畫面版。區網 HTTP 無 Service Worker 時不顯示手動更新指示。保留既有更新機制，依本輪授權提交及發布，手機實測待確認。
+
 ## v011 螢幕鍵盤修正
 
 - iPhone 使用者回報鍵盤擋住設定且無法上捲。模擬 390 × 844、可視高度 476px 時，原本 b 欄下緣超出 101px，視窗無剩餘捲動距離。設定視窗現在跟隨可視高度和頂部位移，必要時將焦點所在列捲到中間。
@@ -28,9 +32,9 @@
 - 修改 tools/directory-names.json 或圖示後執行 node tools/offline.mjs，同步更新 home-names.js、18 份安裝檔與單檔離線版。 sw.js 快取各語系安裝檔。
 - 本機共用清單已刷新。Edge 手機尺寸模擬驗證 Apple 名稱、瀏覽器解析的安裝檔、語言切換和斷網重開。另測 file:// 離線開啟。 iPhone、iPad 及 Android 的實機新增、圖示文字與啟動仍待驗證。既有圖示不保證自動改名。本次主畫面名稱更新列入 v006，沿用 https://peterkuo.github.io/webMentalMath/ 的 main 根目錄部署。
 
-## 手動更新與頂端檢查
+## 舊版手動更新與頂端檢查（歷史紀錄）
 
-本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。當時首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。
 
 Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
 
@@ -65,7 +69,7 @@ v003 重新產生離線 HTML，16 項測試通過。另從 2 至 9999 各抽 24 
 ## 程式和保存
 
 - game.js 管出題、計時邊界與計分。app.js 管介面、語言和輸入。localStorage 僅存 webMentalMath.language 及 webMentalMath.limits。舊設定保留 a、b，缺少 seconds 或秒數無效時採用 120 秒。開局時固定本局時長，倒數和進度條共用 round.duration（毫秒）。無儲存權限時可在本頁使用。遊戲狀態不跨重載。依裝置時鐘算剩餘時間，鎖屏、說明對話框或切換 App 繼續計時，改系統時間會影響倒數。
-- index.html、style.css、locales.js 為畫面與 18 語系。version.js 為共用版號。sw.js 以網站範圍分隔快取，site.js 只接受問號內手動更新。已開局或結算時不強制重載。區網 HTTP 預覽無法使用完整 Service Worker 功能。
+- index.html、style.css、locales.js 為畫面與 18 語系。version.js 為共用版號。sw.js 以網站範圍分隔快取，一般分頁開啟或重載時自動查版，安裝版由問號手動更新。已開局或結算時不強制重載。區網 HTTP 預覽無法使用完整 Service Worker 功能。
 - 從專案根目錄執行 `node tools/offline.mjs`、`node --test tools/verify.mjs`、`node tools/preview.mjs`，見 README。tools/icons.mjs 產生原創四則圖示。offline.html 和圖示需提交。授權見 RIGHTS.md。共用規則無新增偏好，保留 .webapp-kit 基線及備援文件。
 
 ## 驗收
