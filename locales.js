@@ -978,3 +978,26 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+// Keep the scorecard, native share and fallback controls in the same language.
+const resultKeys = ['share','saveCard','copy','copied','invite','target','mixed','cap'];
+for (const [code, labels] of Object.entries({
+  en:['Share score','Save image','Copy challenge link','Link copied','Your turn!','Can you beat {n}?','All operations','Max'],
+  'zh-TW':['分享成績','儲存圖片','複製挑戰連結','已複製連結','換你試試看！','朋友得了 {n} 分，換你試試看！','四則混合','上限'],
+  'zh-CN':['分享成绩','保存图片','复制挑战链接','已复制链接','换你试试看！','朋友得了 {n} 分，换你试试看！','四则混合','上限'],
+  ja:['結果をシェア','画像を保存','挑戦リンクをコピー','コピーしました','次はあなたの番！','友達の {n} 点を超えられる？','四則混合','上限'],
+  ko:['점수 공유','이미지 저장','도전 링크 복사','링크 복사됨','이제 도전해 보세요!','친구의 {n}점을 넘을 수 있나요?','사칙연산','최대'],
+  es:['Compartir resultado','Guardar imagen','Copiar enlace del reto','Enlace copiado','¡Tu turno!','¿Puedes superar {n}?','Cuatro operaciones','Máx.'],
+  pt:['Compartilhar resultado','Salvar imagem','Copiar link do desafio','Link copiado','Sua vez!','Consegue superar {n}?','Quatro operações','Máx.'],
+  fr:['Partager le score','Enregistrer l’image','Copier le lien du défi','Lien copié','À toi de jouer !','Peux-tu faire mieux que {n} ?','Quatre opérations','Max.'],
+  de:['Ergebnis teilen','Bild speichern','Link zur Aufgabe kopieren','Link kopiert','Du bist dran!','Schaffst du mehr als {n}?','Alle Rechenarten','Max.'],
+  it:['Condividi punteggio','Salva immagine','Copia link della sfida','Link copiato','Tocca a te!','Puoi superare {n}?','Quattro operazioni','Max'],
+  ru:['Поделиться результатом','Сохранить изображение','Скопировать ссылку на игру','Ссылка скопирована','Теперь твоя очередь!','Сможешь набрать больше {n}?','Все действия','Макс.'],
+  tr:['Puanı paylaş','Görseli kaydet','Meydan okuma bağlantısını kopyala','Bağlantı kopyalandı','Sıra sende!','{n} puanı geçebilir misin?','Dört işlem','En çok'],
+  ar:['مشاركة النتيجة','حفظ الصورة','نسخ رابط التحدي','تم نسخ الرابط','دورك الآن!','هل يمكنك تجاوز {n}؟','العمليات الأربع','الحد الأقصى'],
+  hi:['स्कोर साझा करें','चित्र सहेजें','चुनौती का लिंक कॉपी करें','लिंक कॉपी हुआ','अब आपकी बारी!','क्या आप {n} से ज़्यादा अंक ला सकते हैं?','चारों संक्रियाएँ','अधिकतम'],
+  bn:['স্কোর শেয়ার করুন','ছবি সংরক্ষণ করুন','চ্যালেঞ্জের লিঙ্ক কপি করুন','লিঙ্ক কপি হয়েছে','এবার আপনার পালা!','আপনি কি {n} ছাড়াতে পারবেন?','চারটি প্রক্রিয়া','সর্বোচ্চ'],
+  id:['Bagikan skor','Simpan gambar','Salin tautan tantangan','Tautan disalin','Giliranmu!','Bisa melampaui {n}?','Empat operasi','Maks.'],
+  vi:['Chia sẻ điểm','Lưu ảnh','Sao chép liên kết thử thách','Đã sao chép liên kết','Đến lượt bạn!','Bạn có thể vượt {n} điểm không?','Bốn phép tính','Tối đa'],
+  th:['แชร์คะแนน','บันทึกรูปภาพ','คัดลอกลิงก์ท้าทาย','คัดลอกลิงก์แล้ว','ตาคุณแล้ว!','ทำได้มากกว่า {n} คะแนนไหม','ทั้งสี่วิธี','สูงสุด']
+})) resultKeys.forEach((key,i) => { messages[code][key] = labels[i]; });

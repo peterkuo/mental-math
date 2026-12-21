@@ -8,6 +8,14 @@ Wrong answers are crossed out. Keep trying until you solve the problem. Each sol
 
 The operator stays in the center. The question text is sized for the longest number in your range and stays the same size as you play. In landscape on phones, the choices sit on either side of the problem so you can play with both thumbs.
 
+## Share your score
+
+When time runs out, the result shows your score, solved problems, wrong choices and the settings used in that round. **Share score** prepares a 1080 × 1350 PNG with the local finish date and opens the system share sheet where supported. The invitation and challenge link travel separately from the image. If a receiving app drops the link, use **Copy challenge link**. Browsers without file sharing offer **Save image** and **Copy challenge link**.
+
+Opening a challenge uses the same time, operations and limits with fresh random questions. Your first answer starts the timer. A normal visit keeps your previous preferences unless you explicitly change and save settings. Scores are informal and can be edited in the link.
+
+The link uses a fragment such as `#seconds=120&ops=asmd&a=100&b=100&score=58`. The letters stand for addition, subtraction, multiplication and division in that order. Unused limits are omitted. Invalid links fall back to your usual settings. Anyone with the link can see the score and settings.
+
 ## Page views
 
 On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/mental-math/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
@@ -35,7 +43,7 @@ With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open
 
 For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app. Website caching requires a secure context such as HTTPS or localhost. Use the standalone file for offline play when testing over local network HTTP.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Use a language URL such as `?lang=ja` to override the selection for one visit. Only your language, chosen operations, round duration and number limits are saved locally, when storage is available. The game sends no scores or answers. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security. The standalone file works without network requests.
+Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Use a language URL such as `?lang=ja` to override the selection for one visit. Only your language, chosen operations, round duration and number limits are saved locally, when storage is available. The game generates scorecards locally and does not upload scores or answers. Sharing is optional. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security. The standalone file works without network requests.
 
 ## Development
 

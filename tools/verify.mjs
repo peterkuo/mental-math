@@ -11,6 +11,56 @@ import { offlineHTML } from './offline.mjs';
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
+const {challengeLink,readChallenge,resultText} = runInNewContext(
+  read('game.js') + '\n' + read('results.js') + '\n({challengeLink,readChallenge,resultText})',
+  {URLSearchParams,messages});
+
+test('challenge links restore all 15 operation sets and omit unused settings', () => {
+  for (let mask=1; mask<=15; mask++) {
+    const operations = [...'+−×÷'].filter((_,i)=>mask & (1<<i)).join('');
+    const limits = {seconds:mask%2 ? 10 : 600,a:9999,b:144,operations};
+    const link = new URL(challengeLink({limits,score:-3}));
+    assert.equal(link.origin+link.pathname,'https://peterkuo.github.io/mental-math/');
+    assert.equal(link.search,'');
+    assert.equal(link.hash.includes('&a='),!!(mask & 3));
+    assert.equal(link.hash.includes('&b='),!!(mask & 12));
+    const restored = readChallenge(link.hash);
+    assert.equal(restored.score,-3);
+    assert.equal(restored.limits.seconds,limits.seconds);
+    assert.equal(restored.limits.operations,operations);
+    assert.equal(challengeLink(restored),link.href);
+  }
+});
+
+test('invalid or ambiguous challenges fall back to local preferences', () => {
+  const good = '#seconds=120&ops=asmd&a=100&b=100&score=0';
+  assert.equal(readChallenge(good).score,0);
+  for (const hash of ['',good+'&score=3',good+'&name=x',good.slice(0,-1),
+    ...['9','601','1e2','12.5'].map(n=>good.replace('120',n)),
+    ...['','aa','z','<b>'].map(s=>good.replace('asmd',s)),
+    good.replace('a=100','a=1'),good.replace('b=100','b=3'),good+'5',good+'x']) {
+    assert.equal(readChallenge(hash),null,hash);
+  }
+});
+
+test('one localized summary reflects the effective round including negative scores', () => {
+  const round = {limits:{a:40,b:3,seconds:61,operations:'+−×÷'},correct:1,errors:3,score:-2};
+  const summary = resultText(round,'zh-TW');
+  assert.equal(summary.score,'−2');
+  assert.equal(summary.mistakes,'選錯 3 次');
+  assert.equal(summary.solved,'答對 1 題');
+  assert.equal(summary.ranges.join(''),'加減上限 40');
+  assert.doesNotMatch(summary.mode,/四則|×/);
+  assert.match(challengeLink(round),/#seconds=61&ops=as&a=40&score=-2$/);
+  for (const code of Object.keys(messages)) {
+    for (const operations of ['+', '×', '+÷', '+−×÷']) {
+      const data = resultText({...round,limits:{...round.limits,b:144,operations}},code);
+      assert.doesNotMatch(JSON.stringify(data),/undefined|NaN/);
+      assert.equal(data.ranges.length,operations.length===1 ? 1 : 2);
+    }
+  }
+});
+
 test('resizing both viewports scrolls the focused setting inside the dialog', () => {
   const view = Object.assign(new EventTarget(), {height:200,scale:1,offsetTop:0});
   const window = Object.assign(new EventTarget(), {visualViewport:view});
@@ -54,7 +104,9 @@ test('automatic entry and all language URLs match the Pages sitemap', () => {
   const locations = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
   assert.deepEqual(alternates.map(m => m.slice(1)),expected);
   assert.deepEqual(locations.map(m => m[1]),expected.map(pair => pair[1]));
-  assert.ok(!read('offline.html').includes(root));
+  // The offline game builds a public challenge link on demand, without loading a URL.
+  assert.equal(read('offline.html').split(root).length,2);
+  assert.ok(read('offline.html').includes("const challengeRoot = '" + root + "';"));
 });
 
 test('one portable file with same version and full license', () => {

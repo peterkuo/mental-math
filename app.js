@@ -15,12 +15,17 @@ function translate() {
   const t = messages[code];
   document.documentElement.lang = code;
   updateInstallName(code);
+  el('brandName').textContent = homeNames[code];
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','settings','close']) el(id).setAttribute('aria-label',t[id]);
   el('cancel').setAttribute('aria-label', t.close);
+  el('dismiss').setAttribute('aria-label', t.close);
+  el('manualLink').setAttribute('aria-label', t.copy);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  if (completed) showResult();
+  else if (challenge && round?.end === null) showTarget();
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -37,7 +42,6 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
-translate();
 
 const limitKey = 'webMentalMath.limits';
 let limits = defaults;
@@ -98,7 +102,95 @@ if (window.visualViewport) {
   });
 }
 
-let round, ticker, lastAdvance;
+let round, ticker, lastAdvance, completed, card;
+let challenge = readChallenge(location.hash);
+if (challenge) limits = challenge.limits;
+const options = el('shareOptions');
+const labels = () => messages[document.documentElement.lang];
+
+function showTarget() {
+  el('hint').textContent = labels().target.replace('{n}', '\u2066' + challenge.score + '\u2069');
+}
+
+function clearCard() {
+  if (card?.image) URL.revokeObjectURL(card.image);
+  card = null;
+  el('cardPreview').removeAttribute('src');
+  el('saveCard').removeAttribute('href');
+  el('manualLink').hidden = el('copy').hidden = true;
+  el('manualLink').value = '';
+}
+
+function showResult() {
+  clearCard();
+  const result = resultText(round, document.documentElement.lang);
+  for (const id of ['score','solved','mistakes','mode']) el(id).textContent = result[id];
+  el('score').style.setProperty('--places',result.score.length);
+  el('ranges').replaceChildren(...result.ranges.map(text => {
+    const span = document.createElement('span');
+    span.textContent = text;
+    return span;
+  }));
+  el('result').hidden = false;
+  el('copy').textContent = el('copyLink').textContent = labels().copy;
+  const current = card = {url:challengeLink(round)};
+  el('share').disabled = true;
+  // Encode before the tap so the native share sheet opens within user activation.
+  function prepared(blob) {
+    if (card !== current) return;
+    if (blob) {
+      current.image = URL.createObjectURL(blob);
+      current.name = 'mental-math-' + completed + '.png';
+      current.blob = blob;
+    }
+    el('share').disabled = false;
+  }
+  try {
+    scoreCanvas(result,completed).toBlob(prepared,'image/png');
+  } catch { prepared(null); }
+}
+
+function shareOptions() {
+  el('cardPreview').hidden = el('saveCard').hidden = !card.image;
+  if (card.image) {
+    el('cardPreview').setAttribute('src',card.image);
+    el('saveCard').setAttribute('href',card.image);
+    el('saveCard').download = card.name;
+  }
+  if (!options.open) options.showModal();
+}
+
+el('share').onclick = async () => {
+  const current = card;
+  if (!current?.blob || !navigator.share || !navigator.canShare) return shareOptions();
+  try {
+    const file = new File([current.blob],current.name,{type:'image/png'});
+    const payload = {files:[file],text:labels().invite,url:current.url};
+    if (!navigator.canShare(payload)) return shareOptions();
+    await navigator.share(payload);
+    // Some destinations silently drop the text or link from a file share.
+    if (card === current) el('copy').hidden = false;
+  } catch (error) {
+    if (card === current && error.name !== 'AbortError') shareOptions();
+  }
+};
+
+el('copyLink').onclick = el('copy').onclick = async event => {
+  const current = card;
+  const button = event.currentTarget;
+  try {
+    await navigator.clipboard.writeText(current.url);
+    if (current === card) button.textContent = labels().copied;
+  } catch {
+    if (current !== card) return;
+    shareOptions();
+    const field = el('manualLink');
+    field.value = current.url;
+    field.hidden = false;
+    field.focus();
+    field.select();
+  }
+};
 function showQuestion() {
   const q = round.current;
   el('left').textContent = q.left;
@@ -128,23 +220,32 @@ function tick() {
   if (ms > 0 || !el('result').hidden) return;
   clearInterval(ticker);
   document.body.className = 'done';
-  el('answers').hidden = el('prompt').hidden = true;
-  el('again').hidden = el('result').hidden = false;
-  el('score').textContent = round.score;
-  el('calculation').textContent = round.correct + ' − ' + round.errors + ' = ' + round.score;
-  if (!dialog.open && !preferences.open) el('again').focus({preventScroll:true});
+  el('answers').hidden = true;
+  // Let the last answer tap finish before enabling another round or a share.
+  el('result').inert = true;
+  setTimeout(() => {
+    el('result').inert = false;
+    if (!dialog.open && !preferences.open && !el('result').hidden && document.activeElement === document.body)
+      el('again').focus({preventScroll:true});
+  },350);
+  const end = new Date(round.end);
+  completed = [end.getFullYear(),end.getMonth()+1,end.getDate()].map(n => String(n).padStart(2,'0')).join('.');
+  showResult();
 }
 
 function ready() {
   clearInterval(ticker);
+  completed = null;
+  clearCard();
   round = new Round(limits, round?.current);
   el('prompt').style.setProperty('--digits', round.digits);
   lastAdvance = -Infinity;
   document.body.className = 'ready';
   el('hint').dataset.text = 'start';
-  el('hint').textContent = messages[document.documentElement.lang].start;
-  el('answers').hidden = el('prompt').hidden = false;
-  el('again').hidden = el('result').hidden = true;
+  if (challenge) showTarget();
+  else el('hint').textContent = labels().start;
+  el('answers').hidden = false;
+  el('result').hidden = true;
   el('time').classList.toggle('ten-minutes', round.duration >= 600000);
   displayTime(round.duration);
   stats();
@@ -247,8 +348,13 @@ el('limits').onsubmit = event => {
   }
   preferences.close();
   if (Object.keys(updated).every(key => updated[key] === limits[key])) return;
+  if (challenge) {
+    challenge = null;
+    if (location.protocol !== 'file:') history.replaceState(null,'',location.pathname + location.search);
+  }
   limits = updated;
   try { localStorage.setItem(limitKey, JSON.stringify(limits)); } catch {}
   if (round.end === null) ready();
 };
+translate();
 ready();

@@ -2,7 +2,7 @@
 const prefix = 'webapp:' + self.registration.scope + ':';
 const installed = prefix + 'manual';
 const files = [
-  './', './index.html', './style.css', './game.js', './app.js', './manifest.webmanifest', './home-names.js',
+  './', './index.html', './style.css', './game.js', './results.js', './app.js', './manifest.webmanifest', './home-names.js',
   './manifest-zh-TW.webmanifest', './manifest-zh-CN.webmanifest', './manifest-ja.webmanifest',
   './manifest-ko.webmanifest', './manifest-es.webmanifest', './manifest-pt.webmanifest',
   './manifest-fr.webmanifest', './manifest-de.webmanifest', './manifest-it.webmanifest',

@@ -37,6 +37,7 @@
   <script defer src="./locales.js"></script>
   <script defer src="./home-names.js"></script>
   <script defer src="./game.js"></script>
+  <script defer src="./results.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -52,7 +53,7 @@
           <path d="M7 12h10m-5-5v10m11-5h10M8.5 24.5l7 7m-7 0 7-7M23 28h10" stroke="#fffdf5" stroke-width="2.6"/>
           <path d="M28 23.5h.01M28 32.5h.01" stroke="#fffdf5" stroke-width="3.1"/>
         </svg>
-        webMentalMath <small id="version"></small>
+        <span id="brandName" dir="auto">Mental math</span><small id="version"></small>
       </div>
       <label class="icon">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
@@ -85,17 +86,11 @@
         <div id="prompt" dir="ltr" aria-live="polite" aria-atomic="true">
           <span id="left"></span> <span id="operator"></span> <span id="right"></span>
         </div>
-        <div id="result" hidden role="status">
-          <span data-text="score">Final score</span>
-          <strong id="score" dir="ltr"></strong>
-          <span id="calculation" dir="ltr"></span>
-        </div>
       </div>
       <div class="controls">
         <div id="answers" dir="ltr">
           <button></button><button></button><button></button><button></button>
         </div>
-        <button id="again" class="primary" data-text="again" hidden>Play again</button>
       </div>
       <div class="note" role="status">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a5 5 0 1 1 8-4M9 13V7a1.6 1.6 0 0 1 3.2 0v4l1-1a1.8 1.8 0 0 1 2.3 1.3q2-1 3 1.5 2.7-.6 2.5 2.4l-1.2 5.2Q19.5 22 18 22h-7q-1.3 0-2.8-1.9L4 15a1.7 1.7 0 0 1 2.5-2.3L9 15z"/></svg>
@@ -106,6 +101,28 @@
         <span data-text="restart">Restart round</span>
       </button>
     </div>
+    <section id="result" hidden aria-labelledby="scoreTitle">
+      <div class="report" role="status" aria-atomic="true">
+        <span id="scoreTitle" data-text="score">Final score</span>
+        <strong id="score" dir="ltr"></strong>
+        <div class="counts">
+          <span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 12.4l4.1 4.1 8.3-9"/></svg><span id="solved"></span></span>
+          <span><svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg><span id="mistakes"></span></span>
+        </div>
+        <div class="difficulty">
+          <strong id="mode"></strong>
+          <div id="ranges"></div>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button id="again" class="primary" data-text="again">Play again</button>
+        <button id="share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>
+          <span data-text="share">Share score</span>
+        </button>
+        <button id="copy" data-text="copy" hidden>Copy challenge link</button>
+      </div>
+    </section>
   </main>
   <dialog id="guideDialog" aria-labelledby="guide">
     <form method="dialog">
@@ -172,6 +189,16 @@
         <button class="primary" data-text="save">Save</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="shareOptions" aria-labelledby="shareTitle">
+    <form method="dialog">
+      <h2 id="shareTitle" data-text="share">Share score</h2>
+      <button class="icon" id="dismiss" aria-label="Close">×</button>
+    </form>
+    <img id="cardPreview" width="1080" height="1350" alt="">
+    <a id="saveCard" class="primary" data-text="saveCard" download>Save image</a>
+    <button id="copyLink" data-text="copy">Copy challenge link</button>
+    <input id="manualLink" type="text" readonly dir="ltr" hidden>
   </dialog>
 </body>
 </html>

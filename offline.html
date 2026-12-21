@@ -52,7 +52,9 @@ header,.brand,.icon,.stat,.clock,.note,.actions,form[method=dialog] {
   display:flex; align-items:center
 }
 header { width:min(100%,820px); margin:0 auto; gap:4px }
-.brand { margin-inline-end:auto; gap:10px; font-size:21px; font-weight:700; letter-spacing:-.75px }
+.brand { margin-inline-end:auto; min-width:0; gap:10px; font-size:21px; font-weight:700; letter-spacing:-.4px }
+#brandName { line-height:1.15; overflow-wrap:anywhere }
+header .icon { flex-shrink:0 }
 .brand svg:first-child { width:36px; height:36px }
 #version { align-self:center; letter-spacing:0; font-size:13px; color:var(--quiet); font-weight:500 }
 .icon { position:relative; justify-content:center; width:44px; height:44px; border-radius:50%; color:#465e54; font-size:30px }
@@ -134,21 +136,54 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
 }
 #restart svg { width:20px; height:20px }
 #restart:active { background:#d3e4d7 }
-.done #restart { visibility:hidden }
 .note svg:first-child { width:21px; height:21px }
 body:not(.ready) .note svg { display:none }
-.done .note { visibility:hidden }
 .playing .note { animation:fade 1s ease-out 6s forwards }
 @keyframes fade { to { opacity:0 } }
-#result { position:relative; text-align:center; line-height:1.2; font-size:min(5cqw,9cqh) }
-#score { display:block; font-size:min(18cqw,40cqh); font-weight:650 }
-#calculation { color:#416452; font-size:.85em }
+.done .game { display:none }
+#result {
+  flex:1; width:min(100%,540px); max-height:900px; margin-inline:auto;
+  display:flex; flex-direction:column; align-items:center; justify-content:safe center;
+  gap:clamp(18px,5svh,48px); text-align:center; container-type:inline-size;
+  padding-block:12px clamp(12px,8svh,76px); line-height:1.35;
+}
+.report { width:100%; font-size:clamp(16px,5cqw,22px) }
+#scoreTitle { font-weight:550; color:var(--quiet) }
+#score {
+  display:block; font-weight:700; line-height:1.12; margin-block:.05em .13em;
+  font-size:min(168px,16svh,32cqw,145cqw / var(--places)); letter-spacing:-.045em;
+}
+.counts,.counts > span,#share {
+  display:flex; align-items:center; justify-content:center; gap:.4em;
+}
+.counts { flex-wrap:wrap; gap:6px 7cqw; font-weight:600 }
+.counts svg { width:1.22em; height:1.22em; stroke-width:2.6; color:white; border-radius:50% }
+.difficulty {
+  width:min(100%,390px); margin:clamp(14px,3svh,32px) auto 0;
+  padding-top:clamp(14px,3svh,32px); border-top:1px solid var(--line);
+}
+#mode { font-weight:650 }
+#ranges {
+  display:flex; justify-content:center; flex-wrap:wrap; gap:4px 1.3em;
+  margin-top:7px; color:var(--quiet); font-size:.94em;
+}
+.result-actions { display:grid; justify-items:center; gap:10px; width:min(100%,340px) }
+#share,#copy,#copyLink {
+  color:var(--green); min-height:46px; font-size:17px; font-weight:600;
+  padding:8px 14px; border-radius:12px;
+}
+#copy { font-size:15px; margin-top:-10px }
+#share:active,#copy:active,#copyLink:active { background:#e7eee5 }
+#shareOptions { text-align:center }
+#cardPreview { display:block; width:min(100%,38svh); height:auto; margin:8px auto 16px; border-radius:14px }
+#saveCard { text-decoration:none; margin-bottom:6px }
+#manualLink { font-size:16px; direction:ltr }
 .primary,#reset,#update,#offline {
   display:block; border-radius:15px; padding:14px 20px; font-weight:600;
   text-align:center; min-height:48px; overflow-wrap:anywhere
 }
 .primary { color:white; background:var(--green) }
-#again { width:min(100%,340px); font-size:21px; padding:20px; box-shadow:0 4px #23563f }
+#again { width:100%; font-size:21px; padding:16px; box-shadow:0 4px #23563f }
 .primary:active { transform:translateY(2px) }
 dialog {
   width:min(440px,92vw); max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -218,6 +253,9 @@ label:has([aria-invalid]) .range,
   header .icon svg { width:22px; height:22px }
 }
 @media (max-height:620px) {
+  #result { padding-block:10px; gap:16px }
+  .result-actions { gap:6px }
+  #again { padding:12px }
   .game { padding-top:8px; row-gap:6px }
   main { padding-bottom:calc(env(safe-area-inset-bottom) + 4px) }
   .note { font-size:13px }
@@ -246,8 +284,13 @@ label:has([aria-invalid]) .range,
   .stat { font-size:14px }
   .note { font-size:14px; padding-inline:6px }
   #restart { font-size:14px; padding:5px 10px }
-  .done .scene { justify-self:start; width:48% }
-  .done .controls { justify-self:end; width:48% }
+  #result { flex-direction:row; width:min(100%,960px); gap:5%; padding-block:6px }
+  .report { width:54%; font-size:clamp(14px,4.6svh,20px) }
+  #score { font-size:min(22svh,100px,74cqw / var(--places)); margin-block:0 .07em }
+  .counts { column-gap:3cqw }
+  .difficulty { margin-top:2svh; padding-top:2svh }
+  #ranges { margin-top:3px; column-gap:.8em }
+  .result-actions { width:41% }
   #again { font-size:18px; padding:12px }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -284,7 +327,7 @@ label:has([aria-invalid]) .range,
           <path d="M7 12h10m-5-5v10m11-5h10M8.5 24.5l7 7m-7 0 7-7M23 28h10" stroke="#fffdf5" stroke-width="2.6"/>
           <path d="M28 23.5h.01M28 32.5h.01" stroke="#fffdf5" stroke-width="3.1"/>
         </svg>
-        webMentalMath <small id="version"></small>
+        <span id="brandName" dir="auto">Mental math</span><small id="version"></small>
       </div>
       <label class="icon">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
@@ -317,17 +360,11 @@ label:has([aria-invalid]) .range,
         <div id="prompt" dir="ltr" aria-live="polite" aria-atomic="true">
           <span id="left"></span> <span id="operator"></span> <span id="right"></span>
         </div>
-        <div id="result" hidden role="status">
-          <span data-text="score">Final score</span>
-          <strong id="score" dir="ltr"></strong>
-          <span id="calculation" dir="ltr"></span>
-        </div>
       </div>
       <div class="controls">
         <div id="answers" dir="ltr">
           <button></button><button></button><button></button><button></button>
         </div>
-        <button id="again" class="primary" data-text="again" hidden>Play again</button>
       </div>
       <div class="note" role="status">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a5 5 0 1 1 8-4M9 13V7a1.6 1.6 0 0 1 3.2 0v4l1-1a1.8 1.8 0 0 1 2.3 1.3q2-1 3 1.5 2.7-.6 2.5 2.4l-1.2 5.2Q19.5 22 18 22h-7q-1.3 0-2.8-1.9L4 15a1.7 1.7 0 0 1 2.5-2.3L9 15z"/></svg>
@@ -338,6 +375,28 @@ label:has([aria-invalid]) .range,
         <span data-text="restart">Restart round</span>
       </button>
     </div>
+    <section id="result" hidden aria-labelledby="scoreTitle">
+      <div class="report" role="status" aria-atomic="true">
+        <span id="scoreTitle" data-text="score">Final score</span>
+        <strong id="score" dir="ltr"></strong>
+        <div class="counts">
+          <span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 12.4l4.1 4.1 8.3-9"/></svg><span id="solved"></span></span>
+          <span><svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg><span id="mistakes"></span></span>
+        </div>
+        <div class="difficulty">
+          <strong id="mode"></strong>
+          <div id="ranges"></div>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button id="again" class="primary" data-text="again">Play again</button>
+        <button id="share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>
+          <span data-text="share">Share score</span>
+        </button>
+        <button id="copy" data-text="copy" hidden>Copy challenge link</button>
+      </div>
+    </section>
   </main>
   <dialog id="guideDialog" aria-labelledby="guide">
     <form method="dialog">
@@ -405,8 +464,18 @@ SOFTWARE.</pre></details>
       </div>
     </form>
   </dialog>
+  <dialog id="shareOptions" aria-labelledby="shareTitle">
+    <form method="dialog">
+      <h2 id="shareTitle" data-text="share">Share score</h2>
+      <button class="icon" id="dismiss" aria-label="Close">×</button>
+    </form>
+    <img id="cardPreview" width="1080" height="1350" alt="">
+    <a id="saveCard" class="primary" data-text="saveCard" download>Save image</a>
+    <button id="copyLink" data-text="copy">Copy challenge link</button>
+    <input id="manualLink" type="text" readonly dir="ltr" hidden>
+  </dialog>
 <script>
-const RELEASE = 'v015';
+const RELEASE = 'v016';
 </script>
 <script>
 'use strict';
@@ -1389,6 +1458,29 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+// Keep the scorecard, native share and fallback controls in the same language.
+const resultKeys = ['share','saveCard','copy','copied','invite','target','mixed','cap'];
+for (const [code, labels] of Object.entries({
+  en:['Share score','Save image','Copy challenge link','Link copied','Your turn!','Can you beat {n}?','All operations','Max'],
+  'zh-TW':['分享成績','儲存圖片','複製挑戰連結','已複製連結','換你試試看！','朋友得了 {n} 分，換你試試看！','四則混合','上限'],
+  'zh-CN':['分享成绩','保存图片','复制挑战链接','已复制链接','换你试试看！','朋友得了 {n} 分，换你试试看！','四则混合','上限'],
+  ja:['結果をシェア','画像を保存','挑戦リンクをコピー','コピーしました','次はあなたの番！','友達の {n} 点を超えられる？','四則混合','上限'],
+  ko:['점수 공유','이미지 저장','도전 링크 복사','링크 복사됨','이제 도전해 보세요!','친구의 {n}점을 넘을 수 있나요?','사칙연산','최대'],
+  es:['Compartir resultado','Guardar imagen','Copiar enlace del reto','Enlace copiado','¡Tu turno!','¿Puedes superar {n}?','Cuatro operaciones','Máx.'],
+  pt:['Compartilhar resultado','Salvar imagem','Copiar link do desafio','Link copiado','Sua vez!','Consegue superar {n}?','Quatro operações','Máx.'],
+  fr:['Partager le score','Enregistrer l’image','Copier le lien du défi','Lien copié','À toi de jouer !','Peux-tu faire mieux que {n} ?','Quatre opérations','Max.'],
+  de:['Ergebnis teilen','Bild speichern','Link zur Aufgabe kopieren','Link kopiert','Du bist dran!','Schaffst du mehr als {n}?','Alle Rechenarten','Max.'],
+  it:['Condividi punteggio','Salva immagine','Copia link della sfida','Link copiato','Tocca a te!','Puoi superare {n}?','Quattro operazioni','Max'],
+  ru:['Поделиться результатом','Сохранить изображение','Скопировать ссылку на игру','Ссылка скопирована','Теперь твоя очередь!','Сможешь набрать больше {n}?','Все действия','Макс.'],
+  tr:['Puanı paylaş','Görseli kaydet','Meydan okuma bağlantısını kopyala','Bağlantı kopyalandı','Sıra sende!','{n} puanı geçebilir misin?','Dört işlem','En çok'],
+  ar:['مشاركة النتيجة','حفظ الصورة','نسخ رابط التحدي','تم نسخ الرابط','دورك الآن!','هل يمكنك تجاوز {n}؟','العمليات الأربع','الحد الأقصى'],
+  hi:['स्कोर साझा करें','चित्र सहेजें','चुनौती का लिंक कॉपी करें','लिंक कॉपी हुआ','अब आपकी बारी!','क्या आप {n} से ज़्यादा अंक ला सकते हैं?','चारों संक्रियाएँ','अधिकतम'],
+  bn:['স্কোর শেয়ার করুন','ছবি সংরক্ষণ করুন','চ্যালেঞ্জের লিঙ্ক কপি করুন','লিঙ্ক কপি হয়েছে','এবার আপনার পালা!','আপনি কি {n} ছাড়াতে পারবেন?','চারটি প্রক্রিয়া','সর্বোচ্চ'],
+  id:['Bagikan skor','Simpan gambar','Salin tautan tantangan','Tautan disalin','Giliranmu!','Bisa melampaui {n}?','Empat operasi','Maks.'],
+  vi:['Chia sẻ điểm','Lưu ảnh','Sao chép liên kết thử thách','Đã sao chép liên kết','Đến lượt bạn!','Bạn có thể vượt {n} điểm không?','Bốn phép tính','Tối đa'],
+  th:['แชร์คะแนน','บันทึกรูปภาพ','คัดลอกลิงก์ท้าทาย','คัดลอกลิงก์แล้ว','ตาคุณแล้ว!','ทำได้มากกว่า {n} คะแนนไหม','ทั้งสี่วิธี','สูงสุด']
+})) resultKeys.forEach((key,i) => { messages[code][key] = labels[i]; });
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1537,6 +1629,131 @@ if (typeof module !== 'undefined') module.exports = { Round, question, answerOpt
 <script>
 'use strict';
 
+// The fragment never contains an incoming URL, a language preference or unused limits.
+const challengeRoot = 'https://peterkuo.github.io/mental-math/';
+const operationCodes = 'asmd';
+
+function challengeLink({limits,score}) {
+  const ops = availableOperations(limits);
+  const codes = [...ops].map(op => operationCodes[defaults.operations.indexOf(op)]).join('');
+  const params = new URLSearchParams({seconds:limits.seconds, ops:codes});
+  if (/[as]/.test(codes)) params.set('a',limits.a);
+  if (/[md]/.test(codes)) params.set('b',limits.b);
+  params.set('score',score);
+  return challengeRoot + '#' + params;
+}
+
+function readChallenge(hash) {
+  if (!hash.startsWith('#') || hash.length > 100) return null;
+  const params = new URLSearchParams(hash.slice(1));
+  const codes = params.get('ops');
+  if (!codes || !/^a?s?m?d?$/.test(codes)) return null;
+  const operations = [...codes].map(c => defaults.operations[operationCodes.indexOf(c)]).join('');
+  const seconds = Number(params.get('seconds'));
+  const score = Number(params.get('score'));
+  const a = params.has('a') ? Number(params.get('a')) : defaults.a;
+  const b = params.has('b') ? Number(params.get('b')) : defaults.b;
+  if (!validSeconds(seconds) || !validLimit(a) || !validLimit(b) ||
+      !Number.isInteger(score) || Math.abs(score) > 9999) return null;
+  const challenge = {limits:{seconds,operations,a,b},score};
+  // Accept only a complete, canonical link. Reject duplicates and impossible operations.
+  return challengeLink(challenge) === challengeRoot + hash ? challenge : null;
+}
+
+function resultText(round, code) {
+  const t = messages[code];
+  const {seconds,a,b} = round.limits;
+  const ops = availableOperations(round.limits);
+  const chinese = code.startsWith('zh');
+  const time = (n,unit) => new Intl.NumberFormat(code,{style:'unit',unit,unitDisplay:chinese?'long':'short'}).format(n);
+  const duration = [seconds >= 60 && time(Math.floor(seconds/60),'minute'),
+    seconds%60 && time(seconds%60,'second')].filter(Boolean).join(' ');
+  const symbols = ops => '\u2066' + [...ops].join(' ') + '\u2069';
+  const single = ['addition','subtraction','multiplication','division'];
+  const name = ops.length === 4 ? t.mixed : ops.length === 1 ?
+    t[single[defaults.operations.indexOf(ops)]] : symbols(ops);
+  const ranges = [];
+  for (const [group,max] of [['+−',a],['×÷',b]]) {
+    const active = [...group].filter(op => ops.includes(op));
+    if (!active.length) continue;
+    const label = chinese ? active.map(op => t[single[defaults.operations.indexOf(op)]][0]).join('') : symbols(active) + ' ';
+    ranges.push(label + t.cap + ' ' + max);
+  }
+  return {
+    code, score:String(round.score).replace('-','−'), mode:duration + ' · ' + name, ranges,
+    solved:t.correct + ' ' + round.correct + (chinese ? (code === 'zh-TW'?' 題':' 题') : ''),
+    mistakes:(chinese ? (code === 'zh-TW'?'選錯':'选错') : t.errors) + ' ' + round.errors + (chinese?' 次':'')
+  };
+}
+
+// Draw locally, at a fixed size independent of the viewport and pixel ratio.
+function scoreCanvas(result, date) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  const ink = '#243f35', green = '#34765c', quiet = '#526e61';
+  ctx.fillStyle = '#f8f8f2';
+  ctx.fillRect(0,0,1080,1350);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.direction = result.code === 'ar' ? 'rtl' : 'ltr';
+  function label(text,x,y,size,weight,color,width=900) {
+    ctx.fillStyle = color;
+    const font = px => weight + ' ' + px + 'px system-ui, sans-serif';
+    ctx.font = font(size);
+    const measured = ctx.measureText(text).width;
+    if (measured > width) ctx.font = font(Math.floor(size * width / measured));
+    ctx.fillText(text,x,y);
+  }
+  function line(x,y,endX,endY,color,width) {
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.moveTo(x,y);
+    ctx.lineTo(endX,endY);
+    ctx.stroke();
+  }
+  // Same four-operation mark as the game header.
+  ctx.fillStyle = green;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(488,84,104,104,28);
+  else ctx.rect(488,84,104,104);
+  ctx.fill();
+  for (const [x,y,u,v] of [[507,115,533,115],[520,102,520,128],[547,115,573,115],
+    [511,147,529,165],[529,147,511,165],[547,156,573,156],[560,144,560.1,144],[560,168,560.1,168]]) {
+    line(x,y,u,v,'#fffdf5',7);
+  }
+  label(homeNames[result.code],540,256,56,650,ink);
+  label(messages[result.code].score,540,382,42,500,quiet);
+  ctx.direction = 'ltr';
+  label(result.score,540,560,290,700,ink);
+  ctx.direction = result.code === 'ar' ? 'rtl' : 'ltr';
+  for (const [x,text,right] of [[242,result.solved,true],[642,result.mistakes,false]]) {
+    ctx.fillStyle = right ? '#438463' : '#bf7056';
+    ctx.beginPath();
+    ctx.arc(x,775,26,0,Math.PI*2);
+    ctx.fill();
+    if (right) {
+      line(x-12,775,x-3,784,'white',5);
+      line(x-3,784,x+13,766,'white',5);
+    } else {
+      line(x-9,766,x+9,784,'white',5);
+      line(x-9,784,x+9,766,'white',5);
+    }
+    label(text,x+135,775,42,600,ink,205);
+  }
+  line(146,878,934,878,'#d7e2d8',3);
+  label(result.mode,540,968,54,650,ink);
+  label(result.ranges.join('     '),540,1062,44,500,quiet);
+  label(date,540,1240,36,500,quiet);
+  return canvas;
+}
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
 const storageKey = 'webMentalMath.language';
 const language = el('language');
@@ -1552,12 +1769,17 @@ function translate() {
   const t = messages[code];
   document.documentElement.lang = code;
   updateInstallName(code);
+  el('brandName').textContent = homeNames[code];
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','settings','close']) el(id).setAttribute('aria-label',t[id]);
   el('cancel').setAttribute('aria-label', t.close);
+  el('dismiss').setAttribute('aria-label', t.close);
+  el('manualLink').setAttribute('aria-label', t.copy);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  if (completed) showResult();
+  else if (challenge && round?.end === null) showTarget();
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -1574,7 +1796,6 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
-translate();
 
 const limitKey = 'webMentalMath.limits';
 let limits = defaults;
@@ -1635,7 +1856,95 @@ if (window.visualViewport) {
   });
 }
 
-let round, ticker, lastAdvance;
+let round, ticker, lastAdvance, completed, card;
+let challenge = readChallenge(location.hash);
+if (challenge) limits = challenge.limits;
+const options = el('shareOptions');
+const labels = () => messages[document.documentElement.lang];
+
+function showTarget() {
+  el('hint').textContent = labels().target.replace('{n}', '\u2066' + challenge.score + '\u2069');
+}
+
+function clearCard() {
+  if (card?.image) URL.revokeObjectURL(card.image);
+  card = null;
+  el('cardPreview').removeAttribute('src');
+  el('saveCard').removeAttribute('href');
+  el('manualLink').hidden = el('copy').hidden = true;
+  el('manualLink').value = '';
+}
+
+function showResult() {
+  clearCard();
+  const result = resultText(round, document.documentElement.lang);
+  for (const id of ['score','solved','mistakes','mode']) el(id).textContent = result[id];
+  el('score').style.setProperty('--places',result.score.length);
+  el('ranges').replaceChildren(...result.ranges.map(text => {
+    const span = document.createElement('span');
+    span.textContent = text;
+    return span;
+  }));
+  el('result').hidden = false;
+  el('copy').textContent = el('copyLink').textContent = labels().copy;
+  const current = card = {url:challengeLink(round)};
+  el('share').disabled = true;
+  // Encode before the tap so the native share sheet opens within user activation.
+  function prepared(blob) {
+    if (card !== current) return;
+    if (blob) {
+      current.image = URL.createObjectURL(blob);
+      current.name = 'mental-math-' + completed + '.png';
+      current.blob = blob;
+    }
+    el('share').disabled = false;
+  }
+  try {
+    scoreCanvas(result,completed).toBlob(prepared,'image/png');
+  } catch { prepared(null); }
+}
+
+function shareOptions() {
+  el('cardPreview').hidden = el('saveCard').hidden = !card.image;
+  if (card.image) {
+    el('cardPreview').setAttribute('src',card.image);
+    el('saveCard').setAttribute('href',card.image);
+    el('saveCard').download = card.name;
+  }
+  if (!options.open) options.showModal();
+}
+
+el('share').onclick = async () => {
+  const current = card;
+  if (!current?.blob || !navigator.share || !navigator.canShare) return shareOptions();
+  try {
+    const file = new File([current.blob],current.name,{type:'image/png'});
+    const payload = {files:[file],text:labels().invite,url:current.url};
+    if (!navigator.canShare(payload)) return shareOptions();
+    await navigator.share(payload);
+    // Some destinations silently drop the text or link from a file share.
+    if (card === current) el('copy').hidden = false;
+  } catch (error) {
+    if (card === current && error.name !== 'AbortError') shareOptions();
+  }
+};
+
+el('copyLink').onclick = el('copy').onclick = async event => {
+  const current = card;
+  const button = event.currentTarget;
+  try {
+    await navigator.clipboard.writeText(current.url);
+    if (current === card) button.textContent = labels().copied;
+  } catch {
+    if (current !== card) return;
+    shareOptions();
+    const field = el('manualLink');
+    field.value = current.url;
+    field.hidden = false;
+    field.focus();
+    field.select();
+  }
+};
 function showQuestion() {
   const q = round.current;
   el('left').textContent = q.left;
@@ -1665,23 +1974,32 @@ function tick() {
   if (ms > 0 || !el('result').hidden) return;
   clearInterval(ticker);
   document.body.className = 'done';
-  el('answers').hidden = el('prompt').hidden = true;
-  el('again').hidden = el('result').hidden = false;
-  el('score').textContent = round.score;
-  el('calculation').textContent = round.correct + ' − ' + round.errors + ' = ' + round.score;
-  if (!dialog.open && !preferences.open) el('again').focus({preventScroll:true});
+  el('answers').hidden = true;
+  // Let the last answer tap finish before enabling another round or a share.
+  el('result').inert = true;
+  setTimeout(() => {
+    el('result').inert = false;
+    if (!dialog.open && !preferences.open && !el('result').hidden && document.activeElement === document.body)
+      el('again').focus({preventScroll:true});
+  },350);
+  const end = new Date(round.end);
+  completed = [end.getFullYear(),end.getMonth()+1,end.getDate()].map(n => String(n).padStart(2,'0')).join('.');
+  showResult();
 }
 
 function ready() {
   clearInterval(ticker);
+  completed = null;
+  clearCard();
   round = new Round(limits, round?.current);
   el('prompt').style.setProperty('--digits', round.digits);
   lastAdvance = -Infinity;
   document.body.className = 'ready';
   el('hint').dataset.text = 'start';
-  el('hint').textContent = messages[document.documentElement.lang].start;
-  el('answers').hidden = el('prompt').hidden = false;
-  el('again').hidden = el('result').hidden = true;
+  if (challenge) showTarget();
+  else el('hint').textContent = labels().start;
+  el('answers').hidden = false;
+  el('result').hidden = true;
   el('time').classList.toggle('ten-minutes', round.duration >= 600000);
   displayTime(round.duration);
   stats();
@@ -1784,10 +2102,15 @@ el('limits').onsubmit = event => {
   }
   preferences.close();
   if (Object.keys(updated).every(key => updated[key] === limits[key])) return;
+  if (challenge) {
+    challenge = null;
+    if (location.protocol !== 'file:') history.replaceState(null,'',location.pathname + location.search);
+  }
   limits = updated;
   try { localStorage.setItem(limitKey, JSON.stringify(limits)); } catch {}
   if (round.end === null) ready();
 };
+translate();
 ready();
 </script>
 </body>

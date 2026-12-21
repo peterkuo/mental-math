@@ -39,7 +39,9 @@ header,.brand,.icon,.stat,.clock,.note,.actions,form[method=dialog] {
   display:flex; align-items:center
 }
 header { width:min(100%,820px); margin:0 auto; gap:4px }
-.brand { margin-inline-end:auto; gap:10px; font-size:21px; font-weight:700; letter-spacing:-.75px }
+.brand { margin-inline-end:auto; min-width:0; gap:10px; font-size:21px; font-weight:700; letter-spacing:-.4px }
+#brandName { line-height:1.15; overflow-wrap:anywhere }
+header .icon { flex-shrink:0 }
 .brand svg:first-child { width:36px; height:36px }
 #version { align-self:center; letter-spacing:0; font-size:13px; color:var(--quiet); font-weight:500 }
 .icon { position:relative; justify-content:center; width:44px; height:44px; border-radius:50%; color:#465e54; font-size:30px }
@@ -121,21 +123,54 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
 }
 #restart svg { width:20px; height:20px }
 #restart:active { background:#d3e4d7 }
-.done #restart { visibility:hidden }
 .note svg:first-child { width:21px; height:21px }
 body:not(.ready) .note svg { display:none }
-.done .note { visibility:hidden }
 .playing .note { animation:fade 1s ease-out 6s forwards }
 @keyframes fade { to { opacity:0 } }
-#result { position:relative; text-align:center; line-height:1.2; font-size:min(5cqw,9cqh) }
-#score { display:block; font-size:min(18cqw,40cqh); font-weight:650 }
-#calculation { color:#416452; font-size:.85em }
+.done .game { display:none }
+#result {
+  flex:1; width:min(100%,540px); max-height:900px; margin-inline:auto;
+  display:flex; flex-direction:column; align-items:center; justify-content:safe center;
+  gap:clamp(18px,5svh,48px); text-align:center; container-type:inline-size;
+  padding-block:12px clamp(12px,8svh,76px); line-height:1.35;
+}
+.report { width:100%; font-size:clamp(16px,5cqw,22px) }
+#scoreTitle { font-weight:550; color:var(--quiet) }
+#score {
+  display:block; font-weight:700; line-height:1.12; margin-block:.05em .13em;
+  font-size:min(168px,16svh,32cqw,145cqw / var(--places)); letter-spacing:-.045em;
+}
+.counts,.counts > span,#share {
+  display:flex; align-items:center; justify-content:center; gap:.4em;
+}
+.counts { flex-wrap:wrap; gap:6px 7cqw; font-weight:600 }
+.counts svg { width:1.22em; height:1.22em; stroke-width:2.6; color:white; border-radius:50% }
+.difficulty {
+  width:min(100%,390px); margin:clamp(14px,3svh,32px) auto 0;
+  padding-top:clamp(14px,3svh,32px); border-top:1px solid var(--line);
+}
+#mode { font-weight:650 }
+#ranges {
+  display:flex; justify-content:center; flex-wrap:wrap; gap:4px 1.3em;
+  margin-top:7px; color:var(--quiet); font-size:.94em;
+}
+.result-actions { display:grid; justify-items:center; gap:10px; width:min(100%,340px) }
+#share,#copy,#copyLink {
+  color:var(--green); min-height:46px; font-size:17px; font-weight:600;
+  padding:8px 14px; border-radius:12px;
+}
+#copy { font-size:15px; margin-top:-10px }
+#share:active,#copy:active,#copyLink:active { background:#e7eee5 }
+#shareOptions { text-align:center }
+#cardPreview { display:block; width:min(100%,38svh); height:auto; margin:8px auto 16px; border-radius:14px }
+#saveCard { text-decoration:none; margin-bottom:6px }
+#manualLink { font-size:16px; direction:ltr }
 .primary,#reset,#update,#offline {
   display:block; border-radius:15px; padding:14px 20px; font-weight:600;
   text-align:center; min-height:48px; overflow-wrap:anywhere
 }
 .primary { color:white; background:var(--green) }
-#again { width:min(100%,340px); font-size:21px; padding:20px; box-shadow:0 4px #23563f }
+#again { width:100%; font-size:21px; padding:16px; box-shadow:0 4px #23563f }
 .primary:active { transform:translateY(2px) }
 dialog {
   width:min(440px,92vw); max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -205,6 +240,9 @@ label:has([aria-invalid]) .range,
   header .icon svg { width:22px; height:22px }
 }
 @media (max-height:620px) {
+  #result { padding-block:10px; gap:16px }
+  .result-actions { gap:6px }
+  #again { padding:12px }
   .game { padding-top:8px; row-gap:6px }
   main { padding-bottom:calc(env(safe-area-inset-bottom) + 4px) }
   .note { font-size:13px }
@@ -233,8 +271,13 @@ label:has([aria-invalid]) .range,
   .stat { font-size:14px }
   .note { font-size:14px; padding-inline:6px }
   #restart { font-size:14px; padding:5px 10px }
-  .done .scene { justify-self:start; width:48% }
-  .done .controls { justify-self:end; width:48% }
+  #result { flex-direction:row; width:min(100%,960px); gap:5%; padding-block:6px }
+  .report { width:54%; font-size:clamp(14px,4.6svh,20px) }
+  #score { font-size:min(22svh,100px,74cqw / var(--places)); margin-block:0 .07em }
+  .counts { column-gap:3cqw }
+  .difficulty { margin-top:2svh; padding-top:2svh }
+  #ranges { margin-top:3px; column-gap:.8em }
+  .result-actions { width:41% }
   #again { font-size:18px; padding:12px }
 }
 @media (prefers-reduced-motion:reduce) {
