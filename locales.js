@@ -1026,3 +1026,35 @@ for (const [code, labels] of Object.entries({
   messages[code].moreApps = labels[0];
   messages[code].moreAppsLabel = labels[1];
 }
+
+// R034 bold highlights for key actions and conditions in Help.
+for (const [code, highlights] of Object.entries({
+  en:{rules:['10–600','1–4'],installApple:['Add to Home Screen'],installAndroid:['Install','Add to Home screen']},
+  'zh-TW':{rules:['10～600','1～4'],installApple:['加入主畫面'],installAndroid:['安裝','加到主畫面']},
+  'zh-CN':{rules:['10～600','1～4'],installApple:['添加到主屏幕'],installAndroid:['安装','添加到主屏幕']},
+  ja:{rules:['10〜600','1〜4'],installApple:['ホーム画面に追加'],installAndroid:['インストール','ホーム画面に追加']},
+  ko:{rules:['10~600','1~4'],installApple:['홈 화면에 추가'],installAndroid:['설치','홈 화면에 추가']},
+  es:{rules:['10 y 600','1–4'],installApple:['Añadir a pantalla de inicio'],installAndroid:['Instalar','Añadir a la pantalla de inicio']},
+  pt:{rules:['10 a 600','1–4'],installApple:['Adicionar à Tela de Início'],installAndroid:['Instalar','Adicionar à tela inicial']},
+  fr:{rules:['10 et 600','1 à 4'],installApple:['Sur l’écran d’accueil'],installAndroid:['Installer','Ajouter à l’écran d’accueil']},
+  de:{rules:['10 bis 600','1–4'],installApple:['Zum Home-Bildschirm'],installAndroid:['Installieren','Zum Startbildschirm hinzufügen']},
+  it:{rules:['10 a 600','1–4'],installApple:['Aggiungi alla schermata Home'],installAndroid:['Installa','Aggiungi a schermata Home']},
+  ru:{rules:['10 до 600','1–4'],installApple:['На экран Домой'],installAndroid:['Установить','Добавить на главный экран']},
+  tr:{rules:['10 ile 600','1–4'],installApple:['Ana Ekrana Ekle'],installAndroid:['Yükle','Ana ekrana ekle']},
+  ar:{rules:['10 إلى 600','1 إلى 4'],installApple:['إضافة إلى الشاشة الرئيسية'],installAndroid:['تثبيت','إضافة إلى الشاشة الرئيسية']},
+  hi:{rules:['10 से 600','1–4'],installApple:['होम स्क्रीन पर जोड़ें'],installAndroid:['इंस्टॉल करें','होम स्क्रीन पर जोड़ें']},
+  bn:{rules:['10 থেকে 600','1–4'],installApple:['হোম স্ক্রিনে যোগ করুন'],installAndroid:['ইনস্টল করুন','হোম স্ক্রিনে যোগ করুন']},
+  id:{rules:['10–600','1–4'],installApple:['Tambah ke Layar Utama'],installAndroid:['Instal','Tambahkan ke layar utama']},
+  vi:{rules:['10 đến 600','1–4'],installApple:['Thêm vào MH chính'],installAndroid:['Cài đặt','Thêm vào màn hình chính']},
+  th:{rules:['10 ถึง 600','1–4'],installApple:['เพิ่มไปยังหน้าจอโฮม'],installAndroid:['ติดตั้ง','เพิ่มลงในหน้าจอหลัก']}
+})) {
+  const t = messages[code];
+  const bold = (key, phrases) => {
+    for (const phrase of phrases) t[key] = t[key].replace(phrase, '**' + phrase + '**');
+  };
+  bold('rules', highlights.rules);
+  bold('updates', [t.checkUpdate]);
+  bold('fixedVersion', ['HTML']);
+  bold('installApple', highlights.installApple);
+  bold('installAndroid', highlights.installAndroid);
+}

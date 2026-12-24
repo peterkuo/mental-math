@@ -161,6 +161,13 @@ test('Help distinguishes installed and browser updates from fixed offline files'
   assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
   assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['rules','updates','fixedVersion','installApple','installAndroid']) {
+      const value = t[key];
+      assert.match(value, /\*\*[^*]+\*\*/, lang + ' ' + key + ' missing R034 bold');
+      assert.equal(value.replace(/\*\*[^*]+\*\*/g, '').includes('*'), false, lang + ' ' + key + ' unbalanced bold');
+    }
+  }
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {

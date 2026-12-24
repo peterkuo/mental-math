@@ -10,6 +10,20 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+function setRichText(node, text) {
+  if (!text.includes('**')) { node.textContent = text; return; }
+  const frag = document.createDocumentFragment();
+  text.split(/\*\*([^*]+)\*\*/g).forEach((part, i) => {
+    if (!part) return;
+    if (i % 2) {
+      const strong = document.createElement('strong');
+      strong.textContent = part;
+      frag.append(strong);
+    } else frag.append(document.createTextNode(part));
+  });
+  node.replaceChildren(frag);
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   const t = messages[code];
@@ -24,7 +38,7 @@ function translate() {
   el('dismiss').setAttribute('aria-label', t.close);
   el('manualLink').setAttribute('aria-label', t.copy);
   el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
   if (completed) showResult();
   else if (challenge && round?.end === null) showTarget();
 }
@@ -357,5 +371,13 @@ el('limits').onsubmit = event => {
   try { localStorage.setItem(limitKey, JSON.stringify(limits)); } catch {}
   if (round.end === null) ready();
 };
+window.addEventListener('hashchange', () => {
+  if (!round || round.end !== null || completed) return;
+  const incoming = readChallenge(location.hash);
+  if (!incoming) return;
+  challenge = incoming;
+  limits = incoming.limits;
+  ready();
+});
 translate();
 ready();

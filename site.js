@@ -40,7 +40,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hint = document.querySelector('[data-text="browserUpdates"]');
   if (installedMode && hint) {
     hint.dataset.text = 'updates';
-    hint.textContent = messages[document.documentElement.lang].updates;
+    if (typeof setRichText === 'function') setRichText(hint, messages[document.documentElement.lang].updates);
+    else hint.textContent = messages[document.documentElement.lang].updates;
   }
   button.hidden = !installedMode;
   button.onclick = async () => {

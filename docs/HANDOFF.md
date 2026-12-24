@@ -1,5 +1,16 @@
 # webMentalMath 接手紀錄
 
+## v018 R034 說明重點粗體、meta 一致化與待機 hashchange
+
+- **R034 說明重點粗體**：`app.js` 新增安全 DOM 解析函式 `setRichText()`（不使用 `innerHTML`），`locales.js` 為 18 語系的 `rules`、`updates`、`fixedVersion`、`installApple`、`installAndroid` 加上關鍵動作與條件粗體；`site.js` 安裝模式同步支援 `setRichText()`；`tools/verify.mjs` 補齊 18 語系粗體配對驗收。
+- **細節與邊界修補**：
+  - `index.html` `<meta name="description">` 由舊名 `webMentalMath` 改為 `Mental math`（`localStorage` 儲存鍵 `webMentalMath.*` 仍刻意保留相容）。
+  - `app.js` 新增 `hashchange` 監聽，僅在尚未開局（`round.end === null`）且未結算時載入新的挑戰連結，不覆寫 `localStorage` 且不打斷進行中局數。
+  - R053 拍板定案：維持 `#share` 僅設於結算畫面（`#result`），確保限時作答主頁零干擾與防誤觸（並已向共通規範送出 `R092` 立案）。
+- **驗收**：`node tools/offline.mjs` 重建 `offline.html`；`node --test tools/verify.mjs` **30/30 通過**；全部 `.js` `node --check` 通過；無頭 Edge（HTTP 預覽與 `file://` 單檔）0 `console.error`/`pageerror`/失敗請求，涵蓋 18 語系 × 桌面 `1280×800`／手機直向 `390×844`／矮橫向 `844×390` 無水平溢位、`#guideDialog` `<strong>` 正確渲染且無殘留 `**`、待機與局中 `hashchange` 邊界。
+- **已知限制與實機待測**：iPhone／iPad／Android 手機和平板實機（握持、主畫面安裝、螢幕鍵盤、鎖屏、原生分享面板與 LINE 是否同收圖文）、Mac `⌘S`、18 語系母語校對。
+- **下一步**：待 `webApps` 公開目錄工作區乾淨與鎖釋放後，於 `webapp-kit` 執行 `node tools/publish-app.mjs mental-math --sync` 同步公開目錄版號（`v018`）與更新時間。
+
 ## v017 規範檢查與 R042 補齊
 
 - **目前進度**：已補齊 R042、新建 `docs/KNOWLEDGE.md`、更新離線檔與驗證測試，並準備於本輪提交及發布 `v017` 至 GitHub Pages（`main` 根目錄，正式網址 `https://peterkuo.github.io/mental-math/`）。
