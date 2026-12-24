@@ -56,7 +56,9 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
 #brandName { line-height:1.15; overflow-wrap:anywhere }
 header .icon { flex-shrink:0 }
 .brand svg:first-child { width:36px; height:36px }
-#version { align-self:center; letter-spacing:0; font-size:13px; color:var(--quiet); font-weight:500 }
+.release { display:inline-flex; align-items:baseline; gap:.35em; align-self:center; white-space:nowrap; flex-shrink:0; letter-spacing:0; font-size:13px; color:var(--quiet); font-weight:500 }
+#version, .byline { font-size:1em; letter-spacing:0 }
+.byline { color:#60746a; font-weight:450 }
 .icon { position:relative; justify-content:center; width:44px; height:44px; border-radius:50%; color:#465e54; font-size:30px }
 #language { position:absolute; inset:0; opacity:0; height:100%; width:100%; font-size:16px }
 .icon:active { background:#e1ede4 }
@@ -205,6 +207,7 @@ h3 { margin-top:1em; font-size:1em }
 p,pre { margin:.4em 0 1em; white-space:pre-wrap; line-height:1.6 }
 a,summary { color:var(--green) }
 footer { font-size:.9em; color:var(--quiet); border-top:1px solid var(--line); padding-top:1em }
+#moreApps { display:flex; align-items:center; width:fit-content; max-width:100%; min-height:44px; padding:8px 0; margin-top:4px; line-height:1.4; overflow-wrap:anywhere }
 #offline,#update,#reset { background:#e8f1e8; color:#265a42; width:100%; margin:.6em 0; text-decoration:none }
 #offline small { display:block }
 #updateStatus { color:var(--green) }
@@ -247,7 +250,7 @@ label:has([aria-invalid]) .range,
 @media (max-width:520px) {
   .brand { font-size:clamp(14px,4.3vw,20px); gap:6px; letter-spacing:-.5px }
   .brand svg:first-child { width:clamp(24px,7.5vw,32px); height:auto }
-  #version { font-size:11px }
+  .release { font-size:11px }
   header { gap:0 }
   header .icon { width:clamp(38px,11vw,44px) }
   header .icon svg { width:22px; height:22px }
@@ -327,7 +330,7 @@ label:has([aria-invalid]) .range,
           <path d="M7 12h10m-5-5v10m11-5h10M8.5 24.5l7 7m-7 0 7-7M23 28h10" stroke="#fffdf5" stroke-width="2.6"/>
           <path d="M28 23.5h.01M28 32.5h.01" stroke="#fffdf5" stroke-width="3.1"/>
         </svg>
-        <span id="brandName" dir="auto">Mental math</span><small id="version"></small>
+        <span id="brandName" dir="auto">Mental math</span><span class="release" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
       </div>
       <label class="icon">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
@@ -429,6 +432,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
   <dialog id="preferences" aria-labelledby="title">
@@ -475,7 +479,7 @@ SOFTWARE.</pre></details>
     <input id="manualLink" type="text" readonly dir="ltr" hidden>
   </dialog>
 <script>
-const RELEASE = 'v016';
+const RELEASE = 'v017';
 </script>
 <script>
 'use strict';
@@ -1481,6 +1485,31 @@ for (const [code, labels] of Object.entries({
   vi:['Chia sẻ điểm','Lưu ảnh','Sao chép liên kết thử thách','Đã sao chép liên kết','Đến lượt bạn!','Bạn có thể vượt {n} điểm không?','Bốn phép tính','Tối đa'],
   th:['แชร์คะแนน','บันทึกรูปภาพ','คัดลอกลิงก์ท้าทาย','คัดลอกลิงก์แล้ว','ตาคุณแล้ว!','ทำได้มากกว่า {n} คะแนนไหม','ทั้งสี่วิธี','สูงสุด']
 })) resultKeys.forEach((key,i) => { messages[code][key] = labels[i]; });
+
+// R042 directory link shown at the bottom of Help.
+for (const [code, labels] of Object.entries({
+  en:['More apps by TaiOne ↗','More apps by TaiOne (opens in a new tab)'],
+  'zh-TW':['查看 TaiOne 的其他應用程式 ↗','查看 TaiOne 的其他應用程式（另開新分頁）'],
+  'zh-CN':['查看 TaiOne 的其他应用 ↗','查看 TaiOne 的其他应用（在新标签页中打开）'],
+  ja:['TaiOne のほかのアプリを見る ↗','TaiOne のほかのアプリを見る（新しいタブで開きます）'],
+  ko:['TaiOne의 다른 앱 보기 ↗','TaiOne의 다른 앱 보기 (새 탭에서 열기)'],
+  es:['Más aplicaciones de TaiOne ↗','Más aplicaciones de TaiOne (se abre en una pestaña nueva)'],
+  pt:['Mais aplicativos de TaiOne ↗','Mais aplicativos de TaiOne (abre em uma nova aba)'],
+  fr:['Autres applications de TaiOne ↗','Autres applications de TaiOne (s’ouvre dans un nouvel onglet)'],
+  de:['Weitere Apps von TaiOne ↗','Weitere Apps von TaiOne (öffnet in einem neuen Tab)'],
+  it:['Altre app di TaiOne ↗','Altre app di TaiOne (si apre in una nuova scheda)'],
+  ru:['Другие приложения TaiOne ↗','Другие приложения TaiOne (откроется в новой вкладке)'],
+  tr:['TaiOne’ın diğer uygulamaları ↗','TaiOne’ın diğer uygulamaları (yeni sekmede açılır)'],
+  ar:['تطبيقات أخرى من TaiOne ↗','تطبيقات أخرى من TaiOne (تُفتح في علامة تبويب جديدة)'],
+  hi:['TaiOne के अन्य ऐप देखें ↗','TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)'],
+  bn:['TaiOne-এর আরও অ্যাপ দেখুন ↗','TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)'],
+  id:['Aplikasi lain dari TaiOne ↗','Aplikasi lain dari TaiOne (terbuka di tab baru)'],
+  vi:['Xem thêm ứng dụng của TaiOne ↗','Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)'],
+  th:['ดูแอปอื่นของ TaiOne ↗','ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)']
+})) {
+  messages[code].moreApps = labels[0];
+  messages[code].moreAppsLabel = labels[1];
+}
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1777,6 +1806,7 @@ function translate() {
   el('cancel').setAttribute('aria-label', t.close);
   el('dismiss').setAttribute('aria-label', t.close);
   el('manualLink').setAttribute('aria-label', t.copy);
+  el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   if (completed) showResult();
   else if (challenge && round?.end === null) showTarget();

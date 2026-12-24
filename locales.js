@@ -1001,3 +1001,28 @@ for (const [code, labels] of Object.entries({
   vi:['Chia sẻ điểm','Lưu ảnh','Sao chép liên kết thử thách','Đã sao chép liên kết','Đến lượt bạn!','Bạn có thể vượt {n} điểm không?','Bốn phép tính','Tối đa'],
   th:['แชร์คะแนน','บันทึกรูปภาพ','คัดลอกลิงก์ท้าทาย','คัดลอกลิงก์แล้ว','ตาคุณแล้ว!','ทำได้มากกว่า {n} คะแนนไหม','ทั้งสี่วิธี','สูงสุด']
 })) resultKeys.forEach((key,i) => { messages[code][key] = labels[i]; });
+
+// R042 directory link shown at the bottom of Help.
+for (const [code, labels] of Object.entries({
+  en:['More apps by TaiOne ↗','More apps by TaiOne (opens in a new tab)'],
+  'zh-TW':['查看 TaiOne 的其他應用程式 ↗','查看 TaiOne 的其他應用程式（另開新分頁）'],
+  'zh-CN':['查看 TaiOne 的其他应用 ↗','查看 TaiOne 的其他应用（在新标签页中打开）'],
+  ja:['TaiOne のほかのアプリを見る ↗','TaiOne のほかのアプリを見る（新しいタブで開きます）'],
+  ko:['TaiOne의 다른 앱 보기 ↗','TaiOne의 다른 앱 보기 (새 탭에서 열기)'],
+  es:['Más aplicaciones de TaiOne ↗','Más aplicaciones de TaiOne (se abre en una pestaña nueva)'],
+  pt:['Mais aplicativos de TaiOne ↗','Mais aplicativos de TaiOne (abre em uma nova aba)'],
+  fr:['Autres applications de TaiOne ↗','Autres applications de TaiOne (s’ouvre dans un nouvel onglet)'],
+  de:['Weitere Apps von TaiOne ↗','Weitere Apps von TaiOne (öffnet in einem neuen Tab)'],
+  it:['Altre app di TaiOne ↗','Altre app di TaiOne (si apre in una nuova scheda)'],
+  ru:['Другие приложения TaiOne ↗','Другие приложения TaiOne (откроется в новой вкладке)'],
+  tr:['TaiOne’ın diğer uygulamaları ↗','TaiOne’ın diğer uygulamaları (yeni sekmede açılır)'],
+  ar:['تطبيقات أخرى من TaiOne ↗','تطبيقات أخرى من TaiOne (تُفتح في علامة تبويب جديدة)'],
+  hi:['TaiOne के अन्य ऐप देखें ↗','TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)'],
+  bn:['TaiOne-এর আরও অ্যাপ দেখুন ↗','TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)'],
+  id:['Aplikasi lain dari TaiOne ↗','Aplikasi lain dari TaiOne (terbuka di tab baru)'],
+  vi:['Xem thêm ứng dụng của TaiOne ↗','Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)'],
+  th:['ดูแอปอื่นของ TaiOne ↗','ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)']
+})) {
+  messages[code].moreApps = labels[0];
+  messages[code].moreAppsLabel = labels[1];
+}

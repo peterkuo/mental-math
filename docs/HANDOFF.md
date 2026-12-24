@@ -1,5 +1,21 @@
 # webMentalMath 接手紀錄
 
+## v017 規範檢查與 R042 補齊
+
+- **目前進度**：已補齊 R042、新建 `docs/KNOWLEDGE.md`、更新離線檔與驗證測試，並準備於本輪提交及發布 `v017` 至 GitHub Pages（`main` 根目錄，正式網址 `https://peterkuo.github.io/mental-math/`）。
+- **R042 補齊**：頂列版號旁新增純文字不可點擊、可選取的 `by TaiOne`（`dir="ltr"`，與版號同字級、`#60746a` 稍淡色、對比度 `4.69:1`，獨立於 `#version`）；「？」說明底部新增 18 語系 `#moreApps` 連結（含另開分頁 `aria-label`）指向 `https://peterkuo.github.io/webApps/`（`target="_blank" rel="noopener noreferrer"`，最小高 44px）。同步編版 `v016 → v017` 並重建 `offline.html`。
+- **封存與離線白名單**：`tools/history.mjs`（`fixedHTML()`）與 `tools/verify.mjs` 精準白名單單一 R042 `#moreApps` 連結（其餘 `href=`/`src=` 仍嚴格阻擋），並於 `tools/history.test.mjs` 補重複／竄改連結拒收測試。
+- **知識庫**：依範本新建 `docs/KNOWLEDGE.md`（三層結構，38 行，收件區已清空）。
+- **怎麼測試**：
+  1. `node tools/offline.mjs`（重建離線單檔與主畫面名稱／安裝檔）
+  2. `node --test tools/verify.mjs`（30/30 通過，涵蓋算式、挑戰連結、18 語系、歷史封存、離線檔、Service Worker 與統計隔離）
+  3. `node tools/preview.mjs`（本機預覽，另可以無頭 Edge 測試 HTTP 預覽與 `file://` 離線單檔）
+  - 本輪實測：30/30 Node 測試與全部 `.js` `node --check` 通過；無頭 Edge（HTTP 預覽與 `file://` 單檔）0 `console.error`/`pageerror`/失敗請求，涵蓋 `localStorage` 重整還原、10 秒負分（`−1`）結算與 PNG 圖卡下載備援、新分頁挑戰連結不覆寫偏好、R042 另開分頁保留原狀態，以及 18 語系 × 桌面 `1280×800`／手機直向 `390×844`／矮橫向 `844×390` 無水平溢位、無重疊且主按鍵可見。
+- **已知限制與實機待測**：iPhone／iPad／Android 手機和平板實機（握持、主畫面安裝、螢幕鍵盤、鎖屏、原生分享面板與 LINE 是否同收圖文）、Mac `⌘S`、18 語系母語校對；另同分頁僅改 URL `#` fragment 時未監聽 `hashchange`（新分頁或重整正常載入）。
+- **下一步**：
+  1. 待 `webApps` 公開清單鎖釋放且工作區乾淨後，於 `webapp-kit` 執行 `node tools/publish-app.mjs mental-math --sync` 同步公開目錄版號（`v017`）與更新時間。
+  2. 待與使用者確認：R053 分享按鈕位置（已同步向共通規範立案討論「限時／專注操作型 App 僅於結算畫面放分享鈕」）、R034 說明重點粗體、`index.html` `<meta name="description">` 舊名 `webMentalMath` 是否改為 `Mental math`。
+
 ## v016 結算與分享
 
 - 結算獨立排版，移除歸零時鐘與重複算式，放大分數，分開計答對題數和選錯次數。依本局有效運算與上限顯示時間、題型和範圍，局中更新設定留到下一局。保留頂部安全距離，直向上下排列，矮橫向左右分欄。結算後短暫防誤觸。

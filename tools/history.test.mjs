@@ -56,6 +56,9 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   assert.throws(()=>fixedHTML(html+'fetch(url)',version,license));
   assert.throws(()=>fixedHTML(html,version,''));
   assert.throws(()=>fixedHTML(html+'localStorage.clear()',version,license));
+  assert.throws(()=>fixedHTML(html+'<a href="https://example.org/">x</a>',version,license));
+  assert.throws(()=>fixedHTML(html+'<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">dup</a>',version,license));
+  assert.throws(()=>fixedHTML(html.replace('https://peterkuo.github.io/webApps/','https://example.org/'),version,license));
 });
 
 test('an upgrade repairs only the missing chooser without advancing an installed copy', async () => {

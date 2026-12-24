@@ -43,7 +43,9 @@ header { width:min(100%,820px); margin:0 auto; gap:4px }
 #brandName { line-height:1.15; overflow-wrap:anywhere }
 header .icon { flex-shrink:0 }
 .brand svg:first-child { width:36px; height:36px }
-#version { align-self:center; letter-spacing:0; font-size:13px; color:var(--quiet); font-weight:500 }
+.release { display:inline-flex; align-items:baseline; gap:.35em; align-self:center; white-space:nowrap; flex-shrink:0; letter-spacing:0; font-size:13px; color:var(--quiet); font-weight:500 }
+#version, .byline { font-size:1em; letter-spacing:0 }
+.byline { color:#60746a; font-weight:450 }
 .icon { position:relative; justify-content:center; width:44px; height:44px; border-radius:50%; color:#465e54; font-size:30px }
 #language { position:absolute; inset:0; opacity:0; height:100%; width:100%; font-size:16px }
 .icon:active { background:#e1ede4 }
@@ -192,6 +194,7 @@ h3 { margin-top:1em; font-size:1em }
 p,pre { margin:.4em 0 1em; white-space:pre-wrap; line-height:1.6 }
 a,summary { color:var(--green) }
 footer { font-size:.9em; color:var(--quiet); border-top:1px solid var(--line); padding-top:1em }
+#moreApps { display:flex; align-items:center; width:fit-content; max-width:100%; min-height:44px; padding:8px 0; margin-top:4px; line-height:1.4; overflow-wrap:anywhere }
 #offline,#update,#reset { background:#e8f1e8; color:#265a42; width:100%; margin:.6em 0; text-decoration:none }
 #offline small { display:block }
 #updateStatus { color:var(--green) }
@@ -234,7 +237,7 @@ label:has([aria-invalid]) .range,
 @media (max-width:520px) {
   .brand { font-size:clamp(14px,4.3vw,20px); gap:6px; letter-spacing:-.5px }
   .brand svg:first-child { width:clamp(24px,7.5vw,32px); height:auto }
-  #version { font-size:11px }
+  .release { font-size:11px }
   header { gap:0 }
   header .icon { width:clamp(38px,11vw,44px) }
   header .icon svg { width:22px; height:22px }

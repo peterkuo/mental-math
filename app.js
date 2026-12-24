@@ -23,6 +23,7 @@ function translate() {
   el('cancel').setAttribute('aria-label', t.close);
   el('dismiss').setAttribute('aria-label', t.close);
   el('manualLink').setAttribute('aria-label', t.copy);
+  el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   if (completed) showResult();
   else if (challenge && round?.end === null) showTarget();
