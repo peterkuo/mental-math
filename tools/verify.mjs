@@ -333,3 +333,24 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
   assert.equal(simulate(entry,false).length,0);
   assert.equal(simulate(entry,true,true).length,0);
 });
+
+test('R2 baseline: Open Graph, design tokens, reduced motion, schemaVersion, toast and crash escape', () => {
+  const page = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  const offline = read('offline.html');
+  for (const tag of ['og:type','og:title','og:description','og:url','og:image']) {
+    assert.match(page, new RegExp(`property="${tag}"`), 'missing ' + tag);
+  }
+  assert.doesNotMatch(offline, /property="og:(?:url|image)"/, 'offline.html must omit remote OG URLs');
+  for (const token of ['--bg:','--surface:','--ink:','--accent:','--line:','--radius:','--tap-min:44px']) {
+    assert.ok(css.includes(token), 'missing CSS token ' + token);
+  }
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.ok(page.includes('id="toast"') && page.includes('id="crashBanner"'));
+  assert.ok(app.includes('limitSchemaVersion = 1') && app.includes("event.key === '?'"));
+  assert.ok(app.includes("addEventListener('error'") && app.includes("addEventListener('unhandledrejection'"));
+  // Ensure no external runtime CDN links or imports leaked into source.
+  assert.doesNotMatch(page, /<(?:script|link)\b[^>]+(?:src|href)="https?:\/\/(?!peterkuo\.github\.io\/mental-math\/)/i);
+  assert.doesNotMatch(app, /\blocation\.reload\b/);
+});

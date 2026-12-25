@@ -59,19 +59,68 @@ window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
 
 const limitKey = 'webMentalMath.limits';
+const limitSchemaVersion = 1;
 let limits = defaults;
-try {
-  const saved = JSON.parse(localStorage.getItem(limitKey));
-  if (validLimit(saved?.a) && validLimit(saved?.b)) {
-    // Older saves have no operation list. Keep their limits and timer.
-    const chosen = typeof saved.operations === 'string'
-      ? [...defaults.operations].filter(op => saved.operations.includes(op)).join('') : '';
-    limits = {
-      a:saved.a, b:saved.b, seconds:validSeconds(saved.seconds) ? saved.seconds : defaults.seconds,
-      operations:availableOperations({b:saved.b, operations:chosen}) ? chosen : defaults.operations
-    };
+function parseSavedLimits(raw) {
+  if (!raw) return defaults;
+  const saved = JSON.parse(raw);
+  if (!saved || typeof saved !== 'object') return defaults;
+  if (saved.schemaVersion !== undefined && (!Number.isInteger(saved.schemaVersion) || saved.schemaVersion > limitSchemaVersion)) return defaults;
+  if (!validLimit(saved.a) || !validLimit(saved.b)) return defaults;
+  // Older saves have no schemaVersion or operation list. Keep their limits and timer.
+  const chosen = typeof saved.operations === 'string'
+    ? [...defaults.operations].filter(op => saved.operations.includes(op)).join('') : '';
+  return {
+    a:saved.a, b:saved.b, seconds:validSeconds(saved.seconds) ? saved.seconds : defaults.seconds,
+    operations:availableOperations({b:saved.b, operations:chosen}) ? chosen : defaults.operations
+  };
+}
+try { limits = parseSavedLimits(localStorage.getItem(limitKey)); } catch {}
+
+let toastTimer, toastHideTimer;
+function showToast(text) {
+  const toast = el('toast');
+  if (!toast || !text) return;
+  clearTimeout(toastTimer);
+  clearTimeout(toastHideTimer);
+  toast.textContent = text;
+  if (typeof toast.showPopover === 'function') {
+    try { if (!toast.matches(':popover-open')) toast.showPopover(); } catch {}
   }
-} catch {}
+  toast.classList.add('is-visible');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+    if (typeof toast.hidePopover === 'function') {
+      toastHideTimer = setTimeout(() => {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }, 220);
+    }
+  }, 1800);
+}
+
+function showCrashBanner() {
+  const banner = el('crashBanner');
+  if (!banner) return;
+  banner.hidden = false;
+}
+window.addEventListener('error', event => {
+  if (event?.error || (event?.message && event.message !== 'Script error.')) showCrashBanner();
+});
+window.addEventListener('unhandledrejection', () => {
+  showCrashBanner();
+});
+el('crashReset').onclick = () => {
+  try { localStorage.removeItem(storageKey); } catch {}
+  try { localStorage.removeItem(limitKey); } catch {}
+  choice = null;
+  challenge = null;
+  limits = defaults;
+  el('crashBanner').hidden = true;
+  if (location.protocol !== 'file:') history.replaceState(null, '', location.pathname + location.search);
+  translate();
+  ready();
+};
+el('crashReload').onclick = () => history.go(0);
 
 const keys = [...el('answers').children];
 const preferences = el('preferences');
@@ -195,7 +244,11 @@ el('copyLink').onclick = el('copy').onclick = async event => {
   const button = event.currentTarget;
   try {
     await navigator.clipboard.writeText(current.url);
-    if (current === card) button.textContent = labels().copied;
+    if (current === card) {
+      button.dataset.copied = 'true';
+      setTimeout(() => { delete button.dataset.copied; }, 1800);
+      showToast(labels().copied);
+    }
   } catch {
     if (current !== card) return;
     shareOptions();
@@ -300,7 +353,12 @@ el('restart').onclick = el('again').onclick = () => {
 document.addEventListener('visibilitychange', tick);
 window.addEventListener('pageshow',tick);
 document.addEventListener('keydown', event => {
-  if (dialog.open || preferences.open || event.ctrlKey || event.metaKey || event.altKey ||
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === '?' && !event.repeat && !event.target?.matches?.('input, textarea, select')) {
+    if (dialog.open) { event.preventDefault(); dialog.close(); return; }
+    if (!preferences.open && !options.open) { event.preventDefault(); dialog.showModal(); return; }
+  }
+  if (dialog.open || preferences.open || options.open ||
       event.target === language || el('answers').hidden) return;
   if (event.repeat && ['Enter',' '].includes(event.key)) event.preventDefault();
   if (!event.repeat && /^[1-4]$/.test(event.key)) keys[Number(event.key)-1].click();
@@ -368,7 +426,7 @@ el('limits').onsubmit = event => {
     if (location.protocol !== 'file:') history.replaceState(null,'',location.pathname + location.search);
   }
   limits = updated;
-  try { localStorage.setItem(limitKey, JSON.stringify(limits)); } catch {}
+  try { localStorage.setItem(limitKey, JSON.stringify({schemaVersion:limitSchemaVersion, ...limits})); } catch {}
   if (round.end === null) ready();
 };
 window.addEventListener('hashchange', () => {

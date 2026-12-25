@@ -1058,3 +1058,26 @@ for (const [code, highlights] of Object.entries({
   bold('installApple', highlights.installApple);
   bold('installAndroid', highlights.installAndroid);
 }
+
+// Defensive error escape-hatch strings across all 18 locales.
+const crashKeys = ['crashTitle','crashReset','crashReload'];
+for (const [code, labels] of Object.entries({
+  en:['Something went wrong. You can reset settings or reload the page.','Reset settings','Reload page'],
+  'zh-TW':['發生未預期的錯誤。你可以重設設定或重新載入頁面。','重設設定','重新載入'],
+  'zh-CN':['发生未预期的错误。你可以重置设置或重新加载页面。','重置设置','重新加载'],
+  ja:['予期しないエラーが発生しました。設定をリセットするか、ページを再読み込みしてください。','設定をリセット','再読み込み'],
+  ko:['예상치 못한 오류가 발생했습니다. 설정을 초기화하거나 페이지를 새로고침하세요.','설정 초기화','새로고침'],
+  es:['Algo salió mal. Puedes restablecer los ajustes o recargar la página.','Restablecer ajustes','Recargar'],
+  pt:['Algo deu errado. Você pode redefinir as configurações ou recarregar a página.','Redefinir ajustes','Recarregar'],
+  fr:['Une erreur est survenue. Vous pouvez réinitialiser les réglages ou recharger la page.','Réinitialiser','Recharger'],
+  de:['Etwas ist schiefgelaufen. Du kannst die Einstellungen zurücksetzen oder die Seite neu laden.','Zurücksetzen','Neu laden'],
+  it:['Qualcosa è andato storto. Puoi ripristinare le impostazioni o ricaricare la pagina.','Ripristina','Ricarica'],
+  ru:['Произошла ошибка. Можно сбросить настройки или перезагрузить страницу.','Сбросить настройки','Перезагрузить'],
+  tr:['Bir sorun oluştu. Ayarları sıfırlayabilir veya sayfayı yeniden yükleyebilirsiniz.','Ayarları sıfırla','Yeniden yükle'],
+  ar:['حدث خطأ غير متوقع. يمكنك إعادة ضبط الإعدادات أو إعادة تحميل الصفحة.','إعادة ضبط الإعدادات','إعادة التحميل'],
+  hi:['कुछ गलत हो गया। आप सेटिंग्स रीसेट कर सकते हैं या पेज फिर से लोड कर सकते हैं।','सेटिंग्स रीसेट करें','पृष्ठ रीलोड करें'],
+  bn:['কিছু ভুল হয়েছে। আপনি সেটিংস রিসেট করতে বা পৃষ্ঠাটি পুনরায় লোড করতে পারেন।','সেটিংস রিসেট করুন','পুনরায় লোড করুন'],
+  id:['Terjadi kesalahan. Anda dapat mereset pengaturan atau memuat ulang halaman.','Reset pengaturan','Muat ulang'],
+  vi:['Đã xảy ra sự cố. Bạn có thể đặt lại cài đặt hoặc tải lại trang.','Đặt lại cài đặt','Tải lại'],
+  th:['เกิดข้อผิดพลาด คุณสามารถรีเซ็ตการตั้งค่าหรือโหลดหน้านี้ใหม่ได้','รีเซ็ตการตั้งค่า','โหลดใหม่']
+})) crashKeys.forEach((key,i) => { messages[code][key] = labels[i]; });

@@ -6,10 +6,15 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f8f8f2">
   <meta name="description" content="Mental math — Practice addition, subtraction, multiplication and division in a timed mental math game. Tap one of four answers to play offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mental math">
+  <meta property="og:description" content="Mental math — Practice addition, subtraction, multiplication and division in a timed mental math game. Tap one of four answers to play offline.">
   <title>Mental math</title>
   <meta name="apple-mobile-web-app-title" content="Mental math">
   <meta name="application-name" content="Mental math">
   <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/mental-math/">
+  <meta property="og:image" content="https://peterkuo.github.io/mental-math/icons/app-512.png">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/mental-math/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/mental-math/?lang=en">
   <link rel="alternate" hreflang="zh-TW" href="https://peterkuo.github.io/mental-math/?lang=zh-TW">
@@ -201,5 +206,13 @@
     <button id="copyLink" data-text="copy">Copy challenge link</button>
     <input id="manualLink" type="text" readonly dir="ltr" hidden>
   </dialog>
+  <div id="crashBanner" class="crash-banner" role="alert" hidden>
+    <p data-text="crashTitle">Something went wrong. You can reset settings or reload the page.</p>
+    <div class="crash-actions">
+      <button id="crashReset" type="button" data-text="crashReset">Reset settings</button>
+      <button id="crashReload" type="button" class="primary" data-text="crashReload">Reload page</button>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual"></div>
 </body>
 </html>

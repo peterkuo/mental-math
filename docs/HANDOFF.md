@@ -1,5 +1,26 @@
 # webMentalMath 接手紀錄
 
+## v019 R2 規範升級（d6540e5）、防禦性前端、UI 打磨與 GitHub Actions CI
+
+- **R2 規範與穩健性底線**：
+  - **四層知識庫**：`docs/KNOWLEDGE.md` 升級對齊 `webapp-kit/template/docs/KNOWLEDGE.md`（願景／憲法／真人原話 → 技術真相 → 核心決策與踩坑 → 近期收件區，保留全部既有決策與原話，≤ 150 行）。
+  - **`schemaVersion` 與損毀 JSON 降級**：`app.js` 讀取 `webMentalMath.limits` 新增 `parseSavedLimits()`（相容舊格式無 `schemaVersion`，遇損毀 JSON、非法型別或高於目前版本安全降級回 `defaults`），寫入時帶 `schemaVersion: 1`；嚴守只用 `localStorage.getItem`/`setItem`/`removeItem` 以相容 `tools/history.mjs` 隔離檢查。
+  - **全域錯誤逃生出口**：監聽 `window` `error` / `unhandledrejection`，異常時顯示低調 `#crashBanner`（18 語系 `crashTitle`、`crashReset`、`crashReload`），提供「重設設定」與「重新載入（`history.go(0)`，避免觸發離線檔 `location.reload` 禁令）」自救按鈕。
+  - **Zero CDN Drift**：維持零外部執行期依賴；`og:url` 與 `og:image` 置於 `<!-- web:head -->` 內，確保正式站有完整 Open Graph 預覽卡且 `offline.html` 不夾帶外部網址。
+- **系列一致性與 UI 專業打磨**：
+  - `style.css` 對齊共用 Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`，保留 `--paper`/`--green` 別名）與強化版 `@media (prefers-reduced-motion: reduce)`。
+  - **窄螢幕頂列 ≥ 44×44px**：修正 `@media (max-width:520px)` 下 `header .icon` 由 `clamp(38px,11vw,44px)` 調整為 `var(--tap-min)`（原 `390px` 寬度僅 `42.9px`），並微調 `.brand` 字級與間距確保 18 語系皆不溢位。
+  - **微互動與懸停質感**：補齊 `#restart`、`#share`、`#copy`、`#copyLink`、`#update`、`#offline`、`#crashReset`、`#moreApps` hover 態、`#share:disabled` 停用態、調整 `#copy` 垂直間距避免誤觸，並將複製成功提示升級為 **1.8 秒自動淡出 Top-Layer Popover `#toast`**（不擠動按鈕寬度、`#shareOptions` `<dialog>` 開啟時仍浮在最上層）。
+  - **快捷鍵**：補齊 `?` 開／關說明對話框（`Esc` 關彈窗由原生 `<dialog>` 支援、`Ctrl/⌘+S` 下載離線檔維持原機制）。
+  - **R053 分享按鈕**：維持 `v018` 拍板定案，僅設於高動機結算畫面 `#result`（防限時作答主頁誤觸，已向共通規範送出 `R092` 提案）。
+  - **Open Graph**：補齊 `og:type`、`og:title`、`og:description`、`og:url`、`og:image`（`offline.html` 僅保留無 URL 標籤）。
+- **CI 與自動化驗收**：
+  - 新增 `tools/smoke.mjs`（內建白名單隨機 port server、Playwright 測 `1280×800` 與 `390×844`、44px 圖示、`?`/`Esc`、`schemaVersion: 1` 重整還原，及 `--url` 部署後查核）與 `.github/workflows/verify.yml`。
+  - `tools/verify.mjs` 新增 R2 baseline 靜態檢查，共 **31/31 通過**；全部 `.js`/`.mjs` `node --check` 通過；`offline.html` 已重建同步。
+  - 無頭 Edge CDP 實測（HTTP 預覽＋`file://` 單檔）：0 `console.error`/`pageerror`/失敗請求、桌面 `1280×800` 與 18 語系 × (`390×844`／`844×390`) 全數無水平溢位且頂列圖示全 ≥ `44×44px`、`?`/`Esc`、R034 粗體、`schemaVersion: 1` 還原、損毀 JSON 復原回 `2:00`、10 秒負分結算與 `#shareOptions`、`#copyLink` 1.8s `#toast` 按鈕零抖動（130px → 130px）＋剪貼簿失敗 `#manualLink` 降級、`#crashBanner` 自救重設，全部 PASS。
+- **已知限制與實機待測**：iPhone／iPad／Android 手機和平板實機（握持、主畫面安裝、螢幕鍵盤、鎖屏、原生分享面板與 LINE 是否同收圖文）、Mac `⌘S`、18 語系母語校對；舊版瀏覽器若不支援 Popover API，`#toast` 自動降級為 `.is-visible` 浮層。
+- **下一步**：`publish.mjs` 封存 `v018` 至 `history/v018.html` 並發布 `v019` 至 `origin/main`；公開清單 `webApps` 版號同步留待協調者批次更新。
+
 ## v018 R034 說明重點粗體、meta 一致化與待機 hashchange
 
 - **R034 說明重點粗體**：`app.js` 新增安全 DOM 解析函式 `setRichText()`（不使用 `innerHTML`），`locales.js` 為 18 語系的 `rules`、`updates`、`fixedVersion`、`installApple`、`installAndroid` 加上關鍵動作與條件粗體；`site.js` 安裝模式同步支援 `setRichText()`；`tools/verify.mjs` 補齊 18 語系粗體配對驗收。

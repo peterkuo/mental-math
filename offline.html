@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f8f8f2">
   <meta name="description" content="Mental math — Practice addition, subtraction, multiplication and division in a timed mental math game. Tap one of four answers to play offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mental math">
+  <meta property="og:description" content="Mental math — Practice addition, subtraction, multiplication and division in a timed mental math game. Tap one of four answers to play offline.">
   <title>Mental math</title>
   <meta name="apple-mobile-web-app-title" content="Mental math">
   <meta name="application-name" content="Mental math">
@@ -14,16 +17,21 @@
 * { box-sizing:border-box }
 [hidden] { display:none !important }
 :root {
-  --paper:#f8f8f2;
+  --bg:#f8f8f2;
+  --surface:#fffef9;
   --ink:#243f35;
-  --green:#34765c;
+  --accent:#34765c;
   --quiet:#586e64;
   --line:#dce3d9;
+  --radius:14px;
+  --tap-min:44px;
+  --paper:var(--bg);
+  --green:var(--accent);
   --gap:clamp(7px,1.45svh,18px);
   -webkit-text-size-adjust:100%;
   font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
   color:var(--ink);
-  background:var(--paper);
+  background:var(--bg);
   font-variant-numeric:tabular-nums;
 }
 body { margin:0 }
@@ -59,7 +67,7 @@ header .icon { flex-shrink:0 }
 .release { display:inline-flex; align-items:baseline; gap:.35em; align-self:center; white-space:nowrap; flex-shrink:0; letter-spacing:0; font-size:13px; color:var(--quiet); font-weight:500 }
 #version, .byline { font-size:1em; letter-spacing:0 }
 .byline { color:#60746a; font-weight:450 }
-.icon { position:relative; justify-content:center; width:44px; height:44px; border-radius:50%; color:#465e54; font-size:30px }
+.icon { position:relative; justify-content:center; width:var(--tap-min); height:var(--tap-min); border-radius:50%; color:#465e54; font-size:30px; transition:background-color .15s ease }
 #language { position:absolute; inset:0; opacity:0; height:100%; width:100%; font-size:16px }
 .icon:active { background:#e1ede4 }
 .game {
@@ -112,15 +120,16 @@ header .icon { flex-shrink:0 }
   position:relative;
   border:1px solid #d9ded4;
   border-radius:clamp(16px,3.5cqw,23px);
-  background:#fffefa;
+  background:var(--surface);
   box-shadow:0 4px 0 #dbe0d5,0 6px 10px #243b2c08;
   font-size:min(56px,11.5cqw,30cqh); line-height:1.1;
   font-weight:600; letter-spacing:-.025em;
-  transition:background-color .1s,box-shadow .1s;
+  transition:background-color .1s,box-shadow .1s,transform .08s;
 }
 @media (hover:hover) {
   #answers button:enabled:hover { border-color:#85af97; background:#f4faf2 }
-  .icon:hover,#reset:hover { background:#e6ede4 }
+  .icon:hover,#reset:hover,#restart:hover,#share:hover,#copy:hover,#copyLink:hover,#update:hover,#offline:hover,#crashReset:hover { background:#e6ede4 }
+  #moreApps:hover { text-decoration-thickness:2px }
   .primary:hover { background:#276148 }
 }
 #answers button:enabled:active { box-shadow:inset 0 2px 3px #28332e15; background:#dfeee1; transform:translateY(3px) }
@@ -134,7 +143,8 @@ header .icon { flex-shrink:0 }
   display:flex;
   align-items:center; justify-content:center; gap:8px;
   background:#e7eee5; color:#305f4d; font-size:16px; font-weight:600;
-  min-height:44px; padding:8px 18px; border-radius:14px;
+  min-height:var(--tap-min); padding:8px 18px; border-radius:var(--radius);
+  transition:background-color .15s ease;
 }
 #restart svg { width:20px; height:20px }
 #restart:active { background:#d3e4d7 }
@@ -171,10 +181,12 @@ body:not(.ready) .note svg { display:none }
 }
 .result-actions { display:grid; justify-items:center; gap:10px; width:min(100%,340px) }
 #share,#copy,#copyLink {
-  color:var(--green); min-height:46px; font-size:17px; font-weight:600;
-  padding:8px 14px; border-radius:12px;
+  color:var(--accent); min-height:46px; font-size:17px; font-weight:600;
+  padding:8px 14px; border-radius:12px; transition:background-color .15s ease;
 }
-#copy { font-size:15px; margin-top:-10px }
+#share:disabled { opacity:.6; cursor:default }
+#copy { font-size:15px; margin-top:-2px }
+#copyLink[data-copied="true"],#copy[data-copied="true"] { background:#e7eee5 }
 #share:active,#copy:active,#copyLink:active { background:#e7eee5 }
 #shareOptions { text-align:center }
 #cardPreview { display:block; width:min(100%,38svh); height:auto; margin:8px auto 16px; border-radius:14px }
@@ -182,14 +194,15 @@ body:not(.ready) .note svg { display:none }
 #manualLink { font-size:16px; direction:ltr }
 .primary,#reset,#update,#offline {
   display:block; border-radius:15px; padding:14px 20px; font-weight:600;
-  text-align:center; min-height:48px; overflow-wrap:anywhere
+  text-align:center; min-height:48px; overflow-wrap:anywhere;
+  transition:background-color .15s ease,transform .08s ease;
 }
 .primary { color:white; background:var(--green) }
 #again { width:100%; font-size:21px; padding:16px; box-shadow:0 4px #23563f }
 .primary:active { transform:translateY(2px) }
 dialog {
   width:min(440px,92vw); max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  border:none; color:inherit; padding:clamp(16px,5vw,28px); border-radius:24px; background:#fffef9;
+  border:none; color:inherit; padding:clamp(16px,5vw,28px); border-radius:24px; background:var(--surface);
   box-shadow:0 14px 60px #243f3521; overflow-wrap:anywhere; overscroll-behavior:contain
 }
 dialog::backdrop { background:#23392e55 }
@@ -248,11 +261,11 @@ label:has([aria-invalid]) .range,
   .stat { gap:8px }
 }
 @media (max-width:520px) {
-  .brand { font-size:clamp(14px,4.3vw,20px); gap:6px; letter-spacing:-.5px }
-  .brand svg:first-child { width:clamp(24px,7.5vw,32px); height:auto }
+  .brand { font-size:clamp(13px,3.9vw,19px); gap:5px; letter-spacing:-.4px }
+  .brand svg:first-child { width:clamp(24px,6.8vw,32px); height:auto }
   .release { font-size:11px }
   header { gap:0 }
-  header .icon { width:clamp(38px,11vw,44px) }
+  header .icon { width:var(--tap-min); min-width:var(--tap-min); height:var(--tap-min) }
   header .icon svg { width:22px; height:22px }
 }
 @media (max-height:620px) {
@@ -297,9 +310,56 @@ label:has([aria-invalid]) .range,
   #again { font-size:18px; padding:12px }
 }
 @media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
   #answers button,.playing #bar { transition:none }
   .playing .note { animation:none }
 }
+
+.toast {
+  position:fixed;
+  inset:auto 16px calc(env(safe-area-inset-bottom) + 22px);
+  margin:0 auto;
+  width:fit-content;
+  max-width:calc(100vw - 32px);
+  padding:10px 18px;
+  border:0;
+  border-radius:999px;
+  background:var(--ink);
+  color:var(--bg);
+  font-size:15px;
+  font-weight:550;
+  line-height:1.35;
+  text-align:center;
+  box-shadow:0 8px 24px #182b2333;
+  pointer-events:none;
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .2s ease,transform .2s ease;
+  z-index:100;
+}
+.toast:popover-open,.toast.is-visible { display:block; opacity:1; transform:translateY(0) }
+.toast:not(:popover-open):not(.is-visible) { display:none }
+
+.crash-banner {
+  position:fixed;
+  inset:auto 16px calc(env(safe-area-inset-bottom) + 16px);
+  margin:0 auto;
+  width:min(440px,calc(100vw - 32px));
+  padding:16px 18px;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:0 12px 36px #243f3524;
+  z-index:90;
+}
+.crash-banner p { margin:0 0 12px; font-size:15px }
+.crash-actions { display:flex; flex-wrap:wrap; gap:10px }
+.crash-actions button {
+  flex:1 1 140px; min-height:var(--tap-min); padding:10px 14px;
+  border-radius:12px; font-size:15px; font-weight:600;
+}
+#crashReset { background:#e8f1e8; color:#265a42 }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */
 #versions, #versions * { box-sizing:border-box }
@@ -478,8 +538,16 @@ SOFTWARE.</pre></details>
     <button id="copyLink" data-text="copy">Copy challenge link</button>
     <input id="manualLink" type="text" readonly dir="ltr" hidden>
   </dialog>
+  <div id="crashBanner" class="crash-banner" role="alert" hidden>
+    <p data-text="crashTitle">Something went wrong. You can reset settings or reload the page.</p>
+    <div class="crash-actions">
+      <button id="crashReset" type="button" data-text="crashReset">Reset settings</button>
+      <button id="crashReload" type="button" class="primary" data-text="crashReload">Reload page</button>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual"></div>
 <script>
-const RELEASE = 'v018';
+const RELEASE = 'v019';
 </script>
 <script>
 'use strict';
@@ -1542,6 +1610,29 @@ for (const [code, highlights] of Object.entries({
   bold('installApple', highlights.installApple);
   bold('installAndroid', highlights.installAndroid);
 }
+
+// Defensive error escape-hatch strings across all 18 locales.
+const crashKeys = ['crashTitle','crashReset','crashReload'];
+for (const [code, labels] of Object.entries({
+  en:['Something went wrong. You can reset settings or reload the page.','Reset settings','Reload page'],
+  'zh-TW':['發生未預期的錯誤。你可以重設設定或重新載入頁面。','重設設定','重新載入'],
+  'zh-CN':['发生未预期的错误。你可以重置设置或重新加载页面。','重置设置','重新加载'],
+  ja:['予期しないエラーが発生しました。設定をリセットするか、ページを再読み込みしてください。','設定をリセット','再読み込み'],
+  ko:['예상치 못한 오류가 발생했습니다. 설정을 초기화하거나 페이지를 새로고침하세요.','설정 초기화','새로고침'],
+  es:['Algo salió mal. Puedes restablecer los ajustes o recargar la página.','Restablecer ajustes','Recargar'],
+  pt:['Algo deu errado. Você pode redefinir as configurações ou recarregar a página.','Redefinir ajustes','Recarregar'],
+  fr:['Une erreur est survenue. Vous pouvez réinitialiser les réglages ou recharger la page.','Réinitialiser','Recharger'],
+  de:['Etwas ist schiefgelaufen. Du kannst die Einstellungen zurücksetzen oder die Seite neu laden.','Zurücksetzen','Neu laden'],
+  it:['Qualcosa è andato storto. Puoi ripristinare le impostazioni o ricaricare la pagina.','Ripristina','Ricarica'],
+  ru:['Произошла ошибка. Можно сбросить настройки или перезагрузить страницу.','Сбросить настройки','Перезагрузить'],
+  tr:['Bir sorun oluştu. Ayarları sıfırlayabilir veya sayfayı yeniden yükleyebilirsiniz.','Ayarları sıfırla','Yeniden yükle'],
+  ar:['حدث خطأ غير متوقع. يمكنك إعادة ضبط الإعدادات أو إعادة تحميل الصفحة.','إعادة ضبط الإعدادات','إعادة التحميل'],
+  hi:['कुछ गलत हो गया। आप सेटिंग्स रीसेट कर सकते हैं या पेज फिर से लोड कर सकते हैं।','सेटिंग्स रीसेट करें','पृष्ठ रीलोड करें'],
+  bn:['কিছু ভুল হয়েছে। আপনি সেটিংস রিসেট করতে বা পৃষ্ঠাটি পুনরায় লোড করতে পারেন।','সেটিংস রিসেট করুন','পুনরায় লোড করুন'],
+  id:['Terjadi kesalahan. Anda dapat mereset pengaturan atau memuat ulang halaman.','Reset pengaturan','Muat ulang'],
+  vi:['Đã xảy ra sự cố. Bạn có thể đặt lại cài đặt hoặc tải lại trang.','Đặt lại cài đặt','Tải lại'],
+  th:['เกิดข้อผิดพลาด คุณสามารถรีเซ็ตการตั้งค่าหรือโหลดหน้านี้ใหม่ได้','รีเซ็ตการตั้งค่า','โหลดใหม่']
+})) crashKeys.forEach((key,i) => { messages[code][key] = labels[i]; });
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1874,19 +1965,68 @@ window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
 
 const limitKey = 'webMentalMath.limits';
+const limitSchemaVersion = 1;
 let limits = defaults;
-try {
-  const saved = JSON.parse(localStorage.getItem(limitKey));
-  if (validLimit(saved?.a) && validLimit(saved?.b)) {
-    // Older saves have no operation list. Keep their limits and timer.
-    const chosen = typeof saved.operations === 'string'
-      ? [...defaults.operations].filter(op => saved.operations.includes(op)).join('') : '';
-    limits = {
-      a:saved.a, b:saved.b, seconds:validSeconds(saved.seconds) ? saved.seconds : defaults.seconds,
-      operations:availableOperations({b:saved.b, operations:chosen}) ? chosen : defaults.operations
-    };
+function parseSavedLimits(raw) {
+  if (!raw) return defaults;
+  const saved = JSON.parse(raw);
+  if (!saved || typeof saved !== 'object') return defaults;
+  if (saved.schemaVersion !== undefined && (!Number.isInteger(saved.schemaVersion) || saved.schemaVersion > limitSchemaVersion)) return defaults;
+  if (!validLimit(saved.a) || !validLimit(saved.b)) return defaults;
+  // Older saves have no schemaVersion or operation list. Keep their limits and timer.
+  const chosen = typeof saved.operations === 'string'
+    ? [...defaults.operations].filter(op => saved.operations.includes(op)).join('') : '';
+  return {
+    a:saved.a, b:saved.b, seconds:validSeconds(saved.seconds) ? saved.seconds : defaults.seconds,
+    operations:availableOperations({b:saved.b, operations:chosen}) ? chosen : defaults.operations
+  };
+}
+try { limits = parseSavedLimits(localStorage.getItem(limitKey)); } catch {}
+
+let toastTimer, toastHideTimer;
+function showToast(text) {
+  const toast = el('toast');
+  if (!toast || !text) return;
+  clearTimeout(toastTimer);
+  clearTimeout(toastHideTimer);
+  toast.textContent = text;
+  if (typeof toast.showPopover === 'function') {
+    try { if (!toast.matches(':popover-open')) toast.showPopover(); } catch {}
   }
-} catch {}
+  toast.classList.add('is-visible');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+    if (typeof toast.hidePopover === 'function') {
+      toastHideTimer = setTimeout(() => {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }, 220);
+    }
+  }, 1800);
+}
+
+function showCrashBanner() {
+  const banner = el('crashBanner');
+  if (!banner) return;
+  banner.hidden = false;
+}
+window.addEventListener('error', event => {
+  if (event?.error || (event?.message && event.message !== 'Script error.')) showCrashBanner();
+});
+window.addEventListener('unhandledrejection', () => {
+  showCrashBanner();
+});
+el('crashReset').onclick = () => {
+  try { localStorage.removeItem(storageKey); } catch {}
+  try { localStorage.removeItem(limitKey); } catch {}
+  choice = null;
+  challenge = null;
+  limits = defaults;
+  el('crashBanner').hidden = true;
+  if (location.protocol !== 'file:') history.replaceState(null, '', location.pathname + location.search);
+  translate();
+  ready();
+};
+el('crashReload').onclick = () => history.go(0);
 
 const keys = [...el('answers').children];
 const preferences = el('preferences');
@@ -2010,7 +2150,11 @@ el('copyLink').onclick = el('copy').onclick = async event => {
   const button = event.currentTarget;
   try {
     await navigator.clipboard.writeText(current.url);
-    if (current === card) button.textContent = labels().copied;
+    if (current === card) {
+      button.dataset.copied = 'true';
+      setTimeout(() => { delete button.dataset.copied; }, 1800);
+      showToast(labels().copied);
+    }
   } catch {
     if (current !== card) return;
     shareOptions();
@@ -2115,7 +2259,12 @@ el('restart').onclick = el('again').onclick = () => {
 document.addEventListener('visibilitychange', tick);
 window.addEventListener('pageshow',tick);
 document.addEventListener('keydown', event => {
-  if (dialog.open || preferences.open || event.ctrlKey || event.metaKey || event.altKey ||
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === '?' && !event.repeat && !event.target?.matches?.('input, textarea, select')) {
+    if (dialog.open) { event.preventDefault(); dialog.close(); return; }
+    if (!preferences.open && !options.open) { event.preventDefault(); dialog.showModal(); return; }
+  }
+  if (dialog.open || preferences.open || options.open ||
       event.target === language || el('answers').hidden) return;
   if (event.repeat && ['Enter',' '].includes(event.key)) event.preventDefault();
   if (!event.repeat && /^[1-4]$/.test(event.key)) keys[Number(event.key)-1].click();
@@ -2183,7 +2332,7 @@ el('limits').onsubmit = event => {
     if (location.protocol !== 'file:') history.replaceState(null,'',location.pathname + location.search);
   }
   limits = updated;
-  try { localStorage.setItem(limitKey, JSON.stringify(limits)); } catch {}
+  try { localStorage.setItem(limitKey, JSON.stringify({schemaVersion:limitSchemaVersion, ...limits})); } catch {}
   if (round.end === null) ready();
 };
 window.addEventListener('hashchange', () => {
