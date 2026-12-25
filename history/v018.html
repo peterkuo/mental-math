@@ -1,0 +1,2219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f8f8f2">
+  <meta name="description" content="Mental math — Practice addition, subtraction, multiplication and division in a timed mental math game. Tap one of four answers to play offline.">
+  <title>Mental math</title>
+  <meta name="apple-mobile-web-app-title" content="Mental math">
+  <meta name="application-name" content="Mental math">
+  <meta name="robots" content="noindex">
+  <style>
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root {
+  --paper:#f8f8f2;
+  --ink:#243f35;
+  --green:#34765c;
+  --quiet:#586e64;
+  --line:#dce3d9;
+  --gap:clamp(7px,1.45svh,18px);
+  -webkit-text-size-adjust:100%;
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:var(--paper);
+  font-variant-numeric:tabular-nums;
+}
+body { margin:0 }
+main {
+  box-sizing:border-box;
+  height:100vh;
+  height:100svh;
+  display:flex;
+  flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + clamp(48px,7svh,80px))
+    calc(env(safe-area-inset-right) + clamp(14px,5vw,42px))
+    calc(env(safe-area-inset-bottom) + 10px)
+    calc(env(safe-area-inset-left) + clamp(14px,5vw,42px));
+}
+button,select,input { font:inherit; color:inherit }
+button,select { cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+button { appearance:none; padding:0; background:none; border:0; user-select:none }
+button:focus-visible,.icon:has(:focus-visible),input:focus-visible,a:focus-visible {
+  outline:3px solid #548f79; outline-offset:3px
+}
+svg {
+  width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round; flex-shrink:0
+}
+header,.brand,.icon,.stat,.clock,.note,.actions,form[method=dialog] {
+  display:flex; align-items:center
+}
+header { width:min(100%,820px); margin:0 auto; gap:4px }
+.brand { margin-inline-end:auto; min-width:0; gap:10px; font-size:21px; font-weight:700; letter-spacing:-.4px }
+#brandName { line-height:1.15; overflow-wrap:anywhere }
+header .icon { flex-shrink:0 }
+.brand svg:first-child { width:36px; height:36px }
+.release { display:inline-flex; align-items:baseline; gap:.35em; align-self:center; white-space:nowrap; flex-shrink:0; letter-spacing:0; font-size:13px; color:var(--quiet); font-weight:500 }
+#version, .byline { font-size:1em; letter-spacing:0 }
+.byline { color:#60746a; font-weight:450 }
+.icon { position:relative; justify-content:center; width:44px; height:44px; border-radius:50%; color:#465e54; font-size:30px }
+#language { position:absolute; inset:0; opacity:0; height:100%; width:100%; font-size:16px }
+.icon:active { background:#e1ede4 }
+.game {
+  width:min(100%,620px);
+  flex:1;
+  max-height:990px;
+  margin:0 auto;
+  padding-top:clamp(12px,2.6svh,34px);
+  display:grid;
+  grid-template-rows:auto 5px minmax(72px,.28fr) minmax(122px,.5fr) 48px minmax(44px,.22fr);
+  row-gap:var(--gap);
+  container-type:inline-size;
+}
+.stats { display:grid; align-items:center; grid-template-columns:1fr auto 1fr; gap:5px }
+.stat { gap:9px; font-size:17px; font-weight:500; color:var(--quiet); line-height:1.2 }
+.stat:last-child { justify-self:end }
+.stat b { font-size:26px; color:var(--ink); font-weight:650 }
+.stat svg:first-child { border-radius:50%; color:white; stroke-width:2.6 }
+.tick { background:#4d906d }
+.cross { background:#cd775d }
+.clock { gap:9px; font-weight:650; font-size:clamp(27px,7.4cqw,38px); line-height:1.2; letter-spacing:-1px }
+#time.ten-minutes { min-width:4.4ch; text-align:right }
+.clock svg:first-child { width:.81em; height:.81em; color:var(--green) }
+.track { background:#dfe8de; border-radius:12px; overflow:hidden }
+#bar { background:#5f9977; height:100%; border-radius:inherit; transform-origin:left }
+.playing #bar { transition:transform .1s linear }
+.scene {
+  display:grid; place-items:center; container-type:size;
+}
+#prompt {
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 1.18em minmax(0,1fr);
+  align-items:center;
+  /* Reserve both sides for the longest operand before the first tap. */
+  font:600 min(132px,84cqh,100cqw / (1.2 + 1.24 * var(--digits,3)))/1.1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  color:#203f33;
+}
+#left { text-align:right }
+#operator { text-align:center; color:var(--green) }
+#right { text-align:left }
+.controls { min-width:0; display:grid; place-items:center; padding-bottom:5px }
+#answers {
+  display:grid; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(2,1fr);
+  container-type:size;
+  width:100%; height:100%; gap:clamp(12px,2.6cqw,18px); row-gap:clamp(14px,2.3dvh,24px)
+}
+#answers button {
+  position:relative;
+  border:1px solid #d9ded4;
+  border-radius:clamp(16px,3.5cqw,23px);
+  background:#fffefa;
+  box-shadow:0 4px 0 #dbe0d5,0 6px 10px #243b2c08;
+  font-size:min(56px,11.5cqw,30cqh); line-height:1.1;
+  font-weight:600; letter-spacing:-.025em;
+  transition:background-color .1s,box-shadow .1s;
+}
+@media (hover:hover) {
+  #answers button:enabled:hover { border-color:#85af97; background:#f4faf2 }
+  .icon:hover,#reset:hover { background:#e6ede4 }
+  .primary:hover { background:#276148 }
+}
+#answers button:enabled:active { box-shadow:inset 0 2px 3px #28332e15; background:#dfeee1; transform:translateY(3px) }
+#answers button:disabled {
+  background:#f6e8de; color:#96523c; box-shadow:none; border-color:#e4cfc2; cursor:default;
+  text-decoration:line-through; text-decoration-thickness:2px; opacity:1;
+}
+.note { justify-content:center; gap:8px; text-align:center; color:var(--quiet); font-size:16px; line-height:1.25 }
+#restart {
+  place-self:start center;
+  display:flex;
+  align-items:center; justify-content:center; gap:8px;
+  background:#e7eee5; color:#305f4d; font-size:16px; font-weight:600;
+  min-height:44px; padding:8px 18px; border-radius:14px;
+}
+#restart svg { width:20px; height:20px }
+#restart:active { background:#d3e4d7 }
+.note svg:first-child { width:21px; height:21px }
+body:not(.ready) .note svg { display:none }
+.playing .note { animation:fade 1s ease-out 6s forwards }
+@keyframes fade { to { opacity:0 } }
+.done .game { display:none }
+#result {
+  flex:1; width:min(100%,540px); max-height:900px; margin-inline:auto;
+  display:flex; flex-direction:column; align-items:center; justify-content:safe center;
+  gap:clamp(18px,5svh,48px); text-align:center; container-type:inline-size;
+  padding-block:12px clamp(12px,8svh,76px); line-height:1.35;
+}
+.report { width:100%; font-size:clamp(16px,5cqw,22px) }
+#scoreTitle { font-weight:550; color:var(--quiet) }
+#score {
+  display:block; font-weight:700; line-height:1.12; margin-block:.05em .13em;
+  font-size:min(168px,16svh,32cqw,145cqw / var(--places)); letter-spacing:-.045em;
+}
+.counts,.counts > span,#share {
+  display:flex; align-items:center; justify-content:center; gap:.4em;
+}
+.counts { flex-wrap:wrap; gap:6px 7cqw; font-weight:600 }
+.counts svg { width:1.22em; height:1.22em; stroke-width:2.6; color:white; border-radius:50% }
+.difficulty {
+  width:min(100%,390px); margin:clamp(14px,3svh,32px) auto 0;
+  padding-top:clamp(14px,3svh,32px); border-top:1px solid var(--line);
+}
+#mode { font-weight:650 }
+#ranges {
+  display:flex; justify-content:center; flex-wrap:wrap; gap:4px 1.3em;
+  margin-top:7px; color:var(--quiet); font-size:.94em;
+}
+.result-actions { display:grid; justify-items:center; gap:10px; width:min(100%,340px) }
+#share,#copy,#copyLink {
+  color:var(--green); min-height:46px; font-size:17px; font-weight:600;
+  padding:8px 14px; border-radius:12px;
+}
+#copy { font-size:15px; margin-top:-10px }
+#share:active,#copy:active,#copyLink:active { background:#e7eee5 }
+#shareOptions { text-align:center }
+#cardPreview { display:block; width:min(100%,38svh); height:auto; margin:8px auto 16px; border-radius:14px }
+#saveCard { text-decoration:none; margin-bottom:6px }
+#manualLink { font-size:16px; direction:ltr }
+.primary,#reset,#update,#offline {
+  display:block; border-radius:15px; padding:14px 20px; font-weight:600;
+  text-align:center; min-height:48px; overflow-wrap:anywhere
+}
+.primary { color:white; background:var(--green) }
+#again { width:100%; font-size:21px; padding:16px; box-shadow:0 4px #23563f }
+.primary:active { transform:translateY(2px) }
+dialog {
+  width:min(440px,92vw); max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border:none; color:inherit; padding:clamp(16px,5vw,28px); border-radius:24px; background:#fffef9;
+  box-shadow:0 14px 60px #243f3521; overflow-wrap:anywhere; overscroll-behavior:contain
+}
+dialog::backdrop { background:#23392e55 }
+#preferences.above-keyboard {
+  --edge: max(6px,env(safe-area-inset-top,0px));
+  top:calc(var(--visible-top) + var(--edge));
+  bottom:calc(100% - var(--visible-top) - var(--visible-height) + 6px);
+  max-height:calc(var(--visible-height) - var(--edge) - 6px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+form[method=dialog] { justify-content:space-between; margin-bottom:10px }
+h2,h3 { margin:0; font-weight:650 }
+h3 { margin-top:1em; font-size:1em }
+p,pre { margin:.4em 0 1em; white-space:pre-wrap; line-height:1.6 }
+a,summary { color:var(--green) }
+footer { font-size:.9em; color:var(--quiet); border-top:1px solid var(--line); padding-top:1em }
+#moreApps { display:flex; align-items:center; width:fit-content; max-width:100%; min-height:44px; padding:8px 0; margin-top:4px; line-height:1.4; overflow-wrap:anywhere }
+#offline,#update,#reset { background:#e8f1e8; color:#265a42; width:100%; margin:.6em 0; text-decoration:none }
+#offline small { display:block }
+#updateStatus { color:var(--green) }
+#limits > label { display:grid; align-items:center; grid-template-columns:1fr 6em; gap:1em; padding:14px 0; border-top:1px solid var(--line) }
+#limits b { display:block; font-size:1.2em; color:var(--green); margin-bottom:4px }
+input[type=text] { width:100%; border:1px solid #b2bfb7; border-radius:12px; padding:10px 6px; font-size:22px; text-align:center; background:white }
+.range { color:var(--quiet); font-size:.9rem }
+#range { text-align:end; margin-top:0 }
+input[aria-invalid] { outline:2px solid #aa4329 }
+label:has([aria-invalid]) .range,
+#limits:has([aria-describedby="range"][aria-invalid]) #range { color:#aa4329; font-weight:bold }
+#operations { margin:0; padding:0 0 14px; border:0; min-width:0 }
+#operations legend { padding:0; margin:0 0 8px }
+#operations b { display:inline; margin-inline-end:6px }
+#operations > div { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(5px,1.6vw,10px) }
+#operations label {
+  display:flex; align-items:center; justify-content:center; gap:clamp(4px,1.3vw,8px);
+  min-height:48px; font-size:25px; font-weight:600; cursor:pointer; user-select:none;
+  touch-action:manipulation; color:var(--quiet); border:1px solid var(--line); border-radius:12px
+}
+#operations label:has(:checked) { color:var(--ink); background:#e8f1e8; border-color:#85af97 }
+#operations input { margin:0; width:18px; height:18px; accent-color:var(--green); cursor:pointer }
+#operations .sr-only { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+#factorMinimum { color:var(--quiet); font-size:.95rem }
+#limits:has(#b[aria-invalid]) #factorMinimum { color:#aa4329 }
+.actions { gap:12px; align-items:stretch }
+.actions button { flex:1; padding:12px 6px }
+#reset { margin:0 }
+@container (max-width:460px) {
+  .stat { gap:5px; font-size:14px }
+  .stat b { font-size:21px }
+  .stat svg:first-child { width:20px; height:20px }
+  .clock { gap:5px }
+  .note { font-size:14px }
+}
+@container (max-width:440px) {
+  .stat span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .stat { gap:8px }
+}
+@media (max-width:520px) {
+  .brand { font-size:clamp(14px,4.3vw,20px); gap:6px; letter-spacing:-.5px }
+  .brand svg:first-child { width:clamp(24px,7.5vw,32px); height:auto }
+  .release { font-size:11px }
+  header { gap:0 }
+  header .icon { width:clamp(38px,11vw,44px) }
+  header .icon svg { width:22px; height:22px }
+}
+@media (max-height:620px) {
+  #result { padding-block:10px; gap:16px }
+  .result-actions { gap:6px }
+  #again { padding:12px }
+  .game { padding-top:8px; row-gap:6px }
+  main { padding-bottom:calc(env(safe-area-inset-bottom) + 4px) }
+  .note { font-size:13px }
+}
+/* Short landscape screens keep one answer column under each thumb. */
+@media (orientation:landscape) and (max-height:600px), (min-aspect-ratio:17/10) and (max-height:760px) {
+  main {
+    padding-top:calc(env(safe-area-inset-top) + clamp(30px,9svh,60px));
+    padding-inline:calc(env(safe-area-inset-left) + 3vw) calc(env(safe-area-inset-right) + 3vw);
+  }
+  header,.game { width:min(100%,1080px) }
+  .game {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto 4px minmax(108px,1fr) 44px;
+    padding-top:clamp(4px,1.5svh,14px);
+    row-gap:clamp(5px,1.7svh,14px);
+  }
+  .stats,.track,.scene,.controls { grid-column:1/-1 }
+  .scene,.controls { grid-row:3 }
+  .scene { width:50%; justify-self:center }
+  #answers { grid-template-columns:23% 1fr 23%; gap:12px 0 }
+  #answers button:nth-child(even) { grid-column:3 }
+  #answers button { font-size:min(5.6cqw,30cqh,52px); border-radius:16px }
+  .clock { font-size:clamp(22px,6svh,32px) }
+  .stat b { font-size:21px }
+  .stat { font-size:14px }
+  .note { font-size:14px; padding-inline:6px }
+  #restart { font-size:14px; padding:5px 10px }
+  #result { flex-direction:row; width:min(100%,960px); gap:5%; padding-block:6px }
+  .report { width:54%; font-size:clamp(14px,4.6svh,20px) }
+  #score { font-size:min(22svh,100px,74cqw / var(--places)); margin-block:0 .07em }
+  .counts { column-gap:3cqw }
+  .difficulty { margin-top:2svh; padding-top:2svh }
+  #ranges { margin-top:3px; column-gap:.8em }
+  .result-actions { width:41% }
+  #again { font-size:18px; padding:12px }
+}
+@media (prefers-reduced-motion:reduce) {
+  #answers button,.playing #bar { transition:none }
+  .playing .note { animation:none }
+}
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions, #versions * { box-sizing:border-box }
+#versions { margin-block:1rem; border-block:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid color-mix(in srgb, currentColor 22%, transparent); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:inherit }
+#pastVersions a,#allVersions { position:static; height:auto; border:0; margin:0; display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:color-mix(in srgb, currentColor 13%, transparent); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand" dir="ltr">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#34765c" stroke="none"/>
+          <path d="M7 12h10m-5-5v10m11-5h10M8.5 24.5l7 7m-7 0 7-7M23 28h10" stroke="#fffdf5" stroke-width="2.6"/>
+          <path d="M28 23.5h.01M28 32.5h.01" stroke="#fffdf5" stroke-width="3.1"/>
+        </svg>
+        <span id="brandName" dir="auto">Mental math</span><span class="release" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <label class="icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="settings" class="icon" aria-label="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M10 2h4l.7 2.6 2.4 1.4 2.6-.7 2 3.4-1.9 1.9v2.8l1.9 1.9-2 3.4-2.6-.7-2.4 1.4L14 22h-4l-.7-2.6L6.9 18l-2.6.7-2-3.4 1.9-1.9v-2.8L2.3 8.7l2-3.4 2.6.7 2.4-1.4z"/></svg>
+      </button>
+      <button id="help" class="icon" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.5Q12 12.4 12 14m0 3h.01"/></svg>
+      </button>
+    </header>
+    <div class="game">
+      <div class="stats">
+        <div class="stat">
+          <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 12.4l4.1 4.1 8.3-9"/></svg>
+          <span data-text="correct">Correct</span><b id="correct">0</b>
+        </div>
+        <div class="clock" dir="ltr">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M12 2v3M9 2h6m3 5.5 2-2M12 9v5l3 1.5"/></svg>
+          <span id="time" role="timer">2:00</span>
+        </div>
+        <div class="stat">
+          <svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+          <span data-text="errors">Wrong</span><b id="errors">0</b>
+        </div>
+      </div>
+      <div class="track"><div id="bar"></div></div>
+      <div class="scene">
+        <div id="prompt" dir="ltr" aria-live="polite" aria-atomic="true">
+          <span id="left"></span> <span id="operator"></span> <span id="right"></span>
+        </div>
+      </div>
+      <div class="controls">
+        <div id="answers" dir="ltr">
+          <button></button><button></button><button></button><button></button>
+        </div>
+      </div>
+      <div class="note" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a5 5 0 1 1 8-4M9 13V7a1.6 1.6 0 0 1 3.2 0v4l1-1a1.8 1.8 0 0 1 2.3 1.3q2-1 3 1.5 2.7-.6 2.5 2.4l-1.2 5.2Q19.5 22 18 22h-7q-1.3 0-2.8-1.9L4 15a1.7 1.7 0 0 1 2.5-2.3L9 15z"/></svg>
+        <span id="hint" data-text="start">Tap an answer to start the timer</span>
+      </div>
+      <button id="restart" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4v6h6M3.5 10a8.5 8.5 0 1 1 1.4 7"/></svg>
+        <span data-text="restart">Restart round</span>
+      </button>
+    </div>
+    <section id="result" hidden aria-labelledby="scoreTitle">
+      <div class="report" role="status" aria-atomic="true">
+        <span id="scoreTitle" data-text="score">Final score</span>
+        <strong id="score" dir="ltr"></strong>
+        <div class="counts">
+          <span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 12.4l4.1 4.1 8.3-9"/></svg><span id="solved"></span></span>
+          <span><svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg><span id="mistakes"></span></span>
+        </div>
+        <div class="difficulty">
+          <strong id="mode"></strong>
+          <div id="ranges"></div>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button id="again" class="primary" data-text="again">Play again</button>
+        <button id="share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>
+          <span data-text="share">Share score</span>
+        </button>
+        <button id="copy" data-text="copy" hidden>Copy challenge link</button>
+      </div>
+    </section>
+  </main>
+  <dialog id="guideDialog" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button class="icon" id="close" aria-label="Close">×</button>
+    </form>
+    <p data-text="rules"></p>
+    <p data-text="running"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+  <dialog id="preferences" aria-labelledby="title">
+    <form method="dialog">
+      <h2 id="title" data-text="settings">Settings</h2>
+      <button class="icon" id="cancel" aria-label="Close">×</button>
+    </form>
+    <form id="limits" novalidate>
+      <fieldset id="operations">
+        <legend><b data-text="practice">Practice</b> <span class="range" data-text="minimum">Select at least one</span></legend>
+        <div dir="ltr">
+          <label><input type="checkbox" name="operation" value="+" checked><span aria-hidden="true">+</span><span class="sr-only" data-text="addition"></span></label>
+          <label><input type="checkbox" name="operation" value="−" checked><span aria-hidden="true">−</span><span class="sr-only" data-text="subtraction"></span></label>
+          <label><input type="checkbox" name="operation" value="×" checked><span aria-hidden="true">×</span><span class="sr-only" data-text="multiplication"></span></label>
+          <label><input type="checkbox" name="operation" value="÷" checked><span aria-hidden="true">÷</span><span class="sr-only" data-text="division"></span></label>
+        </div>
+      </fieldset>
+      <label><span><b data-text="seconds">Seconds per round</b><span class="range" dir="ltr">10 – 600</span></span>
+        <input id="seconds" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+      </label>
+      <label><span><b dir="ltr">a · + −</b><span data-text="sum"></span></span>
+        <input id="a" aria-describedby="range" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+      </label>
+      <label><span><b dir="ltr">b · × ÷</b><span data-text="product"></span></span>
+        <input id="b" aria-describedby="range factorMinimum" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
+      </label>
+      <p id="range" class="range" dir="ltr">2 – 9999</p>
+      <p id="factorMinimum" data-text="factorMinimum" role="status" hidden></p>
+      <p id="next" data-text="next" hidden></p>
+      <div class="actions">
+        <button id="reset" type="button" data-text="defaults">Defaults</button>
+        <button class="primary" data-text="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="shareOptions" aria-labelledby="shareTitle">
+    <form method="dialog">
+      <h2 id="shareTitle" data-text="share">Share score</h2>
+      <button class="icon" id="dismiss" aria-label="Close">×</button>
+    </form>
+    <img id="cardPreview" width="1080" height="1350" alt="">
+    <a id="saveCard" class="primary" data-text="saveCard" download>Save image</a>
+    <button id="copyLink" data-text="copy">Copy challenge link</button>
+    <input id="manualLink" type="text" readonly dir="ltr" hidden>
+  </dialog>
+<script>
+const RELEASE = 'v018';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "correct": "Correct",
+    "errors": "Wrong",
+    "start": "Tap an answer to start the timer",
+    "running": "Time keeps running even if you lock the screen or switch apps.",
+    "score": "Final score",
+    "again": "Play again",
+    "restart": "Restart round",
+    "settings": "Settings",
+    "practice": "Practice",
+    "minimum": "Select at least one",
+    "addition": "Addition",
+    "subtraction": "Subtraction",
+    "multiplication": "Multiplication",
+    "division": "Division",
+    "factorMinimum": "For × or ÷, set b to at least 4.",
+    "sum": "Largest sum or starting number for subtraction",
+    "product": "Largest product or dividend",
+    "defaults": "Defaults",
+    "save": "Save",
+    "next": "Changes apply next round.",
+    "seconds": "Seconds per round",
+    "rules": "Choose 10–600 seconds per round in Settings. Tap an answer or press 1–4, left to right from the top row. Try again until you’re right. Each solved problem earns one point and each wrong choice costs one."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "correct": "答對",
+    "errors": "答錯",
+    "start": "點選答案，開始計時",
+    "running": "鎖定螢幕或切換 App 時，倒數仍會繼續。",
+    "score": "最後得分",
+    "again": "再玩一次",
+    "restart": "整局重來",
+    "settings": "設定",
+    "practice": "練習項目",
+    "minimum": "至少選一種",
+    "addition": "加法",
+    "subtraction": "減法",
+    "multiplication": "乘法",
+    "division": "除法",
+    "factorMinimum": "練習乘法或除法時，b 至少要設為 4。",
+    "sum": "加法的最大和、減法的最大被減數",
+    "product": "乘法的最大積、除法的最大被除數",
+    "defaults": "恢復預設",
+    "save": "儲存",
+    "next": "新設定從下一局生效。",
+    "seconds": "每局秒數",
+    "rules": "可在設定中將每局時間設為 10～600 秒。點選答案，或按 1～4（從左到右，先上排再下排）。答錯可以繼續試，答對才換題。每答對一題得 1 分，每選錯一次扣 1 分。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "correct": "答对",
+    "errors": "答错",
+    "start": "点击答案，开始计时",
+    "running": "锁屏或切换应用时，倒计时仍会继续。",
+    "score": "最终得分",
+    "again": "再玩一次",
+    "restart": "整局重来",
+    "settings": "设置",
+    "practice": "练习项目",
+    "minimum": "至少选择一种",
+    "addition": "加法",
+    "subtraction": "减法",
+    "multiplication": "乘法",
+    "division": "除法",
+    "factorMinimum": "练习乘法或除法时，b 至少要设为 4。",
+    "sum": "加法的最大和、减法的最大被减数",
+    "product": "乘法的最大积、除法的最大被除数",
+    "defaults": "恢复默认",
+    "save": "保存",
+    "next": "新设置从下一局生效。",
+    "seconds": "每局秒数",
+    "rules": "可在设置中将每局时间设为 10～600 秒。点击答案，或按 1～4（从左到右，先上排再下排）。答错可以继续试，答对才换题。每答对一题得 1 分，每选错一次扣 1 分。"
+  },
+  "ja": {
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "correct": "正解",
+    "errors": "ミス",
+    "start": "答えをタップしてスタート",
+    "running": "画面をロックしてもアプリを切り替えても時間は進みます。",
+    "score": "最終得点",
+    "again": "もう一度",
+    "restart": "最初から",
+    "settings": "設定",
+    "practice": "練習する計算",
+    "minimum": "1つ以上選択",
+    "addition": "足し算",
+    "subtraction": "引き算",
+    "multiplication": "掛け算",
+    "division": "割り算",
+    "factorMinimum": "掛け算・割り算には b を 4 以上にしてください。",
+    "sum": "和と引かれる数の上限",
+    "product": "積と割られる数の上限",
+    "defaults": "初期値に戻す",
+    "save": "保存",
+    "next": "次のゲームから適用されます。",
+    "seconds": "制限時間（秒）",
+    "rules": "設定で制限時間を10〜600秒に変更できます。答えをタップするか、上段左から順に1〜4のキーで選びます。正解するまで同じ問題に挑戦できます。正解で1点加算、間違えるたびに1点減点です。"
+  },
+  "ko": {
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "correct": "정답",
+    "errors": "오답",
+    "start": "답을 누르면 시간이 시작돼요",
+    "running": "화면을 잠그거나 앱을 전환해도 시간은 계속 흘러요.",
+    "score": "최종 점수",
+    "again": "다시 하기",
+    "restart": "처음부터",
+    "settings": "설정",
+    "practice": "연습할 연산",
+    "minimum": "한 가지 이상 선택",
+    "addition": "덧셈",
+    "subtraction": "뺄셈",
+    "multiplication": "곱셈",
+    "division": "나눗셈",
+    "factorMinimum": "곱셈이나 나눗셈을 연습하려면 b를 4 이상으로 설정하세요.",
+    "sum": "합과 빼기 전 수의 최댓값",
+    "product": "곱과 나눠지는 수의 최댓값",
+    "defaults": "기본값",
+    "save": "저장",
+    "next": "다음 게임부터 적용돼요.",
+    "seconds": "게임 시간(초)",
+    "rules": "설정에서 게임 시간을 10~600초로 정할 수 있어요. 답을 누르거나 위쪽 왼쪽부터 순서대로 1~4 키를 누르세요. 맞힐 때까지 다시 풀 수 있어요. 정답은 1점 추가, 오답은 매번 1점 감점이에요."
+  },
+  "es": {
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "correct": "Aciertos",
+    "errors": "Errores",
+    "start": "Toca una respuesta para iniciar el tiempo",
+    "running": "El tiempo sigue al bloquear la pantalla o cambiar de app.",
+    "score": "Puntuación final",
+    "again": "Jugar de nuevo",
+    "restart": "Reiniciar partida",
+    "settings": "Ajustes",
+    "practice": "Operaciones",
+    "minimum": "Elige al menos una",
+    "addition": "Suma",
+    "subtraction": "Resta",
+    "multiplication": "Multiplicación",
+    "division": "División",
+    "factorMinimum": "Para × o ÷, elige un valor de b de 4 o más.",
+    "sum": "Suma o minuendo máximo",
+    "product": "Producto o dividendo máximo",
+    "defaults": "Restablecer",
+    "save": "Guardar",
+    "next": "Los cambios se aplicarán en la próxima partida.",
+    "seconds": "Segundos por partida",
+    "rules": "En Ajustes puedes elegir entre 10 y 600 segundos por partida. Toca una respuesta o pulsa 1–4 de izquierda a derecha, empezando arriba. Sigue hasta acertar. Cada acierto suma un punto y cada error resta uno."
+  },
+  "pt": {
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "correct": "Acertos",
+    "errors": "Erros",
+    "start": "Toque numa resposta para começar",
+    "running": "O tempo continua se bloquear a tela ou mudar de app.",
+    "score": "Pontuação final",
+    "again": "Jogar de novo",
+    "restart": "Reiniciar partida",
+    "settings": "Configurações",
+    "practice": "Operações",
+    "minimum": "Escolha pelo menos uma",
+    "addition": "Adição",
+    "subtraction": "Subtração",
+    "multiplication": "Multiplicação",
+    "division": "Divisão",
+    "factorMinimum": "Para × ou ÷, defina b como 4 ou mais.",
+    "sum": "Soma ou minuendo máximo",
+    "product": "Produto ou dividendo máximo",
+    "defaults": "Restaurar",
+    "save": "Salvar",
+    "next": "As mudanças valem na próxima partida.",
+    "seconds": "Segundos por partida",
+    "rules": "Em Configurações, escolha de 10 a 600 segundos por partida. Toque na resposta ou pressione 1–4 da esquerda para a direita, começando em cima. Tente até acertar. Cada acerto soma um ponto e cada erro tira um."
+  },
+  "fr": {
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "correct": "Réussites",
+    "errors": "Erreurs",
+    "start": "Touchez une réponse pour démarrer",
+    "running": "Le temps passe même si vous verrouillez l’écran ou changez d’appli.",
+    "score": "Score final",
+    "again": "Rejouer",
+    "restart": "Recommencer",
+    "settings": "Réglages",
+    "practice": "Opérations",
+    "minimum": "Choisissez-en au moins une",
+    "addition": "Addition",
+    "subtraction": "Soustraction",
+    "multiplication": "Multiplication",
+    "division": "Division",
+    "factorMinimum": "Pour × ou ÷, réglez b sur 4 ou plus.",
+    "sum": "Somme ou nombre initial maximal pour la soustraction",
+    "product": "Produit ou dividende maximal",
+    "defaults": "Par défaut",
+    "save": "Enregistrer",
+    "next": "Les réglages s’appliqueront à la prochaine partie.",
+    "seconds": "Secondes par partie",
+    "rules": "Dans les réglages, choisissez entre 10 et 600 secondes par partie. Touchez une réponse ou appuyez sur 1 à 4, de gauche à droite en commençant en haut. Réessayez jusqu’à réussir. Chaque réussite rapporte un point et chaque erreur en enlève un."
+  },
+  "de": {
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "correct": "Richtig",
+    "errors": "Falsch",
+    "start": "Tippe zum Starten auf eine Antwort",
+    "running": "Die Zeit läuft bei gesperrtem Bildschirm und beim App-Wechsel weiter.",
+    "score": "Endstand",
+    "again": "Noch einmal",
+    "restart": "Neu starten",
+    "settings": "Einstellungen",
+    "practice": "Rechenarten",
+    "minimum": "Mindestens eine auswählen",
+    "addition": "Addition",
+    "subtraction": "Subtraktion",
+    "multiplication": "Multiplikation",
+    "division": "Division",
+    "factorMinimum": "Für × oder ÷ muss b mindestens 4 sein.",
+    "sum": "Größte Summe oder Ausgangszahl beim Abziehen",
+    "product": "Größtes Produkt oder größter Dividend",
+    "defaults": "Standardwerte",
+    "save": "Speichern",
+    "next": "Änderungen gelten ab der nächsten Runde.",
+    "seconds": "Sekunden pro Runde",
+    "rules": "In den Einstellungen kannst du 10 bis 600 Sekunden pro Runde wählen. Tippe auf eine Antwort oder drücke 1–4, von links nach rechts, oben zuerst. Versuche es bis zur richtigen Lösung. Jede gelöste Aufgabe bringt einen Punkt, jeder Fehler kostet einen."
+  },
+  "it": {
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "correct": "Esatte",
+    "errors": "Errori",
+    "start": "Tocca una risposta per iniziare",
+    "running": "Il tempo scorre anche se blocchi lo schermo o cambi app.",
+    "score": "Punteggio finale",
+    "again": "Gioca ancora",
+    "restart": "Ricomincia",
+    "settings": "Impostazioni",
+    "practice": "Operazioni",
+    "minimum": "Scegline almeno una",
+    "addition": "Addizione",
+    "subtraction": "Sottrazione",
+    "multiplication": "Moltiplicazione",
+    "division": "Divisione",
+    "factorMinimum": "Per × o ÷ imposta b su 4 o più.",
+    "sum": "Somma o minuendo massimo",
+    "product": "Prodotto o dividendo massimo",
+    "defaults": "Predefiniti",
+    "save": "Salva",
+    "next": "Le modifiche varranno dalla prossima partita.",
+    "seconds": "Secondi per partita",
+    "rules": "Nelle impostazioni puoi scegliere da 10 a 600 secondi per partita. Tocca una risposta o premi 1–4 da sinistra a destra, iniziando in alto. Riprova finché non indovini. Ogni risposta esatta vale un punto e ogni errore ne toglie uno."
+  },
+  "ru": {
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "correct": "Верно",
+    "errors": "Ошибки",
+    "start": "Выберите ответ, чтобы начать отсчёт",
+    "running": "При блокировке экрана или смене приложения время идёт.",
+    "score": "Итоговый счёт",
+    "again": "Ещё раз",
+    "restart": "Начать заново",
+    "settings": "Настройки",
+    "practice": "Действия",
+    "minimum": "Выберите хотя бы одно",
+    "addition": "Сложение",
+    "subtraction": "Вычитание",
+    "multiplication": "Умножение",
+    "division": "Деление",
+    "factorMinimum": "Для × или ÷ укажите b не меньше 4.",
+    "sum": "Наибольшая сумма или уменьшаемое",
+    "product": "Наибольшее произведение или делимое",
+    "defaults": "Сбросить",
+    "save": "Сохранить",
+    "next": "Изменения вступят в силу в следующем раунде.",
+    "seconds": "Секунд на раунд",
+    "rules": "В настройках можно выбрать от 10 до 600 секунд на раунд. Коснитесь ответа или нажмите 1–4 слева направо, начиная с верхнего ряда. Пробуйте, пока не решите пример. Верный ответ приносит одно очко, каждая ошибка отнимает одно."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "correct": "Doğru",
+    "errors": "Yanlış",
+    "start": "Başlamak için bir yanıta dokun",
+    "running": "Ekranı kilitlesen veya uygulama değiştirsen de süre işler.",
+    "score": "Son puan",
+    "again": "Tekrar oyna",
+    "restart": "Baştan başla",
+    "settings": "Ayarlar",
+    "practice": "İşlemler",
+    "minimum": "En az birini seçin",
+    "addition": "Toplama",
+    "subtraction": "Çıkarma",
+    "multiplication": "Çarpma",
+    "division": "Bölme",
+    "factorMinimum": "Çarpma veya bölme için b en az 4 olmalıdır.",
+    "sum": "En büyük toplam veya eksilen",
+    "product": "En büyük çarpım veya bölünen",
+    "defaults": "Varsayılanlar",
+    "save": "Kaydet",
+    "next": "Değişiklikler sonraki turda geçerli olur.",
+    "seconds": "Tur süresi (saniye)",
+    "rules": "Ayarlardan tur süresini 10 ile 600 saniye arasında seçebilirsin. Yanıta dokun veya üst sıradan başlayıp soldan sağa 1–4 tuşlarını kullan. Doğru yanıtı bulana kadar dene. Her doğru bir puan kazandırır, her yanlış bir puan götürür."
+  },
+  "ar": {
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "correct": "صحيح",
+    "errors": "خطأ",
+    "start": "اضغط على إجابة لبدء الوقت",
+    "running": "يستمر الوقت عند قفل الشاشة أو تبديل التطبيقات.",
+    "score": "النتيجة النهائية",
+    "again": "العب مجددًا",
+    "restart": "إعادة الجولة",
+    "settings": "الإعدادات",
+    "practice": "العمليات",
+    "minimum": "اختر عملية واحدة على الأقل",
+    "addition": "الجمع",
+    "subtraction": "الطرح",
+    "multiplication": "الضرب",
+    "division": "القسمة",
+    "factorMinimum": "للضرب أو القسمة، اضبط b على 4 أو أكثر.",
+    "sum": "أكبر مجموع أو مطروح منه",
+    "product": "أكبر حاصل ضرب أو مقسوم",
+    "defaults": "الافتراضي",
+    "save": "حفظ",
+    "next": "تسري التغييرات في الجولة التالية.",
+    "seconds": "مدة الجولة بالثواني",
+    "rules": "اختر مدة الجولة من 10 إلى 600 ثانية في الإعدادات. اضغط على إجابة أو استخدم المفاتيح من 1 إلى 4 من اليسار إلى اليمين بدءًا من الصف العلوي. حاول حتى تصيب. تربح نقطة لكل مسألة تحلها وتخسر نقطة لكل إجابة خاطئة."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "correct": "सही",
+    "errors": "गलत",
+    "start": "समय शुरू करने के लिए उत्तर चुनें",
+    "running": "स्क्रीन लॉक करने या ऐप बदलने पर भी समय चलता रहेगा।",
+    "score": "अंतिम अंक",
+    "again": "फिर खेलें",
+    "restart": "फिर से शुरू करें",
+    "settings": "सेटिंग",
+    "practice": "अभ्यास",
+    "minimum": "कम से कम एक चुनें",
+    "addition": "जोड़",
+    "subtraction": "घटाव",
+    "multiplication": "गुणा",
+    "division": "भाग",
+    "factorMinimum": "गुणा या भाग के लिए b कम से कम 4 रखें।",
+    "sum": "अधिकतम योग या वह संख्या जिसमें से घटाना है",
+    "product": "अधिकतम गुणनफल या भाज्य",
+    "defaults": "डिफ़ॉल्ट",
+    "save": "सहेजें",
+    "next": "बदलाव अगले दौर से लागू होंगे।",
+    "seconds": "हर दौर का समय (सेकंड)",
+    "rules": "सेटिंग में हर दौर के लिए 10 से 600 सेकंड चुनें। उत्तर छुएँ या ऊपर की पंक्ति से शुरू करके बाएँ से दाएँ 1–4 दबाएँ। सही उत्तर मिलने तक कोशिश करें। हर सही जवाब पर एक अंक मिलेगा और हर गलती पर एक अंक कटेगा।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "correct": "সঠিক",
+    "errors": "ভুল",
+    "start": "সময় শুরু করতে উত্তরে চাপুন",
+    "running": "স্ক্রিন লক করলে বা অ্যাপ বদলালেও সময় চলবে।",
+    "score": "মোট স্কোর",
+    "again": "আবার খেলুন",
+    "restart": "আবার শুরু করুন",
+    "settings": "সেটিংস",
+    "practice": "অনুশীলন",
+    "minimum": "অন্তত একটি বেছে নিন",
+    "addition": "যোগ",
+    "subtraction": "বিয়োগ",
+    "multiplication": "গুণ",
+    "division": "ভাগ",
+    "factorMinimum": "গুণ বা ভাগের জন্য b কমপক্ষে 4 রাখুন।",
+    "sum": "সর্বোচ্চ যোগফল বা বিয়োজ্য",
+    "product": "সর্বোচ্চ গুণফল বা ভাজ্য",
+    "defaults": "ডিফল্ট",
+    "save": "সংরক্ষণ",
+    "next": "পরের পর্ব থেকে পরিবর্তন কার্যকর হবে।",
+    "seconds": "প্রতি পর্বের সময় (সেকেন্ড)",
+    "rules": "সেটিংসে প্রতি পর্বের জন্য 10 থেকে 600 সেকেন্ড বেছে নিন। উত্তরে চাপুন বা ওপরের সারি থেকে বাম থেকে ডানে 1–4 চাপুন। সঠিক উত্তর না পাওয়া পর্যন্ত চেষ্টা করুন। প্রতি সঠিক উত্তরে এক পয়েন্ট পাবেন এবং প্রতি ভুলে এক পয়েন্ট হারাবেন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "correct": "Benar",
+    "errors": "Salah",
+    "start": "Ketuk jawaban untuk memulai waktu",
+    "running": "Waktu tetap berjalan saat layar dikunci atau aplikasi diganti.",
+    "score": "Skor akhir",
+    "again": "Main lagi",
+    "restart": "Mulai ulang",
+    "settings": "Pengaturan",
+    "practice": "Operasi hitung",
+    "minimum": "Pilih setidaknya satu",
+    "addition": "Penjumlahan",
+    "subtraction": "Pengurangan",
+    "multiplication": "Perkalian",
+    "division": "Pembagian",
+    "factorMinimum": "Untuk × atau ÷, atur b minimal 4.",
+    "sum": "Jumlah atau bilangan yang dikurangi terbesar",
+    "product": "Hasil kali atau bilangan yang dibagi terbesar",
+    "defaults": "Bawaan",
+    "save": "Simpan",
+    "next": "Perubahan berlaku pada ronde berikutnya.",
+    "seconds": "Detik per ronde",
+    "rules": "Pilih waktu 10–600 detik per ronde di pengaturan. Ketuk jawaban atau tekan 1–4 dari kiri ke kanan mulai dari baris atas. Coba hingga benar. Setiap soal yang terjawab benar menambah satu poin dan setiap kesalahan mengurangi satu poin."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "correct": "Đúng",
+    "errors": "Sai",
+    "start": "Chạm vào đáp án để bắt đầu tính giờ",
+    "running": "Thời gian vẫn chạy khi khóa màn hình hoặc chuyển ứng dụng.",
+    "score": "Điểm cuối cùng",
+    "again": "Chơi lại",
+    "restart": "Chơi từ đầu",
+    "settings": "Cài đặt",
+    "practice": "Phép tính",
+    "minimum": "Chọn ít nhất một",
+    "addition": "Phép cộng",
+    "subtraction": "Phép trừ",
+    "multiplication": "Phép nhân",
+    "division": "Phép chia",
+    "factorMinimum": "Để tập nhân hoặc chia, hãy đặt b từ 4 trở lên.",
+    "sum": "Tổng hoặc số bị trừ lớn nhất",
+    "product": "Tích hoặc số bị chia lớn nhất",
+    "defaults": "Mặc định",
+    "save": "Lưu",
+    "next": "Thay đổi áp dụng từ lượt chơi sau.",
+    "seconds": "Số giây mỗi lượt",
+    "rules": "Trong phần cài đặt, bạn có thể chọn từ 10 đến 600 giây mỗi lượt. Chạm vào đáp án hoặc nhấn 1–4 từ trái sang phải, bắt đầu từ hàng trên. Thử lại đến khi đúng. Mỗi câu đúng được một điểm, mỗi lần chọn sai mất một điểm."
+  },
+  "th": {
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "correct": "ถูก",
+    "errors": "ผิด",
+    "start": "แตะคำตอบเพื่อเริ่มจับเวลา",
+    "running": "เวลายังเดินต่อเมื่อล็อกหน้าจอหรือสลับแอป",
+    "score": "คะแนนรวม",
+    "again": "เล่นอีกครั้ง",
+    "restart": "เริ่มรอบใหม่",
+    "settings": "การตั้งค่า",
+    "practice": "ฝึกคำนวณ",
+    "minimum": "เลือกอย่างน้อยหนึ่งอย่าง",
+    "addition": "การบวก",
+    "subtraction": "การลบ",
+    "multiplication": "การคูณ",
+    "division": "การหาร",
+    "factorMinimum": "หากต้องการฝึกคูณหรือหาร ให้ตั้งค่า b เป็น 4 ขึ้นไป",
+    "sum": "ผลบวกหรือตัวตั้งของการลบสูงสุด",
+    "product": "ผลคูณหรือตัวตั้งของการหารสูงสุด",
+    "defaults": "ค่าเริ่มต้น",
+    "save": "บันทึก",
+    "next": "การเปลี่ยนแปลงจะมีผลในรอบถัดไป",
+    "seconds": "เวลาแต่ละรอบ (วินาที)",
+    "rules": "ตั้งเวลาแต่ละรอบได้ตั้งแต่ 10 ถึง 600 วินาทีในการตั้งค่า แตะคำตอบหรือกด 1–4 จากซ้ายไปขวาเริ่มที่แถวบน ลองต่อจนตอบถูก แต่ละข้อที่ตอบถูกจะได้หนึ่งคะแนน แต่ละครั้งที่เลือกผิดจะเสียหนึ่งคะแนน"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+
+// Version history in Help.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry."
+  },
+  "zh-TW": {
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。"
+  },
+  "zh-CN": {
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。"
+  },
+  "ja": {
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。"
+  },
+  "ko": {
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요."
+  },
+  "es": {
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial."
+  },
+  "pt": {
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente."
+  },
+  "fr": {
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique."
+  },
+  "de": {
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut."
+  },
+  "it": {
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia."
+  },
+  "ru": {
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий."
+  },
+  "tr": {
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın."
+  },
+  "ar": {
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا."
+  },
+  "hi": {
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।"
+  },
+  "bn": {
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।"
+  },
+  "id": {
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi."
+  },
+  "vi": {
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản."
+  },
+  "th": {
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
+  }
+})) Object.assign(messages[code],labels);
+
+// Keep the scorecard, native share and fallback controls in the same language.
+const resultKeys = ['share','saveCard','copy','copied','invite','target','mixed','cap'];
+for (const [code, labels] of Object.entries({
+  en:['Share score','Save image','Copy challenge link','Link copied','Your turn!','Can you beat {n}?','All operations','Max'],
+  'zh-TW':['分享成績','儲存圖片','複製挑戰連結','已複製連結','換你試試看！','朋友得了 {n} 分，換你試試看！','四則混合','上限'],
+  'zh-CN':['分享成绩','保存图片','复制挑战链接','已复制链接','换你试试看！','朋友得了 {n} 分，换你试试看！','四则混合','上限'],
+  ja:['結果をシェア','画像を保存','挑戦リンクをコピー','コピーしました','次はあなたの番！','友達の {n} 点を超えられる？','四則混合','上限'],
+  ko:['점수 공유','이미지 저장','도전 링크 복사','링크 복사됨','이제 도전해 보세요!','친구의 {n}점을 넘을 수 있나요?','사칙연산','최대'],
+  es:['Compartir resultado','Guardar imagen','Copiar enlace del reto','Enlace copiado','¡Tu turno!','¿Puedes superar {n}?','Cuatro operaciones','Máx.'],
+  pt:['Compartilhar resultado','Salvar imagem','Copiar link do desafio','Link copiado','Sua vez!','Consegue superar {n}?','Quatro operações','Máx.'],
+  fr:['Partager le score','Enregistrer l’image','Copier le lien du défi','Lien copié','À toi de jouer !','Peux-tu faire mieux que {n} ?','Quatre opérations','Max.'],
+  de:['Ergebnis teilen','Bild speichern','Link zur Aufgabe kopieren','Link kopiert','Du bist dran!','Schaffst du mehr als {n}?','Alle Rechenarten','Max.'],
+  it:['Condividi punteggio','Salva immagine','Copia link della sfida','Link copiato','Tocca a te!','Puoi superare {n}?','Quattro operazioni','Max'],
+  ru:['Поделиться результатом','Сохранить изображение','Скопировать ссылку на игру','Ссылка скопирована','Теперь твоя очередь!','Сможешь набрать больше {n}?','Все действия','Макс.'],
+  tr:['Puanı paylaş','Görseli kaydet','Meydan okuma bağlantısını kopyala','Bağlantı kopyalandı','Sıra sende!','{n} puanı geçebilir misin?','Dört işlem','En çok'],
+  ar:['مشاركة النتيجة','حفظ الصورة','نسخ رابط التحدي','تم نسخ الرابط','دورك الآن!','هل يمكنك تجاوز {n}؟','العمليات الأربع','الحد الأقصى'],
+  hi:['स्कोर साझा करें','चित्र सहेजें','चुनौती का लिंक कॉपी करें','लिंक कॉपी हुआ','अब आपकी बारी!','क्या आप {n} से ज़्यादा अंक ला सकते हैं?','चारों संक्रियाएँ','अधिकतम'],
+  bn:['স্কোর শেয়ার করুন','ছবি সংরক্ষণ করুন','চ্যালেঞ্জের লিঙ্ক কপি করুন','লিঙ্ক কপি হয়েছে','এবার আপনার পালা!','আপনি কি {n} ছাড়াতে পারবেন?','চারটি প্রক্রিয়া','সর্বোচ্চ'],
+  id:['Bagikan skor','Simpan gambar','Salin tautan tantangan','Tautan disalin','Giliranmu!','Bisa melampaui {n}?','Empat operasi','Maks.'],
+  vi:['Chia sẻ điểm','Lưu ảnh','Sao chép liên kết thử thách','Đã sao chép liên kết','Đến lượt bạn!','Bạn có thể vượt {n} điểm không?','Bốn phép tính','Tối đa'],
+  th:['แชร์คะแนน','บันทึกรูปภาพ','คัดลอกลิงก์ท้าทาย','คัดลอกลิงก์แล้ว','ตาคุณแล้ว!','ทำได้มากกว่า {n} คะแนนไหม','ทั้งสี่วิธี','สูงสุด']
+})) resultKeys.forEach((key,i) => { messages[code][key] = labels[i]; });
+
+// R042 directory link shown at the bottom of Help.
+for (const [code, labels] of Object.entries({
+  en:['More apps by TaiOne ↗','More apps by TaiOne (opens in a new tab)'],
+  'zh-TW':['查看 TaiOne 的其他應用程式 ↗','查看 TaiOne 的其他應用程式（另開新分頁）'],
+  'zh-CN':['查看 TaiOne 的其他应用 ↗','查看 TaiOne 的其他应用（在新标签页中打开）'],
+  ja:['TaiOne のほかのアプリを見る ↗','TaiOne のほかのアプリを見る（新しいタブで開きます）'],
+  ko:['TaiOne의 다른 앱 보기 ↗','TaiOne의 다른 앱 보기 (새 탭에서 열기)'],
+  es:['Más aplicaciones de TaiOne ↗','Más aplicaciones de TaiOne (se abre en una pestaña nueva)'],
+  pt:['Mais aplicativos de TaiOne ↗','Mais aplicativos de TaiOne (abre em uma nova aba)'],
+  fr:['Autres applications de TaiOne ↗','Autres applications de TaiOne (s’ouvre dans un nouvel onglet)'],
+  de:['Weitere Apps von TaiOne ↗','Weitere Apps von TaiOne (öffnet in einem neuen Tab)'],
+  it:['Altre app di TaiOne ↗','Altre app di TaiOne (si apre in una nuova scheda)'],
+  ru:['Другие приложения TaiOne ↗','Другие приложения TaiOne (откроется в новой вкладке)'],
+  tr:['TaiOne’ın diğer uygulamaları ↗','TaiOne’ın diğer uygulamaları (yeni sekmede açılır)'],
+  ar:['تطبيقات أخرى من TaiOne ↗','تطبيقات أخرى من TaiOne (تُفتح في علامة تبويب جديدة)'],
+  hi:['TaiOne के अन्य ऐप देखें ↗','TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)'],
+  bn:['TaiOne-এর আরও অ্যাপ দেখুন ↗','TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)'],
+  id:['Aplikasi lain dari TaiOne ↗','Aplikasi lain dari TaiOne (terbuka di tab baru)'],
+  vi:['Xem thêm ứng dụng của TaiOne ↗','Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)'],
+  th:['ดูแอปอื่นของ TaiOne ↗','ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)']
+})) {
+  messages[code].moreApps = labels[0];
+  messages[code].moreAppsLabel = labels[1];
+}
+
+// R034 bold highlights for key actions and conditions in Help.
+for (const [code, highlights] of Object.entries({
+  en:{rules:['10–600','1–4'],installApple:['Add to Home Screen'],installAndroid:['Install','Add to Home screen']},
+  'zh-TW':{rules:['10～600','1～4'],installApple:['加入主畫面'],installAndroid:['安裝','加到主畫面']},
+  'zh-CN':{rules:['10～600','1～4'],installApple:['添加到主屏幕'],installAndroid:['安装','添加到主屏幕']},
+  ja:{rules:['10〜600','1〜4'],installApple:['ホーム画面に追加'],installAndroid:['インストール','ホーム画面に追加']},
+  ko:{rules:['10~600','1~4'],installApple:['홈 화면에 추가'],installAndroid:['설치','홈 화면에 추가']},
+  es:{rules:['10 y 600','1–4'],installApple:['Añadir a pantalla de inicio'],installAndroid:['Instalar','Añadir a la pantalla de inicio']},
+  pt:{rules:['10 a 600','1–4'],installApple:['Adicionar à Tela de Início'],installAndroid:['Instalar','Adicionar à tela inicial']},
+  fr:{rules:['10 et 600','1 à 4'],installApple:['Sur l’écran d’accueil'],installAndroid:['Installer','Ajouter à l’écran d’accueil']},
+  de:{rules:['10 bis 600','1–4'],installApple:['Zum Home-Bildschirm'],installAndroid:['Installieren','Zum Startbildschirm hinzufügen']},
+  it:{rules:['10 a 600','1–4'],installApple:['Aggiungi alla schermata Home'],installAndroid:['Installa','Aggiungi a schermata Home']},
+  ru:{rules:['10 до 600','1–4'],installApple:['На экран Домой'],installAndroid:['Установить','Добавить на главный экран']},
+  tr:{rules:['10 ile 600','1–4'],installApple:['Ana Ekrana Ekle'],installAndroid:['Yükle','Ana ekrana ekle']},
+  ar:{rules:['10 إلى 600','1 إلى 4'],installApple:['إضافة إلى الشاشة الرئيسية'],installAndroid:['تثبيت','إضافة إلى الشاشة الرئيسية']},
+  hi:{rules:['10 से 600','1–4'],installApple:['होम स्क्रीन पर जोड़ें'],installAndroid:['इंस्टॉल करें','होम स्क्रीन पर जोड़ें']},
+  bn:{rules:['10 থেকে 600','1–4'],installApple:['হোম স্ক্রিনে যোগ করুন'],installAndroid:['ইনস্টল করুন','হোম স্ক্রিনে যোগ করুন']},
+  id:{rules:['10–600','1–4'],installApple:['Tambah ke Layar Utama'],installAndroid:['Instal','Tambahkan ke layar utama']},
+  vi:{rules:['10 đến 600','1–4'],installApple:['Thêm vào MH chính'],installAndroid:['Cài đặt','Thêm vào màn hình chính']},
+  th:{rules:['10 ถึง 600','1–4'],installApple:['เพิ่มไปยังหน้าจอโฮม'],installAndroid:['ติดตั้ง','เพิ่มลงในหน้าจอหลัก']}
+})) {
+  const t = messages[code];
+  const bold = (key, phrases) => {
+    for (const phrase of phrases) t[key] = t[key].replace(phrase, '**' + phrase + '**');
+  };
+  bold('rules', highlights.rules);
+  bold('updates', [t.checkUpdate]);
+  bold('fixedVersion', ['HTML']);
+  bold('installApple', highlights.installApple);
+  bold('installAndroid', highlights.installAndroid);
+}
+</script>
+<script>
+// Generated by tools/home.mjs from tools/directory-names.json.
+const homeNames = {
+  "en": "Mental math",
+  "zh-TW": "心算練習",
+  "zh-CN": "心算练习",
+  "ja": "暗算練習",
+  "ko": "암산 연습",
+  "es": "Cálculo mental",
+  "pt": "Cálculo mental",
+  "fr": "Calcul mental",
+  "de": "Kopfrechnen",
+  "it": "Calcolo mentale",
+  "ru": "Устный счёт",
+  "tr": "Zihinden işlem",
+  "ar": "الحساب الذهني",
+  "hi": "मानसिक गणित",
+  "bn": "মনে মনে হিসাব",
+  "id": "Berhitung mental",
+  "vi": "Tính nhẩm",
+  "th": "ฝึกคิดเลขในใจ"
+};
+
+function updateInstallName(code) {
+  const name = homeNames[code];
+  document.title = name;
+  for (const meta of document.querySelectorAll('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]')) {
+    meta.content = name;
+  }
+  const link = document.getElementById('installManifest');
+  if (!link || location.protocol === 'file:') return;
+  const url = code === 'en' ? './manifest.webmanifest' : './manifest-' + code + '.webmanifest';
+  if (link.getAttribute('href') !== url) link.setAttribute('href', url);
+}
+</script>
+<script>
+'use strict';
+
+const defaults = { a: 100, b: 100, seconds: 120, operations: '+−×÷' };
+const validSeconds = n => Number.isInteger(n) && n >= 10 && n <= 600;
+const validLimit = n => Number.isInteger(n) && n >= 2 && n <= 9999;
+const integer = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+function shuffle(values) {
+  for (let i = values.length - 1; i > 0; i--) {
+    const j = integer(0, i);
+    [values[i], values[j]] = [values[j], values[i]];
+  }
+  return values;
+}
+
+function factors(limit) {
+  // Mostly stay near a familiar square table, with some wider factor pairs.
+  const side = Math.floor(Math.sqrt(limit));
+  const x = integer(2, side);
+  const high = side < 4 || integer(1, 5) === 1 ? Math.floor(limit / x) : side;
+  return [x, integer(2, high)];
+}
+
+// A product or dividend with two non-unit factors is at least 4.
+function availableOperations({b, operations = defaults.operations}) {
+  return b < 4 ? operations.replace(/[×÷]/g, '') : operations;
+}
+
+// Two pairs keep the correct ones digit from being the only repeated one.
+function answerOptions(answer, cap, op, right) {
+  const lower = answer > 10 && (answer + 10 > cap || integer(0, 1) === 0);
+  const twin = answer + (lower ? -10 : 10);
+  // Small limits can require distractors above the cap. Leave space for two pairs.
+  const high = Math.max(cap, twin, 12);
+  const steps = [1, 2, 3, 5];
+  if (op === '×' && right % 10 !== 0) steps.push(right);
+  const shift = shuffle(steps.flatMap(n => [n, -n])).find(delta =>
+    Math.min(answer, twin) + delta >= 1 && Math.max(answer, twin) + delta <= high
+  );
+  return shuffle([answer, twin, answer + shift, twin + shift]);
+}
+
+function question(settings, previous) {
+  const {a,b} = settings;
+  const allowed = availableOperations(settings);
+  if (!allowed.length) throw RangeError('No playable operations');
+  let op = allowed[integer(0, allowed.length - 1)];
+  let left, right, answer, cap;
+  for (let attempt = 0; ; attempt++) {
+    // If retries fail, switch only to another selected operation.
+    const fallback = attempt === 6;
+    if (fallback && allowed.length > 1) op = allowed[(allowed.indexOf(op) + 1) % allowed.length];
+    const additive = op === '+' || op === '−';
+    cap = additive ? a : b;
+    let x, y;
+    if (fallback && allowed.length === 1) {
+      // Try a different pair. At a=2 or b=4–5 only one equation exists.
+      x = additive ? 1 : 2;
+      const smallest = additive ? 2 : 4;
+      const canVary = cap >= smallest + x;
+      y = canVary && Math.max(left, answer) === smallest ? x + 1 : x;
+    } else if (additive) {
+      const sum = integer(2, a);
+      x = integer(1, sum - 1);
+      y = sum - x;
+    } else {
+      [x, y] = shuffle(factors(b));
+    }
+    const result = additive ? x + y : x * y;
+    [left, right, answer] = op === '+' || op === '×' ? [x, y, result] : [result, x, y];
+    if (fallback || op !== previous?.op || left !== previous.left || right !== previous.right) break;
+  }
+  return { left, op, right, answer, options: answerOptions(answer, cap, op, right) };
+}
+
+class Round {
+  constructor(limits, previous) {
+    this.limits = {...limits};
+    this.duration = (validSeconds(limits.seconds) ? limits.seconds : defaults.seconds) * 1000;
+    const allowed = availableOperations(limits);
+    this.digits = String(Math.max(/[+−]/.test(allowed) ? limits.a : 0, /[×÷]/.test(allowed) ? limits.b : 0)).length;
+    this.current = question(this.limits, previous);
+    this.correct = 0;
+    this.errors = 0;
+    this.missed = new Set();
+    this.end = null;
+  }
+  remaining(now) {
+    return this.end === null ? this.duration : Math.max(0, Math.min(this.duration, this.end - now));
+  }
+  get score() { return this.correct - this.errors; }
+  choose(value, now) {
+    if (!this.remaining(now) || this.missed.has(value) || !this.current.options.includes(value)) return;
+    this.end ??= now + this.duration;
+    if (value !== this.current.answer) {
+      this.missed.add(value);
+      this.errors++;
+      return 'wrong';
+    }
+    this.correct++;
+    this.current = question(this.limits, this.current);
+    this.missed.clear();
+    return 'correct';
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = { Round, question, answerOptions, defaults, validLimit, validSeconds, availableOperations };
+</script>
+<script>
+'use strict';
+
+// The fragment never contains an incoming URL, a language preference or unused limits.
+const challengeRoot = 'https://peterkuo.github.io/mental-math/';
+const operationCodes = 'asmd';
+
+function challengeLink({limits,score}) {
+  const ops = availableOperations(limits);
+  const codes = [...ops].map(op => operationCodes[defaults.operations.indexOf(op)]).join('');
+  const params = new URLSearchParams({seconds:limits.seconds, ops:codes});
+  if (/[as]/.test(codes)) params.set('a',limits.a);
+  if (/[md]/.test(codes)) params.set('b',limits.b);
+  params.set('score',score);
+  return challengeRoot + '#' + params;
+}
+
+function readChallenge(hash) {
+  if (!hash.startsWith('#') || hash.length > 100) return null;
+  const params = new URLSearchParams(hash.slice(1));
+  const codes = params.get('ops');
+  if (!codes || !/^a?s?m?d?$/.test(codes)) return null;
+  const operations = [...codes].map(c => defaults.operations[operationCodes.indexOf(c)]).join('');
+  const seconds = Number(params.get('seconds'));
+  const score = Number(params.get('score'));
+  const a = params.has('a') ? Number(params.get('a')) : defaults.a;
+  const b = params.has('b') ? Number(params.get('b')) : defaults.b;
+  if (!validSeconds(seconds) || !validLimit(a) || !validLimit(b) ||
+      !Number.isInteger(score) || Math.abs(score) > 9999) return null;
+  const challenge = {limits:{seconds,operations,a,b},score};
+  // Accept only a complete, canonical link. Reject duplicates and impossible operations.
+  return challengeLink(challenge) === challengeRoot + hash ? challenge : null;
+}
+
+function resultText(round, code) {
+  const t = messages[code];
+  const {seconds,a,b} = round.limits;
+  const ops = availableOperations(round.limits);
+  const chinese = code.startsWith('zh');
+  const time = (n,unit) => new Intl.NumberFormat(code,{style:'unit',unit,unitDisplay:chinese?'long':'short'}).format(n);
+  const duration = [seconds >= 60 && time(Math.floor(seconds/60),'minute'),
+    seconds%60 && time(seconds%60,'second')].filter(Boolean).join(' ');
+  const symbols = ops => '\u2066' + [...ops].join(' ') + '\u2069';
+  const single = ['addition','subtraction','multiplication','division'];
+  const name = ops.length === 4 ? t.mixed : ops.length === 1 ?
+    t[single[defaults.operations.indexOf(ops)]] : symbols(ops);
+  const ranges = [];
+  for (const [group,max] of [['+−',a],['×÷',b]]) {
+    const active = [...group].filter(op => ops.includes(op));
+    if (!active.length) continue;
+    const label = chinese ? active.map(op => t[single[defaults.operations.indexOf(op)]][0]).join('') : symbols(active) + ' ';
+    ranges.push(label + t.cap + ' ' + max);
+  }
+  return {
+    code, score:String(round.score).replace('-','−'), mode:duration + ' · ' + name, ranges,
+    solved:t.correct + ' ' + round.correct + (chinese ? (code === 'zh-TW'?' 題':' 题') : ''),
+    mistakes:(chinese ? (code === 'zh-TW'?'選錯':'选错') : t.errors) + ' ' + round.errors + (chinese?' 次':'')
+  };
+}
+
+// Draw locally, at a fixed size independent of the viewport and pixel ratio.
+function scoreCanvas(result, date) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  const ink = '#243f35', green = '#34765c', quiet = '#526e61';
+  ctx.fillStyle = '#f8f8f2';
+  ctx.fillRect(0,0,1080,1350);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.direction = result.code === 'ar' ? 'rtl' : 'ltr';
+  function label(text,x,y,size,weight,color,width=900) {
+    ctx.fillStyle = color;
+    const font = px => weight + ' ' + px + 'px system-ui, sans-serif';
+    ctx.font = font(size);
+    const measured = ctx.measureText(text).width;
+    if (measured > width) ctx.font = font(Math.floor(size * width / measured));
+    ctx.fillText(text,x,y);
+  }
+  function line(x,y,endX,endY,color,width) {
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.moveTo(x,y);
+    ctx.lineTo(endX,endY);
+    ctx.stroke();
+  }
+  // Same four-operation mark as the game header.
+  ctx.fillStyle = green;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(488,84,104,104,28);
+  else ctx.rect(488,84,104,104);
+  ctx.fill();
+  for (const [x,y,u,v] of [[507,115,533,115],[520,102,520,128],[547,115,573,115],
+    [511,147,529,165],[529,147,511,165],[547,156,573,156],[560,144,560.1,144],[560,168,560.1,168]]) {
+    line(x,y,u,v,'#fffdf5',7);
+  }
+  label(homeNames[result.code],540,256,56,650,ink);
+  label(messages[result.code].score,540,382,42,500,quiet);
+  ctx.direction = 'ltr';
+  label(result.score,540,560,290,700,ink);
+  ctx.direction = result.code === 'ar' ? 'rtl' : 'ltr';
+  for (const [x,text,right] of [[242,result.solved,true],[642,result.mistakes,false]]) {
+    ctx.fillStyle = right ? '#438463' : '#bf7056';
+    ctx.beginPath();
+    ctx.arc(x,775,26,0,Math.PI*2);
+    ctx.fill();
+    if (right) {
+      line(x-12,775,x-3,784,'white',5);
+      line(x-3,784,x+13,766,'white',5);
+    } else {
+      line(x-9,766,x+9,784,'white',5);
+      line(x-9,784,x+9,766,'white',5);
+    }
+    label(text,x+135,775,42,600,ink,205);
+  }
+  line(146,878,934,878,'#d7e2d8',3);
+  label(result.mode,540,968,54,650,ink);
+  label(result.ranges.join('     '),540,1062,44,500,quiet);
+  label(date,540,1240,36,500,quiet);
+  return canvas;
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'webMentalMath.language';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:webMentalMath:v018:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+function setRichText(node, text) {
+  if (!text.includes('**')) { node.textContent = text; return; }
+  const frag = document.createDocumentFragment();
+  text.split(/\*\*([^*]+)\*\*/g).forEach((part, i) => {
+    if (!part) return;
+    if (i % 2) {
+      const strong = document.createElement('strong');
+      strong.textContent = part;
+      frag.append(strong);
+    } else frag.append(document.createTextNode(part));
+  });
+  node.replaceChildren(frag);
+}
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const t = messages[code];
+  document.documentElement.lang = code;
+  updateInstallName(code);
+  el('brandName').textContent = homeNames[code];
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language','help','settings','close']) el(id).setAttribute('aria-label',t[id]);
+  el('cancel').setAttribute('aria-label', t.close);
+  el('dismiss').setAttribute('aria-label', t.close);
+  el('manualLink').setAttribute('aria-label', t.copy);
+  el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
+  for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
+  if (completed) showResult();
+  else if (challenge && round?.end === null) showTarget();
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:webMentalMath:v018:' + storageKey, choice);
+    else localStorage.removeItem('archive:webMentalMath:v018:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null,'',url);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const limitKey = 'webMentalMath.limits';
+let limits = defaults;
+try {
+  const saved = JSON.parse(localStorage.getItem('archive:webMentalMath:v018:' + limitKey));
+  if (validLimit(saved?.a) && validLimit(saved?.b)) {
+    // Older saves have no operation list. Keep their limits and timer.
+    const chosen = typeof saved.operations === 'string'
+      ? [...defaults.operations].filter(op => saved.operations.includes(op)).join('') : '';
+    limits = {
+      a:saved.a, b:saved.b, seconds:validSeconds(saved.seconds) ? saved.seconds : defaults.seconds,
+      operations:availableOperations({b:saved.b, operations:chosen}) ? chosen : defaults.operations
+    };
+  }
+} catch {}
+
+const keys = [...el('answers').children];
+const preferences = el('preferences');
+
+// A software keyboard can shrink the visible area without resizing the page.
+if (window.visualViewport) {
+  const view = window.visualViewport;
+  const panel = preferences;
+  let frame;
+  function fitPanel() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const raised = panel.open && view.scale === 1 && view.height < innerHeight - 1;
+      panel.classList.toggle('above-keyboard', raised);
+      if (raised) {
+        panel.style.setProperty('--visible-top', view.offsetTop + 'px');
+        panel.style.setProperty('--visible-height', view.height + 'px');
+      } else {
+        panel.style.removeProperty('--visible-top');
+        panel.style.removeProperty('--visible-height');
+      }
+      // A resized layout viewport still needs the focused row in view.
+      if (!panel.open || view.scale !== 1) return;
+      // Scroll only the dialog. Leave it free to scroll by hand afterwards.
+      const field = document.activeElement;
+      if (!panel.contains(field) || !field.matches('input')) return;
+      const bounds = panel.getBoundingClientRect();
+      const row = field.closest('label').getBoundingClientRect();
+      const area = row.height + 12 <= bounds.height ? row : field.getBoundingClientRect();
+      if (area.top < bounds.top + 6 || area.bottom > bounds.bottom - 6) {
+        // Leave room below the value for range hints and the Save button.
+        panel.scrollTop += area.top - bounds.top - Math.max(0, (bounds.height - area.height) / 2);
+      }
+    });
+  }
+  panel.addEventListener('focusin', fitPanel);
+  panel.addEventListener('submit', fitPanel);
+  panel.addEventListener('close', fitPanel);
+  window.addEventListener('resize', fitPanel);
+  view.addEventListener('resize', fitPanel);
+  view.addEventListener('scroll', () => {
+    if (panel.classList.contains('above-keyboard')) panel.style.setProperty('--visible-top', view.offsetTop + 'px');
+  });
+}
+
+let round, ticker, lastAdvance, completed, card;
+let challenge = readChallenge(location.hash);
+if (challenge) limits = challenge.limits;
+const options = el('shareOptions');
+const labels = () => messages[document.documentElement.lang];
+
+function showTarget() {
+  el('hint').textContent = labels().target.replace('{n}', '\u2066' + challenge.score + '\u2069');
+}
+
+function clearCard() {
+  if (card?.image) URL.revokeObjectURL(card.image);
+  card = null;
+  el('cardPreview').removeAttribute('src');
+  el('saveCard').removeAttribute('href');
+  el('manualLink').hidden = el('copy').hidden = true;
+  el('manualLink').value = '';
+}
+
+function showResult() {
+  clearCard();
+  const result = resultText(round, document.documentElement.lang);
+  for (const id of ['score','solved','mistakes','mode']) el(id).textContent = result[id];
+  el('score').style.setProperty('--places',result.score.length);
+  el('ranges').replaceChildren(...result.ranges.map(text => {
+    const span = document.createElement('span');
+    span.textContent = text;
+    return span;
+  }));
+  el('result').hidden = false;
+  el('copy').textContent = el('copyLink').textContent = labels().copy;
+  const current = card = {url:challengeLink(round)};
+  el('share').disabled = true;
+  // Encode before the tap so the native share sheet opens within user activation.
+  function prepared(blob) {
+    if (card !== current) return;
+    if (blob) {
+      current.image = URL.createObjectURL(blob);
+      current.name = 'mental-math-' + completed + '.png';
+      current.blob = blob;
+    }
+    el('share').disabled = false;
+  }
+  try {
+    scoreCanvas(result,completed).toBlob(prepared,'image/png');
+  } catch { prepared(null); }
+}
+
+function shareOptions() {
+  el('cardPreview').hidden = el('saveCard').hidden = !card.image;
+  if (card.image) {
+    el('cardPreview').setAttribute('src',card.image);
+    el('saveCard').setAttribute('href',card.image);
+    el('saveCard').download = card.name;
+  }
+  if (!options.open) options.showModal();
+}
+
+el('share').onclick = async () => {
+  const current = card;
+  if (!current?.blob || !navigator.share || !navigator.canShare) return shareOptions();
+  try {
+    const file = new File([current.blob],current.name,{type:'image/png'});
+    const payload = {files:[file],text:labels().invite,url:current.url};
+    if (!navigator.canShare(payload)) return shareOptions();
+    await navigator.share(payload);
+    // Some destinations silently drop the text or link from a file share.
+    if (card === current) el('copy').hidden = false;
+  } catch (error) {
+    if (card === current && error.name !== 'AbortError') shareOptions();
+  }
+};
+
+el('copyLink').onclick = el('copy').onclick = async event => {
+  const current = card;
+  const button = event.currentTarget;
+  try {
+    await navigator.clipboard.writeText(current.url);
+    if (current === card) button.textContent = labels().copied;
+  } catch {
+    if (current !== card) return;
+    shareOptions();
+    const field = el('manualLink');
+    field.value = current.url;
+    field.hidden = false;
+    field.focus();
+    field.select();
+  }
+};
+function showQuestion() {
+  const q = round.current;
+  el('left').textContent = q.left;
+  el('operator').textContent = q.op;
+  el('right').textContent = q.right;
+  keys.forEach((button, i) => {
+    button.textContent = q.options[i];
+    button.disabled = false;
+  });
+}
+
+function stats() {
+  el('correct').textContent = round.correct;
+  el('errors').textContent = round.errors;
+}
+
+function displayTime(ms) {
+  const s = Math.ceil(ms / 1000);
+  const label = Math.floor(s / 60) + ':' + String(s % 60).padStart(2,'0');
+  if (el('time').textContent !== label) el('time').textContent = label;
+  el('bar').style.transform = 'scaleX(' + ms / round.duration + ')';
+}
+
+function tick() {
+  const ms = round.remaining(Date.now());
+  displayTime(ms);
+  if (ms > 0 || !el('result').hidden) return;
+  clearInterval(ticker);
+  document.body.className = 'done';
+  el('answers').hidden = true;
+  // Let the last answer tap finish before enabling another round or a share.
+  el('result').inert = true;
+  setTimeout(() => {
+    el('result').inert = false;
+    if (!dialog.open && !preferences.open && !el('result').hidden && document.activeElement === document.body)
+      el('again').focus({preventScroll:true});
+  },350);
+  const end = new Date(round.end);
+  completed = [end.getFullYear(),end.getMonth()+1,end.getDate()].map(n => String(n).padStart(2,'0')).join('.');
+  showResult();
+}
+
+function ready() {
+  clearInterval(ticker);
+  completed = null;
+  clearCard();
+  round = new Round(limits, round?.current);
+  el('prompt').style.setProperty('--digits', round.digits);
+  lastAdvance = -Infinity;
+  document.body.className = 'ready';
+  el('hint').dataset.text = 'start';
+  if (challenge) showTarget();
+  else el('hint').textContent = labels().start;
+  el('answers').hidden = false;
+  el('result').hidden = true;
+  el('time').classList.toggle('ten-minutes', round.duration >= 600000);
+  displayTime(round.duration);
+  stats();
+  showQuestion();
+}
+
+function answer(button) {
+  // Ignore the second tap of a double tap just after the choices change.
+  if (performance.now() - lastAdvance < 180 || preferences.open || dialog.open) return;
+  const first = round.end === null;
+  const outcome = round.choose(Number(button.textContent), Date.now());
+  if (!outcome) return tick();
+  if (first) {
+    document.body.className = 'playing';
+    el('hint').dataset.text = 'running';
+    el('hint').textContent = messages[document.documentElement.lang].running;
+    ticker = setInterval(tick, 100);
+  }
+  stats();
+  if (outcome === 'wrong') {
+    const keyboard = button.matches(':focus-visible');
+    button.disabled = true;
+    if (keyboard) keys.find(k => !k.disabled).focus();
+  } else {
+    lastAdvance = performance.now();
+    showQuestion();
+    if (el('correct').animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      el('correct').animate([{color:'#219752'}, {color:'inherit'}], 350);
+  }
+  tick();
+}
+keys.forEach(button => button.onclick = () => answer(button));
+el('restart').onclick = el('again').onclick = () => {
+  ready();
+  keys[0].focus({preventScroll:true});
+};
+document.addEventListener('visibilitychange', tick);
+window.addEventListener('pageshow',tick);
+document.addEventListener('keydown', event => {
+  if (dialog.open || preferences.open || event.ctrlKey || event.metaKey || event.altKey ||
+      event.target === language || el('answers').hidden) return;
+  if (event.repeat && ['Enter',' '].includes(event.key)) event.preventDefault();
+  if (!event.repeat && /^[1-4]$/.test(event.key)) keys[Number(event.key)-1].click();
+});
+
+const fields = [el('seconds'), el('a'), el('b')];
+const boxes = [...el('operations').querySelectorAll('input')];
+const selected = () => boxes.filter(box => box.checked).map(box => box.value).join('');
+
+function numberValue(field) {
+  const value = field.value.trim().normalize('NFKC')
+    .replace(/[٠-٩۰-۹०-९০-৯๐-๙]/g, c => {
+      const zero = [...'٠۰०০๐'].find(z => c >= z && c.charCodeAt(0) - z.charCodeAt(0) <= 9);
+      return String(c.charCodeAt(0) - zero.charCodeAt(0));
+    });
+  return /^[0-9]{1,4}$/.test(value) ? Number(value) : NaN;
+}
+
+function syncChoices() {
+  const operations = selected();
+  // Keep the last checked box selected until another one is checked.
+  for (const box of boxes) box.disabled = box.checked && operations.length === 1;
+  const b = numberValue(el('b'));
+  el('factorMinimum').hidden = !(b < 4 && /[×÷]/.test(operations));
+  el('b').removeAttribute('aria-invalid');
+}
+for (const box of boxes) box.onchange = syncChoices;
+el('b').oninput = syncChoices;
+
+function fill(values) {
+  for (const field of fields) {
+    field.value = values[field.id];
+    field.removeAttribute('aria-invalid');
+  }
+  for (const box of boxes) box.checked = values.operations.includes(box.value);
+  syncChoices();
+}
+el('settings').onclick = () => {
+  fill(limits);
+  el('next').hidden = round.end === null || !round.remaining(Date.now());
+  preferences.showModal();
+  preferences.scrollTop = 0;
+};
+el('reset').onclick = () => fill(defaults);
+el('limits').onsubmit = event => {
+  event.preventDefault();
+  const updated = {operations:selected()};
+  if (!updated.operations) return boxes[0].focus();
+  for (const field of fields) {
+    const value = numberValue(field);
+    const valid = field.id === 'seconds' ? validSeconds : validLimit;
+    updated[field.id] = value;
+    if (!valid(value) || (field.id === 'b' && !availableOperations(updated))) {
+      field.setAttribute('aria-invalid','true');
+      field.select();
+      field.focus();
+      return;
+    }
+    field.removeAttribute('aria-invalid');
+  }
+  preferences.close();
+  if (Object.keys(updated).every(key => updated[key] === limits[key])) return;
+  if (challenge) {
+    challenge = null;
+    if (location.protocol !== 'file:') history.replaceState(null,'',location.pathname + location.search);
+  }
+  limits = updated;
+  try { localStorage.setItem('archive:webMentalMath:v018:' + limitKey, JSON.stringify(limits)); } catch {}
+  if (round.end === null) ready();
+};
+window.addEventListener('hashchange', () => {
+  if (!round || round.end !== null || completed) return;
+  const incoming = readChallenge(location.hash);
+  if (!incoming) return;
+  challenge = incoming;
+  limits = incoming.limits;
+  ready();
+});
+translate();
+ready();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webMentalMath-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
