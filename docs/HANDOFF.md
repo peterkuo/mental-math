@@ -1,5 +1,23 @@
 # webMentalMath 接手紀錄
 
+## v020 Wave3 旗艦打磨：挑戰戰報閉環、兩段防誤觸重來與去工程師腔
+
+- **挑戰模式戰報閉環**：
+  - `results.js` 的 `resultText(round, code, challenge)` 支援傳入 `challenge` 並計算勝負分差（`win` / `tie` / `loss`），使用 Unicode 減號與 LRI/PDI 數字隔離確保 18 語系與阿拉伯文 RTL 正確顯示；無挑戰時 `outcome` 為 `null` 不影響一般局面。
+  - `index.html` / `style.css` / `app.js`：開局後於挑戰模式在 `.note` 低調保留目標分數（`targetShort`，不淡出）；結算頁 `#result` 新增 `#challengeOutcome` 戰果徽章，1080×1350 成績圖 `scoreCanvas()` 同步印製對應勝／平／敗圓角膠囊（仍嚴守零網址、零 QR Code 原則）。
+- **防誤觸與桌面手感升級**：
+  - 局中 `#restart` 改為零彈窗 2.5 秒兩段確認（`data-confirm="true"` 顯示「再按一次重來」並切暖陶土提醒色，作答／開彈窗／逾時自動復原）；未開局（`body.ready`）時弱化為低調輪廓鍵。
+  - 桌機精準指標（`@media (hover:hover) and (pointer:fine)`）透過 `#answers button::before` 讀取 `data-key="1..4"` 顯示極淡鍵帽提示（不更動 `textContent`，手機／平板完全隱藏）。
+  - 答對瞬間對按鍵本體補上 160ms 柔和淺綠微閃回饋（遵守 `prefers-reduced-motion: reduce`）。
+- **設定頁去工程師腔與運算子體感**：
+  - 移除 `#preferences` 的 `a · + −` / `b · × ÷` 工程師變數標籤，改為 18 語系白話標籤（`limitAddSub`、`limitMulDiv`），並同步去除 `factorMinimum` 中的變數 `b`。
+  - `#operations` 移除最後一顆勾選框的 `disabled` 硬鎖，改為嘗試取消最後一項時自動還原勾選、觸發「至少選一種」高亮搖晃提醒與 `#toast` 提示。
+- **測試與驗收**：
+  - 編版 `v020`，執行 `node tools/offline.mjs` 重建 `offline.html`（100% 離線獨立可用）。
+  - `node --test tools/verify.mjs` **32/32 通過**（新增挑戰勝負 18 語系與介面檢核測試）；全部 `.js` `node --check` 通過。
+  - 共用庫 `stability-lint.mjs mental-math` **0 error**，`stability-smoke.mjs mental-math` **5/5 gates PASS**。
+- **下一步**：提交並推送 `v020` 至 `origin/main`；公開目錄 `webApps` 版號同步交由投遞箱／總控統一處理。
+
 ## v019 R2 規範升級（d6540e5）、防禦性前端、UI 打磨與 GitHub Actions CI
 
 - **R2 規範與穩健性底線**：

@@ -94,7 +94,7 @@
       </div>
       <div class="controls">
         <div id="answers" dir="ltr">
-          <button></button><button></button><button></button><button></button>
+          <button data-key="1"></button><button data-key="2"></button><button data-key="3"></button><button data-key="4"></button>
         </div>
       </div>
       <div class="note" role="status">
@@ -110,6 +110,7 @@
       <div class="report" role="status" aria-atomic="true">
         <span id="scoreTitle" data-text="score">Final score</span>
         <strong id="score" dir="ltr"></strong>
+        <div id="challengeOutcome" class="challenge-outcome" hidden></div>
         <div class="counts">
           <span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 12.4l4.1 4.1 8.3-9"/></svg><span id="solved"></span></span>
           <span><svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg><span id="mistakes"></span></span>
@@ -181,10 +182,10 @@
       <label><span><b data-text="seconds">Seconds per round</b><span class="range" dir="ltr">10 – 600</span></span>
         <input id="seconds" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
-      <label><span><b dir="ltr">a · + −</b><span data-text="sum"></span></span>
+      <label><span><b data-text="limitAddSub">+ − limit</b><span data-text="sum"></span></span>
         <input id="a" aria-describedby="range" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
-      <label><span><b dir="ltr">b · × ÷</b><span data-text="product"></span></span>
+      <label><span><b data-text="limitMulDiv">× ÷ limit</b><span data-text="product"></span></span>
         <input id="b" aria-describedby="range factorMinimum" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
       <p id="range" class="range" dir="ltr">2 – 9999</p>

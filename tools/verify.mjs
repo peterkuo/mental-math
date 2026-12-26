@@ -354,3 +354,20 @@ test('R2 baseline: Open Graph, design tokens, reduced motion, schemaVersion, toa
   assert.doesNotMatch(page, /<(?:script|link)\b[^>]+(?:src|href)="https?:\/\/(?!peterkuo\.github\.io\/mental-math\/)/i);
   assert.doesNotMatch(app, /\blocation\.reload\b/);
 });
+
+test('challenge outcome comparison, two-step restart, desktop key hints and plain limit labels', () => {
+  const baseRound = {limits:{a:100,b:100,seconds:120,operations:'+−×÷'},correct:10,errors:2,score:8};
+  assert.equal(resultText(baseRound,'zh-TW').outcome, null);
+  for (const code of Object.keys(messages)) {
+    for (const [target, status] of [[5,'win'],[8,'tie'],[12,'loss'],[-3,'win']]) {
+      const data = resultText(baseRound, code, {score:target});
+      assert.equal(data.outcome?.status, status, `${code} target=${target}`);
+      assert.ok(data.outcome.text.trim().length > 0);
+      assert.doesNotMatch(data.outcome.text, /\{[nd]\}|undefined|NaN/);
+    }
+  }
+  const page = read('index.html');
+  assert.ok(page.includes('id="challengeOutcome"'));
+  for (let i=1; i<=4; i++) assert.ok(page.includes(`data-key="${i}"`), `missing data-key=${i}`);
+  assert.doesNotMatch(page, />a · \+ −<|>b · × ÷</);
+});

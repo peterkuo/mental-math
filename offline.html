@@ -129,8 +129,24 @@ header .icon { flex-shrink:0 }
 @media (hover:hover) {
   #answers button:enabled:hover { border-color:#85af97; background:#f4faf2 }
   .icon:hover,#reset:hover,#restart:hover,#share:hover,#copy:hover,#copyLink:hover,#update:hover,#offline:hover,#crashReset:hover { background:#e6ede4 }
+  #restart[data-confirm="true"]:hover { background:#efd9cb }
   #moreApps:hover { text-decoration-thickness:2px }
   .primary:hover { background:#276148 }
+}
+@media (hover:hover) and (pointer:fine) {
+  #answers button::before {
+    content:attr(data-key);
+    position:absolute;
+    top:clamp(6px,1.4cqh,12px);
+    left:clamp(8px,1.8cqw,14px);
+    font-size:12px;
+    font-weight:500;
+    line-height:1;
+    color:var(--quiet);
+    opacity:.5;
+    pointer-events:none;
+  }
+  #answers button:disabled::before { opacity:.26 }
 }
 #answers button:enabled:active { box-shadow:inset 0 2px 3px #28332e15; background:#dfeee1; transform:translateY(3px) }
 #answers button:disabled {
@@ -144,13 +160,21 @@ header .icon { flex-shrink:0 }
   align-items:center; justify-content:center; gap:8px;
   background:#e7eee5; color:#305f4d; font-size:16px; font-weight:600;
   min-height:var(--tap-min); padding:8px 18px; border-radius:var(--radius);
-  transition:background-color .15s ease;
+  border:1px solid transparent;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease,opacity .15s ease;
+}
+.ready #restart {
+  background:transparent; color:var(--quiet); border-color:var(--line); font-weight:550;
+}
+#restart[data-confirm="true"] {
+  background:#f6e8de; color:#8b4934; border-color:#ddb8a6;
 }
 #restart svg { width:20px; height:20px }
 #restart:active { background:#d3e4d7 }
+#restart[data-confirm="true"]:active { background:#ecd3c3 }
 .note svg:first-child { width:21px; height:21px }
 body:not(.ready) .note svg { display:none }
-.playing .note { animation:fade 1s ease-out 6s forwards }
+.playing:not(.has-challenge) .note { animation:fade 1s ease-out 6s forwards }
 @keyframes fade { to { opacity:0 } }
 .done .game { display:none }
 #result {
@@ -165,6 +189,14 @@ body:not(.ready) .note svg { display:none }
   display:block; font-weight:700; line-height:1.12; margin-block:.05em .13em;
   font-size:min(168px,16svh,32cqw,145cqw / var(--places)); letter-spacing:-.045em;
 }
+.challenge-outcome {
+  display:inline-flex; align-items:center; justify-content:center;
+  max-width:100%; margin:0 auto .65em; padding:5px 14px;
+  border-radius:999px; font-size:.82em; font-weight:650; line-height:1.3;
+  background:#eaece6; color:#3d564c;
+}
+.challenge-outcome[data-status="win"] { background:#e3f0e6; color:#235943 }
+.challenge-outcome[data-status="loss"] { background:#f6e8de; color:#8b4934 }
 .counts,.counts > span,#share {
   display:flex; align-items:center; justify-content:center; gap:.4em;
 }
@@ -234,6 +266,8 @@ label:has([aria-invalid]) .range,
 #limits:has([aria-describedby="range"][aria-invalid]) #range { color:#aa4329; font-weight:bold }
 #operations { margin:0; padding:0 0 14px; border:0; min-width:0 }
 #operations legend { padding:0; margin:0 0 8px }
+#operations .range.is-warn { color:#aa4329; font-weight:650; display:inline-block; animation:nudge .28s ease }
+@keyframes nudge { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-4px) } 75% { transform:translateX(4px) } }
 #operations b { display:inline; margin-inline-end:6px }
 #operations > div { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(5px,1.6vw,10px) }
 #operations label {
@@ -426,7 +460,7 @@ label:has([aria-invalid]) .range,
       </div>
       <div class="controls">
         <div id="answers" dir="ltr">
-          <button></button><button></button><button></button><button></button>
+          <button data-key="1"></button><button data-key="2"></button><button data-key="3"></button><button data-key="4"></button>
         </div>
       </div>
       <div class="note" role="status">
@@ -442,6 +476,7 @@ label:has([aria-invalid]) .range,
       <div class="report" role="status" aria-atomic="true">
         <span id="scoreTitle" data-text="score">Final score</span>
         <strong id="score" dir="ltr"></strong>
+        <div id="challengeOutcome" class="challenge-outcome" hidden></div>
         <div class="counts">
           <span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 12.4l4.1 4.1 8.3-9"/></svg><span id="solved"></span></span>
           <span><svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg><span id="mistakes"></span></span>
@@ -513,10 +548,10 @@ SOFTWARE.</pre></details>
       <label><span><b data-text="seconds">Seconds per round</b><span class="range" dir="ltr">10 – 600</span></span>
         <input id="seconds" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
-      <label><span><b dir="ltr">a · + −</b><span data-text="sum"></span></span>
+      <label><span><b data-text="limitAddSub">+ − limit</b><span data-text="sum"></span></span>
         <input id="a" aria-describedby="range" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
-      <label><span><b dir="ltr">b · × ÷</b><span data-text="product"></span></span>
+      <label><span><b data-text="limitMulDiv">× ÷ limit</b><span data-text="product"></span></span>
         <input id="b" aria-describedby="range factorMinimum" type="text" dir="ltr" inputmode="numeric" required pattern="[0-9]{1,4}" autocomplete="off">
       </label>
       <p id="range" class="range" dir="ltr">2 – 9999</p>
@@ -547,7 +582,7 @@ SOFTWARE.</pre></details>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" popover="manual"></div>
 <script>
-const RELEASE = 'v019';
+const RELEASE = 'v020';
 </script>
 <script>
 'use strict';
@@ -1633,6 +1668,29 @@ for (const [code, labels] of Object.entries({
   vi:['Đã xảy ra sự cố. Bạn có thể đặt lại cài đặt hoặc tải lại trang.','Đặt lại cài đặt','Tải lại'],
   th:['เกิดข้อผิดพลาด คุณสามารถรีเซ็ตการตั้งค่าหรือโหลดหน้านี้ใหม่ได้','รีเซ็ตการตั้งค่า','โหลดใหม่']
 })) crashKeys.forEach((key,i) => { messages[code][key] = labels[i]; });
+
+// Challenge outcome, restart confirmation and plain-language limit labels across all 18 locales.
+const upgradeKeys = ['targetShort','challengeWin','challengeTie','challengeLoss','restartConfirm','limitAddSub','limitMulDiv','factorMinimum'];
+for (const [code, labels] of Object.entries({
+  en:['Target {n}','Beat {n} (+{d})','Tied {n}','{d} shy of {n}','Tap again to restart','+ − limit','× ÷ limit','For × or ÷, set the × ÷ limit to at least 4.'],
+  'zh-TW':['目標 {n} 分','超越目標 {n} 分（+{d}）','追平目標 {n} 分','差 {d} 分追平 {n} 分','再按一次重來','+ − 上限','× ÷ 上限','練習乘法或除法時，× ÷ 上限至少要設為 4。'],
+  'zh-CN':['目标 {n} 分','超越目标 {n} 分（+{d}）','追平目标 {n} 分','差 {d} 分追平 {n} 分','再按一次重来','+ − 上限','× ÷ 上限','练习乘法或除法时，× ÷ 上限至少要设为 4。'],
+  ja:['目標 {n} 点','{n} 点を突破（+{d}）','{n} 点と同点','{n} 点まであと {d}','もう一度押して再開','+ − の上限','× ÷ の上限','掛け算・割り算には × ÷ の上限を 4 以上にしてください。'],
+  ko:['목표 {n}점','{n}점 돌파 (+{d})','{n}점 동점','{n}점까지 {d}점 부족','한 번 더 눌러 재시작','+ − 최댓값','× ÷ 최댓값','곱셈이나 나눗셈을 연습하려면 × ÷ 최댓값을 4 이상으로 설정하세요.'],
+  es:['Meta: {n}','Superaste {n} (+{d})','Empate en {n}','A {d} de {n}','Pulsa otra vez para reiniciar','Límite + −','Límite × ÷','Para × o ÷, fija el límite × ÷ en 4 o más.'],
+  pt:['Meta: {n}','Superou {n} (+{d})','Empate em {n}','Faltaram {d} para {n}','Toque de novo para reiniciar','Limite + −','Limite × ÷','Para × ou ÷, defina o limite × ÷ como 4 ou mais.'],
+  fr:['Objectif : {n}','Objectif {n} battu (+{d})','Égalité à {n}','À {d} de {n}','Touchez encore pour recommencer','Limite + −','Limite × ÷','Pour × ou ÷, réglez la limite × ÷ sur 4 ou plus.'],
+  de:['Ziel: {n}','Ziel {n} übertroffen (+{d})','Gleichstand bei {n}','{d} unter Ziel {n}','Erneut tippen für Neustart','+ − Limit','× ÷ Limit','Für × oder ÷ muss das × ÷ Limit mindestens 4 sein.'],
+  it:['Obiettivo: {n}','Superato {n} (+{d})','Pareggio a {n}','A {d} da {n}','Tocca ancora per ricominciare','Limite + −','Limite × ÷','Per × o ÷ imposta il limite × ÷ su 4 o più.'],
+  ru:['Цель: {n}','Цель {n} побита (+{d})','Ничья: {n}','До {n} не хватило {d}','Нажмите ещё раз для сброса','Предел + −','Предел × ÷','Для × или ÷ укажите предел × ÷ не меньше 4.'],
+  tr:['Hedef: {n}','{n} geçildi (+{d})','{n} ile berabere','{n} için {d} eksik','Yeniden başlatmak için tekrar dokun','+ − sınırı','× ÷ sınırı','Çarpma veya bölme için × ÷ sınırı en az 4 olmalıdır.'],
+  ar:['الهدف: {n}','تجاوزت {n} (+{d})','تعادل عند {n}','ينقصك {d} عن {n}','اضغط مجددًا للإعادة','حد + −','حد × ÷','للضرب أو القسمة، اضبط حد × ÷ على 4 أو أكثر.'],
+  hi:['लक्ष्य: {n}','{n} से आगे (+{d})','{n} पर बराबरी','{n} से {d} कम','दोबारा शुरू करने को फिर छुएँ','+ − सीमा','× ÷ सीमा','गुणा या भाग के लिए × ÷ सीमा कम से कम 4 रखें।'],
+  bn:['লক্ষ্য: {n}','{n} ছাড়িয়েছেন (+{d})','{n}-এ সমতা','{n} থেকে {d} কম','আবার শুরু করতে আবার চাপুন','+ − সীমা','× ÷ সীমা','গুণ বা ভাগের জন্য × ÷ সীমা কমপক্ষে 4 রাখুন।'],
+  id:['Target: {n}','Melampaui {n} (+{d})','Seri di {n}','Kurang {d} dari {n}','Ketuk lagi untuk mulai ulang','Batas + −','Batas × ÷','Untuk × atau ÷, atur batas × ÷ minimal 4.'],
+  vi:['Mục tiêu: {n}','Vượt mục tiêu {n} (+{d})','Hòa mục tiêu {n}','Thiếu {d} điểm so với {n}','Chạm lại để bắt đầu lại','Giới hạn + −','Giới hạn × ÷','Với × hoặc ÷, đặt giới hạn × ÷ tối thiểu là 4.'],
+  th:['เป้าหมาย {n}','ชนะเป้าหมาย {n} (+{d})','เสมอเป้าหมาย {n}','ขาดอีก {d} จะเท่า {n}','แตะอีกครั้งเพื่อเริ่มใหม่','ขีดจำกัด + −','ขีดจำกัด × ÷','สำหรับการคูณหรือหาร ให้ตั้งขีดจำกัด × ÷ อย่างน้อย 4']
+})) upgradeKeys.forEach((key,i) => { messages[code][key] = labels[i]; });
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1812,7 +1870,7 @@ function readChallenge(hash) {
   return challengeLink(challenge) === challengeRoot + hash ? challenge : null;
 }
 
-function resultText(round, code) {
+function resultText(round, code, challenge = null) {
   const t = messages[code];
   const {seconds,a,b} = round.limits;
   const ops = availableOperations(round.limits);
@@ -1831,8 +1889,17 @@ function resultText(round, code) {
     const label = chinese ? active.map(op => t[single[defaults.operations.indexOf(op)]][0]).join('') : symbols(active) + ' ';
     ranges.push(label + t.cap + ' ' + max);
   }
+  let outcome = null;
+  if (challenge && Number.isInteger(challenge.score)) {
+    const diff = round.score - challenge.score;
+    const target = '\u2066' + String(challenge.score).replace('-', '−') + '\u2069';
+    const delta = '\u2066' + String(Math.abs(diff)) + '\u2069';
+    if (diff > 0) outcome = {status:'win', text:t.challengeWin.replace('{n}', target).replace('{d}', delta)};
+    else if (diff === 0) outcome = {status:'tie', text:t.challengeTie.replace('{n}', target)};
+    else outcome = {status:'loss', text:t.challengeLoss.replace('{n}', target).replace('{d}', delta)};
+  }
   return {
-    code, score:String(round.score).replace('-','−'), mode:duration + ' · ' + name, ranges,
+    code, score:String(round.score).replace('-','−'), mode:duration + ' · ' + name, ranges, outcome,
     solved:t.correct + ' ' + round.correct + (chinese ? (code === 'zh-TW'?' 題':' 题') : ''),
     mistakes:(chinese ? (code === 'zh-TW'?'選錯':'选错') : t.errors) + ' ' + round.errors + (chinese?' 次':'')
   };
@@ -1880,8 +1947,22 @@ function scoreCanvas(result, date) {
   label(homeNames[result.code],540,256,56,650,ink);
   label(messages[result.code].score,540,382,42,500,quiet);
   ctx.direction = 'ltr';
-  label(result.score,540,560,290,700,ink);
+  label(result.score,540,result.outcome ? 536 : 560,290,700,ink);
   ctx.direction = result.code === 'ar' ? 'rtl' : 'ltr';
+  if (result.outcome) {
+    const palette = result.outcome.status === 'win'
+      ? {bg:'#e3f0e6', fg:'#235943'}
+      : result.outcome.status === 'loss'
+        ? {bg:'#f6e8de', fg:'#8b4934'}
+        : {bg:'#eaece6', fg:'#3d564c'};
+    const pillW = 680, pillH = 66, pillX = 540 - pillW / 2, pillY = 664;
+    ctx.fillStyle = palette.bg;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(pillX,pillY,pillW,pillH,33);
+    else ctx.rect(pillX,pillY,pillW,pillH);
+    ctx.fill();
+    label(result.outcome.text,540,pillY + pillH / 2,34,650,palette.fg,pillW - 56);
+  }
   for (const [x,text,right] of [[242,result.solved,true],[642,result.mistakes,false]]) {
     ctx.fillStyle = right ? '#438463' : '#bf7056';
     ctx.beginPath();
@@ -1945,8 +2026,12 @@ function translate() {
   el('manualLink').setAttribute('aria-label', t.copy);
   el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
+  if (el('restart').dataset.confirm === 'true') el('restart').querySelector('span').textContent = t.restartConfirm;
   if (completed) showResult();
-  else if (challenge && round?.end === null) showTarget();
+  else if (challenge && round) {
+    if (round.end === null) showTarget();
+    else showPlayingTarget();
+  }
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -1962,7 +2047,10 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
+el('help').onclick = () => {
+  clearRestartConfirm();
+  dialog.showModal();
+};
 
 const limitKey = 'webMentalMath.limits';
 const limitSchemaVersion = 1;
@@ -2072,14 +2160,31 @@ if (window.visualViewport) {
   });
 }
 
-let round, ticker, lastAdvance, completed, card;
+let round, ticker, lastAdvance, completed, card, restartConfirmTimer;
 let challenge = readChallenge(location.hash);
 if (challenge) limits = challenge.limits;
 const options = el('shareOptions');
 const labels = () => messages[document.documentElement.lang];
 
+function formatChallengeScore(n) {
+  return '\u2066' + String(n).replace('-', '−') + '\u2069';
+}
+
 function showTarget() {
-  el('hint').textContent = labels().target.replace('{n}', '\u2066' + challenge.score + '\u2069');
+  el('hint').textContent = labels().target.replace('{n}', formatChallengeScore(challenge.score));
+}
+
+function showPlayingTarget() {
+  el('hint').textContent = labels().targetShort.replace('{n}', formatChallengeScore(challenge.score));
+}
+
+function clearRestartConfirm() {
+  clearTimeout(restartConfirmTimer);
+  restartConfirmTimer = null;
+  const btn = el('restart');
+  if (!btn || btn.dataset.confirm !== 'true') return;
+  delete btn.dataset.confirm;
+  btn.querySelector('span').textContent = labels().restart;
 }
 
 function clearCard() {
@@ -2093,9 +2198,19 @@ function clearCard() {
 
 function showResult() {
   clearCard();
-  const result = resultText(round, document.documentElement.lang);
+  const result = resultText(round, document.documentElement.lang, challenge);
   for (const id of ['score','solved','mistakes','mode']) el(id).textContent = result[id];
   el('score').style.setProperty('--places',result.score.length);
+  const outcomeEl = el('challengeOutcome');
+  if (result.outcome) {
+    outcomeEl.textContent = result.outcome.text;
+    outcomeEl.dataset.status = result.outcome.status;
+    outcomeEl.hidden = false;
+  } else {
+    outcomeEl.hidden = true;
+    outcomeEl.textContent = '';
+    delete outcomeEl.dataset.status;
+  }
   el('ranges').replaceChildren(...result.ranges.map(text => {
     const span = document.createElement('span');
     span.textContent = text;
@@ -2193,7 +2308,8 @@ function tick() {
   displayTime(ms);
   if (ms > 0 || !el('result').hidden) return;
   clearInterval(ticker);
-  document.body.className = 'done';
+  clearRestartConfirm();
+  document.body.className = challenge ? 'done has-challenge' : 'done';
   el('answers').hidden = true;
   // Let the last answer tap finish before enabling another round or a share.
   el('result').inert = true;
@@ -2209,12 +2325,13 @@ function tick() {
 
 function ready() {
   clearInterval(ticker);
+  clearRestartConfirm();
   completed = null;
   clearCard();
   round = new Round(limits, round?.current);
   el('prompt').style.setProperty('--digits', round.digits);
   lastAdvance = -Infinity;
-  document.body.className = 'ready';
+  document.body.className = challenge ? 'ready has-challenge' : 'ready';
   el('hint').dataset.text = 'start';
   if (challenge) showTarget();
   else el('hint').textContent = labels().start;
@@ -2229,13 +2346,15 @@ function ready() {
 function answer(button) {
   // Ignore the second tap of a double tap just after the choices change.
   if (performance.now() - lastAdvance < 180 || preferences.open || dialog.open) return;
+  clearRestartConfirm();
   const first = round.end === null;
   const outcome = round.choose(Number(button.textContent), Date.now());
   if (!outcome) return tick();
   if (first) {
-    document.body.className = 'playing';
+    document.body.className = challenge ? 'playing has-challenge' : 'playing';
     el('hint').dataset.text = 'running';
-    el('hint').textContent = messages[document.documentElement.lang].running;
+    if (challenge) showPlayingTarget();
+    else el('hint').textContent = messages[document.documentElement.lang].running;
     ticker = setInterval(tick, 100);
   }
   stats();
@@ -2245,14 +2364,32 @@ function answer(button) {
     if (keyboard) keys.find(k => !k.disabled).focus();
   } else {
     lastAdvance = performance.now();
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (button.animate && !reduceMotion) {
+      button.animate([
+        {backgroundColor:'#d5ecd9', borderColor:'#4d906d'},
+        {backgroundColor:'', borderColor:''}
+      ], 160);
+    }
     showQuestion();
-    if (el('correct').animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (el('correct').animate && !reduceMotion)
       el('correct').animate([{color:'#219752'}, {color:'inherit'}], 350);
   }
   tick();
 }
 keys.forEach(button => button.onclick = () => answer(button));
-el('restart').onclick = el('again').onclick = () => {
+el('again').onclick = () => {
+  ready();
+  keys[0].focus({preventScroll:true});
+};
+el('restart').onclick = () => {
+  if (round.end !== null && round.remaining(Date.now()) > 0 && el('restart').dataset.confirm !== 'true') {
+    el('restart').dataset.confirm = 'true';
+    el('restart').querySelector('span').textContent = labels().restartConfirm;
+    clearTimeout(restartConfirmTimer);
+    restartConfirmTimer = setTimeout(clearRestartConfirm, 2500);
+    return;
+  }
   ready();
   keys[0].focus({preventScroll:true});
 };
@@ -2283,16 +2420,32 @@ function numberValue(field) {
   return /^[0-9]{1,4}$/.test(value) ? Number(value) : NaN;
 }
 
-function syncChoices() {
-  const operations = selected();
-  // Keep the last checked box selected until another one is checked.
-  for (const box of boxes) box.disabled = box.checked && operations.length === 1;
+let opsWarnTimer;
+function warnMinimumOperation() {
+  const hint = el('operations').querySelector('.range');
+  if (hint) {
+    hint.classList.remove('is-warn');
+    void hint.offsetWidth;
+    hint.classList.add('is-warn');
+    clearTimeout(opsWarnTimer);
+    opsWarnTimer = setTimeout(() => hint.classList.remove('is-warn'), 1800);
+  }
+  showToast(labels().minimum);
+}
+
+function syncChoices(event) {
+  let operations = selected();
+  if (!operations && event?.target?.type === 'checkbox') {
+    event.target.checked = true;
+    operations = selected();
+    warnMinimumOperation();
+  }
   const b = numberValue(el('b'));
   el('factorMinimum').hidden = !(b < 4 && /[×÷]/.test(operations));
   el('b').removeAttribute('aria-invalid');
 }
 for (const box of boxes) box.onchange = syncChoices;
-el('b').oninput = syncChoices;
+el('b').oninput = () => syncChoices();
 
 function fill(values) {
   for (const field of fields) {
@@ -2303,6 +2456,7 @@ function fill(values) {
   syncChoices();
 }
 el('settings').onclick = () => {
+  clearRestartConfirm();
   fill(limits);
   el('next').hidden = round.end === null || !round.remaining(Date.now());
   preferences.showModal();

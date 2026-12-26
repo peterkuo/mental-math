@@ -1081,3 +1081,26 @@ for (const [code, labels] of Object.entries({
   vi:['Đã xảy ra sự cố. Bạn có thể đặt lại cài đặt hoặc tải lại trang.','Đặt lại cài đặt','Tải lại'],
   th:['เกิดข้อผิดพลาด คุณสามารถรีเซ็ตการตั้งค่าหรือโหลดหน้านี้ใหม่ได้','รีเซ็ตการตั้งค่า','โหลดใหม่']
 })) crashKeys.forEach((key,i) => { messages[code][key] = labels[i]; });
+
+// Challenge outcome, restart confirmation and plain-language limit labels across all 18 locales.
+const upgradeKeys = ['targetShort','challengeWin','challengeTie','challengeLoss','restartConfirm','limitAddSub','limitMulDiv','factorMinimum'];
+for (const [code, labels] of Object.entries({
+  en:['Target {n}','Beat {n} (+{d})','Tied {n}','{d} shy of {n}','Tap again to restart','+ − limit','× ÷ limit','For × or ÷, set the × ÷ limit to at least 4.'],
+  'zh-TW':['目標 {n} 分','超越目標 {n} 分（+{d}）','追平目標 {n} 分','差 {d} 分追平 {n} 分','再按一次重來','+ − 上限','× ÷ 上限','練習乘法或除法時，× ÷ 上限至少要設為 4。'],
+  'zh-CN':['目标 {n} 分','超越目标 {n} 分（+{d}）','追平目标 {n} 分','差 {d} 分追平 {n} 分','再按一次重来','+ − 上限','× ÷ 上限','练习乘法或除法时，× ÷ 上限至少要设为 4。'],
+  ja:['目標 {n} 点','{n} 点を突破（+{d}）','{n} 点と同点','{n} 点まであと {d}','もう一度押して再開','+ − の上限','× ÷ の上限','掛け算・割り算には × ÷ の上限を 4 以上にしてください。'],
+  ko:['목표 {n}점','{n}점 돌파 (+{d})','{n}점 동점','{n}점까지 {d}점 부족','한 번 더 눌러 재시작','+ − 최댓값','× ÷ 최댓값','곱셈이나 나눗셈을 연습하려면 × ÷ 최댓값을 4 이상으로 설정하세요.'],
+  es:['Meta: {n}','Superaste {n} (+{d})','Empate en {n}','A {d} de {n}','Pulsa otra vez para reiniciar','Límite + −','Límite × ÷','Para × o ÷, fija el límite × ÷ en 4 o más.'],
+  pt:['Meta: {n}','Superou {n} (+{d})','Empate em {n}','Faltaram {d} para {n}','Toque de novo para reiniciar','Limite + −','Limite × ÷','Para × ou ÷, defina o limite × ÷ como 4 ou mais.'],
+  fr:['Objectif : {n}','Objectif {n} battu (+{d})','Égalité à {n}','À {d} de {n}','Touchez encore pour recommencer','Limite + −','Limite × ÷','Pour × ou ÷, réglez la limite × ÷ sur 4 ou plus.'],
+  de:['Ziel: {n}','Ziel {n} übertroffen (+{d})','Gleichstand bei {n}','{d} unter Ziel {n}','Erneut tippen für Neustart','+ − Limit','× ÷ Limit','Für × oder ÷ muss das × ÷ Limit mindestens 4 sein.'],
+  it:['Obiettivo: {n}','Superato {n} (+{d})','Pareggio a {n}','A {d} da {n}','Tocca ancora per ricominciare','Limite + −','Limite × ÷','Per × o ÷ imposta il limite × ÷ su 4 o più.'],
+  ru:['Цель: {n}','Цель {n} побита (+{d})','Ничья: {n}','До {n} не хватило {d}','Нажмите ещё раз для сброса','Предел + −','Предел × ÷','Для × или ÷ укажите предел × ÷ не меньше 4.'],
+  tr:['Hedef: {n}','{n} geçildi (+{d})','{n} ile berabere','{n} için {d} eksik','Yeniden başlatmak için tekrar dokun','+ − sınırı','× ÷ sınırı','Çarpma veya bölme için × ÷ sınırı en az 4 olmalıdır.'],
+  ar:['الهدف: {n}','تجاوزت {n} (+{d})','تعادل عند {n}','ينقصك {d} عن {n}','اضغط مجددًا للإعادة','حد + −','حد × ÷','للضرب أو القسمة، اضبط حد × ÷ على 4 أو أكثر.'],
+  hi:['लक्ष्य: {n}','{n} से आगे (+{d})','{n} पर बराबरी','{n} से {d} कम','दोबारा शुरू करने को फिर छुएँ','+ − सीमा','× ÷ सीमा','गुणा या भाग के लिए × ÷ सीमा कम से कम 4 रखें।'],
+  bn:['লক্ষ্য: {n}','{n} ছাড়িয়েছেন (+{d})','{n}-এ সমতা','{n} থেকে {d} কম','আবার শুরু করতে আবার চাপুন','+ − সীমা','× ÷ সীমা','গুণ বা ভাগের জন্য × ÷ সীমা কমপক্ষে 4 রাখুন।'],
+  id:['Target: {n}','Melampaui {n} (+{d})','Seri di {n}','Kurang {d} dari {n}','Ketuk lagi untuk mulai ulang','Batas + −','Batas × ÷','Untuk × atau ÷, atur batas × ÷ minimal 4.'],
+  vi:['Mục tiêu: {n}','Vượt mục tiêu {n} (+{d})','Hòa mục tiêu {n}','Thiếu {d} điểm so với {n}','Chạm lại để bắt đầu lại','Giới hạn + −','Giới hạn × ÷','Với × hoặc ÷, đặt giới hạn × ÷ tối thiểu là 4.'],
+  th:['เป้าหมาย {n}','ชนะเป้าหมาย {n} (+{d})','เสมอเป้าหมาย {n}','ขาดอีก {d} จะเท่า {n}','แตะอีกครั้งเพื่อเริ่มใหม่','ขีดจำกัด + −','ขีดจำกัด × ÷','สำหรับการคูณหรือหาร ให้ตั้งขีดจำกัด × ÷ อย่างน้อย 4']
+})) upgradeKeys.forEach((key,i) => { messages[code][key] = labels[i]; });

@@ -39,8 +39,12 @@ function translate() {
   el('manualLink').setAttribute('aria-label', t.copy);
   el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
+  if (el('restart').dataset.confirm === 'true') el('restart').querySelector('span').textContent = t.restartConfirm;
   if (completed) showResult();
-  else if (challenge && round?.end === null) showTarget();
+  else if (challenge && round) {
+    if (round.end === null) showTarget();
+    else showPlayingTarget();
+  }
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -56,7 +60,10 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
+el('help').onclick = () => {
+  clearRestartConfirm();
+  dialog.showModal();
+};
 
 const limitKey = 'webMentalMath.limits';
 const limitSchemaVersion = 1;
@@ -166,14 +173,31 @@ if (window.visualViewport) {
   });
 }
 
-let round, ticker, lastAdvance, completed, card;
+let round, ticker, lastAdvance, completed, card, restartConfirmTimer;
 let challenge = readChallenge(location.hash);
 if (challenge) limits = challenge.limits;
 const options = el('shareOptions');
 const labels = () => messages[document.documentElement.lang];
 
+function formatChallengeScore(n) {
+  return '\u2066' + String(n).replace('-', '−') + '\u2069';
+}
+
 function showTarget() {
-  el('hint').textContent = labels().target.replace('{n}', '\u2066' + challenge.score + '\u2069');
+  el('hint').textContent = labels().target.replace('{n}', formatChallengeScore(challenge.score));
+}
+
+function showPlayingTarget() {
+  el('hint').textContent = labels().targetShort.replace('{n}', formatChallengeScore(challenge.score));
+}
+
+function clearRestartConfirm() {
+  clearTimeout(restartConfirmTimer);
+  restartConfirmTimer = null;
+  const btn = el('restart');
+  if (!btn || btn.dataset.confirm !== 'true') return;
+  delete btn.dataset.confirm;
+  btn.querySelector('span').textContent = labels().restart;
 }
 
 function clearCard() {
@@ -187,9 +211,19 @@ function clearCard() {
 
 function showResult() {
   clearCard();
-  const result = resultText(round, document.documentElement.lang);
+  const result = resultText(round, document.documentElement.lang, challenge);
   for (const id of ['score','solved','mistakes','mode']) el(id).textContent = result[id];
   el('score').style.setProperty('--places',result.score.length);
+  const outcomeEl = el('challengeOutcome');
+  if (result.outcome) {
+    outcomeEl.textContent = result.outcome.text;
+    outcomeEl.dataset.status = result.outcome.status;
+    outcomeEl.hidden = false;
+  } else {
+    outcomeEl.hidden = true;
+    outcomeEl.textContent = '';
+    delete outcomeEl.dataset.status;
+  }
   el('ranges').replaceChildren(...result.ranges.map(text => {
     const span = document.createElement('span');
     span.textContent = text;
@@ -287,7 +321,8 @@ function tick() {
   displayTime(ms);
   if (ms > 0 || !el('result').hidden) return;
   clearInterval(ticker);
-  document.body.className = 'done';
+  clearRestartConfirm();
+  document.body.className = challenge ? 'done has-challenge' : 'done';
   el('answers').hidden = true;
   // Let the last answer tap finish before enabling another round or a share.
   el('result').inert = true;
@@ -303,12 +338,13 @@ function tick() {
 
 function ready() {
   clearInterval(ticker);
+  clearRestartConfirm();
   completed = null;
   clearCard();
   round = new Round(limits, round?.current);
   el('prompt').style.setProperty('--digits', round.digits);
   lastAdvance = -Infinity;
-  document.body.className = 'ready';
+  document.body.className = challenge ? 'ready has-challenge' : 'ready';
   el('hint').dataset.text = 'start';
   if (challenge) showTarget();
   else el('hint').textContent = labels().start;
@@ -323,13 +359,15 @@ function ready() {
 function answer(button) {
   // Ignore the second tap of a double tap just after the choices change.
   if (performance.now() - lastAdvance < 180 || preferences.open || dialog.open) return;
+  clearRestartConfirm();
   const first = round.end === null;
   const outcome = round.choose(Number(button.textContent), Date.now());
   if (!outcome) return tick();
   if (first) {
-    document.body.className = 'playing';
+    document.body.className = challenge ? 'playing has-challenge' : 'playing';
     el('hint').dataset.text = 'running';
-    el('hint').textContent = messages[document.documentElement.lang].running;
+    if (challenge) showPlayingTarget();
+    else el('hint').textContent = messages[document.documentElement.lang].running;
     ticker = setInterval(tick, 100);
   }
   stats();
@@ -339,14 +377,32 @@ function answer(button) {
     if (keyboard) keys.find(k => !k.disabled).focus();
   } else {
     lastAdvance = performance.now();
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (button.animate && !reduceMotion) {
+      button.animate([
+        {backgroundColor:'#d5ecd9', borderColor:'#4d906d'},
+        {backgroundColor:'', borderColor:''}
+      ], 160);
+    }
     showQuestion();
-    if (el('correct').animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (el('correct').animate && !reduceMotion)
       el('correct').animate([{color:'#219752'}, {color:'inherit'}], 350);
   }
   tick();
 }
 keys.forEach(button => button.onclick = () => answer(button));
-el('restart').onclick = el('again').onclick = () => {
+el('again').onclick = () => {
+  ready();
+  keys[0].focus({preventScroll:true});
+};
+el('restart').onclick = () => {
+  if (round.end !== null && round.remaining(Date.now()) > 0 && el('restart').dataset.confirm !== 'true') {
+    el('restart').dataset.confirm = 'true';
+    el('restart').querySelector('span').textContent = labels().restartConfirm;
+    clearTimeout(restartConfirmTimer);
+    restartConfirmTimer = setTimeout(clearRestartConfirm, 2500);
+    return;
+  }
   ready();
   keys[0].focus({preventScroll:true});
 };
@@ -377,16 +433,32 @@ function numberValue(field) {
   return /^[0-9]{1,4}$/.test(value) ? Number(value) : NaN;
 }
 
-function syncChoices() {
-  const operations = selected();
-  // Keep the last checked box selected until another one is checked.
-  for (const box of boxes) box.disabled = box.checked && operations.length === 1;
+let opsWarnTimer;
+function warnMinimumOperation() {
+  const hint = el('operations').querySelector('.range');
+  if (hint) {
+    hint.classList.remove('is-warn');
+    void hint.offsetWidth;
+    hint.classList.add('is-warn');
+    clearTimeout(opsWarnTimer);
+    opsWarnTimer = setTimeout(() => hint.classList.remove('is-warn'), 1800);
+  }
+  showToast(labels().minimum);
+}
+
+function syncChoices(event) {
+  let operations = selected();
+  if (!operations && event?.target?.type === 'checkbox') {
+    event.target.checked = true;
+    operations = selected();
+    warnMinimumOperation();
+  }
   const b = numberValue(el('b'));
   el('factorMinimum').hidden = !(b < 4 && /[×÷]/.test(operations));
   el('b').removeAttribute('aria-invalid');
 }
 for (const box of boxes) box.onchange = syncChoices;
-el('b').oninput = syncChoices;
+el('b').oninput = () => syncChoices();
 
 function fill(values) {
   for (const field of fields) {
@@ -397,6 +469,7 @@ function fill(values) {
   syncChoices();
 }
 el('settings').onclick = () => {
+  clearRestartConfirm();
   fill(limits);
   el('next').hidden = round.end === null || !round.remaining(Date.now());
   preferences.showModal();

@@ -31,7 +31,7 @@ function readChallenge(hash) {
   return challengeLink(challenge) === challengeRoot + hash ? challenge : null;
 }
 
-function resultText(round, code) {
+function resultText(round, code, challenge = null) {
   const t = messages[code];
   const {seconds,a,b} = round.limits;
   const ops = availableOperations(round.limits);
@@ -50,8 +50,17 @@ function resultText(round, code) {
     const label = chinese ? active.map(op => t[single[defaults.operations.indexOf(op)]][0]).join('') : symbols(active) + ' ';
     ranges.push(label + t.cap + ' ' + max);
   }
+  let outcome = null;
+  if (challenge && Number.isInteger(challenge.score)) {
+    const diff = round.score - challenge.score;
+    const target = '\u2066' + String(challenge.score).replace('-', '−') + '\u2069';
+    const delta = '\u2066' + String(Math.abs(diff)) + '\u2069';
+    if (diff > 0) outcome = {status:'win', text:t.challengeWin.replace('{n}', target).replace('{d}', delta)};
+    else if (diff === 0) outcome = {status:'tie', text:t.challengeTie.replace('{n}', target)};
+    else outcome = {status:'loss', text:t.challengeLoss.replace('{n}', target).replace('{d}', delta)};
+  }
   return {
-    code, score:String(round.score).replace('-','−'), mode:duration + ' · ' + name, ranges,
+    code, score:String(round.score).replace('-','−'), mode:duration + ' · ' + name, ranges, outcome,
     solved:t.correct + ' ' + round.correct + (chinese ? (code === 'zh-TW'?' 題':' 题') : ''),
     mistakes:(chinese ? (code === 'zh-TW'?'選錯':'选错') : t.errors) + ' ' + round.errors + (chinese?' 次':'')
   };
@@ -99,8 +108,22 @@ function scoreCanvas(result, date) {
   label(homeNames[result.code],540,256,56,650,ink);
   label(messages[result.code].score,540,382,42,500,quiet);
   ctx.direction = 'ltr';
-  label(result.score,540,560,290,700,ink);
+  label(result.score,540,result.outcome ? 536 : 560,290,700,ink);
   ctx.direction = result.code === 'ar' ? 'rtl' : 'ltr';
+  if (result.outcome) {
+    const palette = result.outcome.status === 'win'
+      ? {bg:'#e3f0e6', fg:'#235943'}
+      : result.outcome.status === 'loss'
+        ? {bg:'#f6e8de', fg:'#8b4934'}
+        : {bg:'#eaece6', fg:'#3d564c'};
+    const pillW = 680, pillH = 66, pillX = 540 - pillW / 2, pillY = 664;
+    ctx.fillStyle = palette.bg;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(pillX,pillY,pillW,pillH,33);
+    else ctx.rect(pillX,pillY,pillW,pillH);
+    ctx.fill();
+    label(result.outcome.text,540,pillY + pillH / 2,34,650,palette.fg,pillW - 56);
+  }
   for (const [x,text,right] of [[242,result.solved,true],[642,result.mistakes,false]]) {
     ctx.fillStyle = right ? '#438463' : '#bf7056';
     ctx.beginPath();
